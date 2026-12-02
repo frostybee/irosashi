@@ -160,6 +160,21 @@ to the closest of its seven bundled themes (`github-light` to `InspiredGitHub`, 
 to `base16-ocean.dark`, and so on), loads a name ending in `.tmTheme` from that path, and
 falls back to a light or dark bundled theme for anything else.
 
+### Custom themes
+
+With the default engine, a theme can be a path to a VS Code color theme file ending in
+`.json`, in the config file or in `--theme-light` and `--theme-dark`:
+
+```bash
+kazari render main.rs --theme-light themes/brand-light.json
+```
+
+A relative path in the config file is resolved against the config file's directory; a
+relative path on the command line against the working directory. The same rule applies to
+`.tmTheme` paths with `--engine syntect`. The file must be plain JSON with a `tokenColors`
+array: VS Code's `include` key, a `tokenColors` that names another file, and comments are not
+supported, and a file that uses them stops the command with a message naming it.
+
 ## Configuration
 
 Every command reads `kazari.config.yaml` (or `.yml`, `.json`) from the target directory, then
@@ -170,7 +185,7 @@ plus an `engine` key and a `process` section for this command:
 ```yaml
 engine: irosashi   # or syntect
 themes:
-  light: github-light
+  light: github-light   # or a path such as themes/brand-light.json
   dark: github-dark
 lineNumbers: true
 process:

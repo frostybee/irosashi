@@ -26,12 +26,12 @@ pub struct EngineArgs {
     #[arg(long, value_enum)]
     pub engine: Option<EngineKind>,
 
-    /// Light syntax theme name (overrides config)
-    #[arg(long, value_name = "NAME")]
+    /// Light syntax theme: a bundled name, or a path to a VS Code .json theme (overrides config)
+    #[arg(long, value_name = "NAME|PATH")]
     pub theme_light: Option<String>,
 
-    /// Dark syntax theme name (overrides config)
-    #[arg(long, value_name = "NAME")]
+    /// Dark syntax theme: a bundled name, or a path to a VS Code .json theme (overrides config)
+    #[arg(long, value_name = "NAME|PATH")]
     pub theme_dark: Option<String>,
 
     /// Minimum WCAG contrast ratio of token colours, 0 to 21 (overrides config; 0 turns it off)
@@ -151,14 +151,15 @@ impl EngineArgs {
             None => (None, None),
         };
 
+        let config_dir = config_path.as_deref().and_then(Path::parent);
         let mut light = DEFAULT_LIGHT_THEME.to_owned();
         let mut dark = DEFAULT_DARK_THEME.to_owned();
         if let Some(themes) = file.as_ref().and_then(|f| f.themes.as_ref()) {
             if !themes.light.is_empty() {
-                light = themes.light.clone();
+                light = crate::themes::resolve_theme_value(&themes.light, config_dir);
             }
             if let Some(d) = themes.dark.as_ref().filter(|d| !d.is_empty()) {
-                dark = d.clone();
+                dark = crate::themes::resolve_theme_value(d, config_dir);
             }
         }
         if let Some(t) = &self.theme_light {
@@ -167,8 +168,9 @@ impl EngineArgs {
         if let Some(t) = &self.theme_dark {
             dark = t.clone();
         }
+        crate::themes::load_theme_files(&backend, &light, &dark).map_err(Fail::new)?;
         // syntect maps any name to one of its bundled themes, so only Irosashi's exact
-        // name set is validated.
+        // name set is validated. Theme files loaded above are in that set.
         if backend.kind() == EngineKind::Irosashi {
             crate::themes::validate_theme_names(&backend.themes(), &light, &dark)
                 .map_err(Fail::new)?;

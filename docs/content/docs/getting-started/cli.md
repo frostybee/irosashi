@@ -120,7 +120,7 @@ kazari process ./public --engine syntect
 kazari themes --engine syntect
 ```
 
-Every Kazari feature (frames, line numbers, markers, diff, dual themes) works on both; only the tokens differ. syntect is not a speed option here: the binary builds it on `fancy-regex`, and Irosashi is several times faster on the same input (about 11 ms against 61 ms for a small file, 167 ms against 391 ms for a 60-page site; medians of 7 runs, see [`docs/perf/2026-11-08-ferroni-2.7.md`](https://github.com/frostybee/irosashi/blob/main/docs/perf/2026-11-08-ferroni-2.7.md)). With `syntect`, theme names are mapped to the closest bundled theme (`github-light` to `InspiredGitHub`, `github-dark` to `base16-ocean.dark`), a name ending in `.tmTheme` is loaded from that path, and an unknown name falls back to a light or dark bundled theme instead of failing. See [theme names per backend](/docs/styling/themes-and-dark-mode#theme-names-per-backend).
+Every Kazari feature (frames, line numbers, markers, diff, dual themes) works on both; only the tokens differ. syntect is not a speed option here: the binary builds it on `fancy-regex`, and Irosashi is several times faster on the same input (about 11 ms against 61 ms for a small file, 167 ms against 391 ms for a 60-page site; medians of 7 runs, see [`docs/perf/2026-11-08-ferroni-2.7.md`](https://github.com/frostybee/irosashi/blob/main/docs/perf/2026-11-08-ferroni-2.7.md)). With `syntect`, theme names are mapped to the closest bundled theme (`github-light` to `InspiredGitHub`, `github-dark` to `base16-ocean.dark`), a name ending in `.tmTheme` is loaded from that path (relative to the config file when it comes from the config file), and an unknown name falls back to a light or dark bundled theme instead of failing. See [theme names per backend](/docs/styling/themes-and-dark-mode#theme-names-per-backend).
 
 ## Configuration
 
@@ -139,7 +139,7 @@ process:
   maxFileBytes: 33554432
 ```
 
-Flags override the config file. `--engine`, `--theme-light` and `--theme-dark` are accepted by every subcommand.
+Flags override the config file. `--engine`, `--theme-light` and `--theme-dark` are accepted by every subcommand. A theme can also be a path to a VS Code `.json` theme file; see [custom themes](/docs/styling/themes-and-dark-mode#custom-themes).
 
 ## Next steps
 

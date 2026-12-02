@@ -440,3 +440,111 @@ fn markdown_typst_css_js() {
     assert_eq!(js.code, 0);
     assert!(js.stdout.contains("kz-"));
 }
+
+/// A minimal VS Code color theme whose keyword colour appears in no bundled theme.
+const JSON_THEME: &str = r##"{
+  "name": "Test",
+  "type": "light",
+  "colors": { "editor.background": "#ffffff", "editor.foreground": "#000000" },
+  "tokenColors": [
+    { "scope": ["keyword", "storage"], "settings": { "foreground": "#123456" } }
+  ]
+}"##;
+
+/// The same colours as a TextMate theme, for the syntect backend.
+const TM_THEME: &str = r##"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>name</key><string>Test</string>
+<key>settings</key><array>
+<dict><key>settings</key><dict>
+<key>foreground</key><string>#000000</string><key>background</key><string>#FFFFFF</string>
+</dict></dict>
+<dict><key>scope</key><string>keyword, storage</string><key>settings</key><dict>
+<key>foreground</key><string>#123456</string>
+</dict></dict>
+</array></dict></plist>
+"##;
+
+#[test]
+fn render_with_a_json_theme_file() {
+    let tmp = site(&[("mine.json", JSON_THEME)]);
+    let theme = tmp.path().join("mine.json");
+    let o = run(
+        &[
+            "render",
+            "-",
+            "--lang",
+            "javascript",
+            "--theme-light",
+            theme.to_str().unwrap(),
+        ],
+        Some("const x = 1;\n"),
+    );
+    assert_eq!(o.code, 0, "{}", o.stderr);
+    assert!(o.stdout.to_lowercase().contains("#123456"), "{}", o.stdout);
+}
+
+#[test]
+fn process_resolves_a_config_theme_path_against_the_config_file() {
+    let tmp = site(&[
+        ("index.html", PLAIN_PAGE),
+        ("themes/mine.json", JSON_THEME),
+        ("kazari.config.yaml", "themes:\n  light: themes/mine.json\n"),
+    ]);
+    let o = run(&["process", tmp.path().to_str().unwrap()], None);
+    assert_eq!(o.code, 0, "{}", o.stderr);
+    let page = std::fs::read_to_string(tmp.path().join("index.html")).unwrap();
+    assert!(page.to_lowercase().contains("#123456"), "{page}");
+}
+
+#[test]
+fn syntect_resolves_a_config_tmtheme_path_against_the_config_file() {
+    let tmp = site(&[
+        ("index.html", PLAIN_PAGE),
+        ("mine.tmTheme", TM_THEME),
+        (
+            "kazari.config.yaml",
+            "engine: syntect\nthemes:\n  light: mine.tmTheme\n",
+        ),
+    ]);
+    let o = run(&["process", tmp.path().to_str().unwrap()], None);
+    assert_eq!(o.code, 0, "{}", o.stderr);
+    let page = std::fs::read_to_string(tmp.path().join("index.html")).unwrap();
+    assert!(page.to_lowercase().contains("#123456"), "{page}");
+}
+
+#[test]
+fn theme_file_errors_name_the_file() {
+    let tmp = site(&[
+        ("broken.json", "{ \"tokenColors\": [ // comment\n ] }"),
+        (
+            "include.json",
+            r#"{"include": "./base.json", "tokenColors": []}"#,
+        ),
+        ("pointer.json", r#"{"tokenColors": "./colors.tmTheme"}"#),
+        ("mine.json", JSON_THEME),
+        ("mine.tmTheme", TM_THEME),
+    ]);
+    let path = |name: &str| tmp.path().join(name).to_str().unwrap().to_owned();
+    let cases = [
+        (path("missing.json"), None, "file not found"),
+        (path("broken.json"), None, "invalid JSON"),
+        (path("include.json"), None, "\"include\""),
+        (path("pointer.json"), None, "\"tokenColors\""),
+        (path("mine.json"), Some("syntect"), "VS Code JSON theme"),
+        (path("mine.tmTheme"), None, "TextMate .tmTheme"),
+        (path("missing.tmTheme"), Some("syntect"), "file not found"),
+    ];
+    for (theme, engine, expected) in cases {
+        let mut args = vec!["render", "-", "--lang", "go", "--theme-light", &theme];
+        if let Some(engine) = engine {
+            args.extend(["--engine", engine]);
+        }
+        let o = run(&args, Some("package main\n"));
+        assert_eq!(o.code, 2, "{theme}: {}", o.stderr);
+        assert!(o.stderr.contains("theme file"), "{theme}: {}", o.stderr);
+        assert!(o.stderr.contains(expected), "{theme}: {}", o.stderr);
+        assert_eq!(o.stderr.trim().lines().count(), 1, "{}", o.stderr);
+    }
+}

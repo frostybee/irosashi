@@ -127,8 +127,8 @@ Each row maps a YAML key to its builder method and the default value from `Confi
 | YAML key | Builder method | Default |
 |----------|---------------|---------|
 | `engine` | none: read by the `kazari` binary only (`irosashi` or `syntect`); a library caller passes the highlighter to `Kazari::builder` | `irosashi` |
-| `themes.light` | `.themes("...", ...)` | `"github-light"` |
-| `themes.dark` | `.themes(..., Some("..."))` | `Some("github-dark")` |
+| `themes.light` | `.themes("...", ...)`. The `kazari` binary also accepts a path to a VS Code `.json` theme, relative to the config file ([custom themes](/docs/styling/themes-and-dark-mode#custom-themes)) | `"github-light"` |
+| `themes.dark` | `.themes(..., Some("..."))`. Accepts a `.json` theme path like `themes.light` | `Some("github-dark")` |
 | `darkMode` | `.dark_mode(DarkMode::...)` | `Selector(".dark")` |
 | `copyButton` | `.copy_button(bool)` | `true` |
 | `wrapButton` | `.wrap_button(bool)` | `true` |

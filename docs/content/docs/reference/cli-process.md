@@ -22,8 +22,8 @@ kazari process [dir] [flags]
 | `--check` | off | Report would-be changes without writing. Exit 1 if anything would change. |
 | `--config <PATH>` | auto-discover | Path to a config file. Without it, the tool probes `kazari.config.yaml`, `.yml`, and `.json` in `dir`, then in the working directory. |
 | `--engine <NAME>` | `engine` from the config, else `irosashi` | Highlighting backend: `irosashi` (VS Code grammars and themes, Shiki-exact) or `syntect` (Sublime grammars and themes). With `syntect`, theme names are mapped to its bundled themes and not validated. See [backends](/docs/getting-started/cli#backends). |
-| `--theme-light <NAME>` | `github-light` | Light syntax theme. Overrides the config file. An unknown name fails with a suggestion: `unknown theme "github-drak", did you mean "github-dark"?` |
-| `--theme-dark <NAME>` | `github-dark` | Dark syntax theme. Overrides the config file. |
+| `--theme-light <NAME|PATH>` | `github-light` | Light syntax theme. Overrides the config file. A bundled name or a path to a VS Code `.json` theme, relative to the working directory ([custom themes](/docs/styling/themes-and-dark-mode#custom-themes)). An unknown name fails with a suggestion: `unknown theme "github-drak", did you mean "github-dark"?` |
+| `--theme-dark <NAME|PATH>` | `github-dark` | Dark syntax theme. Overrides the config file. Accepts a `.json` path like `--theme-light`. |
 | `--min-contrast <RATIO>` | `minContrast` from the config, else off | Minimum WCAG contrast ratio of token colours against the block background, from 0 to 21. Colours below the ratio are moved toward black or white. `0` turns the correction off. Overrides the config file. See [`minContrast`](/docs/reference/configuration#key-reference). |
 | `--assets-base <URL>` | relative | Fixed asset URL prefix instead of per-file relative paths. |
 | `--hashed-assets` | off | Content-hashed filenames (`kazari-a1b2c3d4.css`) instead of `kazari.css`. |

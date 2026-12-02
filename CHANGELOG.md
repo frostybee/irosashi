@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Custom VS Code themes in the `kazari` binary** (`kazari-cli`): a theme value ending in
+  `.json`, in `themes.light` / `themes.dark` of the config file or in `--theme-light` /
+  `--theme-dark`, is read as a VS Code color theme file and used like a bundled theme. A
+  relative path in the config file is resolved against the config file's directory, one on the
+  command line against the working directory. A missing file, invalid JSON, a theme that uses
+  `include`, or a `.json` theme with `--engine syntect` stops the command with a message naming
+  the file. Library users could already do this with `HighlighterBuilder::theme`; see
+  [custom themes](https://github.com/frostybee/irosashi/blob/main/docs/content/docs/styling/themes-and-dark-mode.md#custom-themes).
+
+### Changed
+
+- **`.tmTheme` paths in the config file** (`kazari-cli`): with `--engine syntect`, a relative
+  `.tmTheme` path in `kazari.config.yaml` is now resolved against the config file's directory
+  instead of the working directory, matching `.json` themes. A path on the command line is
+  unchanged.
+
 ## [0.3.2] - 2026-11-27
 
 ### Changed

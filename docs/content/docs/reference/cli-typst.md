@@ -27,8 +27,8 @@ kazari typst <input> [flags]
 | `--no-preamble` | off | Omit the `#code-block` template from the output. Use this when appending blocks to a document that already includes the template. |
 | `--config <PATH>` | auto-discover | Path to a config file. Without it, the tool probes `kazari.config.yaml`, `.yml`, and `.json` in the working directory. |
 | `--engine <NAME>` | `engine` from the config, else `irosashi` | Highlighting backend, `irosashi` or `syntect`. See [backends](/docs/getting-started/cli#backends). |
-| `--theme-light <NAME>` | `github-light` | Syntax theme for the output. |
-| `--theme-dark <NAME>` | `github-dark` | Ignored. Typst output uses only the light theme (see [single-theme output](#single-theme-output)). |
+| `--theme-light <NAME|PATH>` | `github-light` | Syntax theme for the output. A bundled name or a path to a VS Code `.json` theme, relative to the working directory ([custom themes](/docs/styling/themes-and-dark-mode#custom-themes)). |
+| `--theme-dark <NAME|PATH>` | `github-dark` | Ignored. Typst output uses only the light theme (see [single-theme output](#single-theme-output)). |
 | `--min-contrast <RATIO>` | off | Ignored. Contrast correction applies to HTML output only. The flag is accepted for consistency with the other commands. |
 
 Language detection follows the same rules as [`kazari render`](/docs/reference/cli-render#language-detection): file name first, then `--lang`, then `--meta`.

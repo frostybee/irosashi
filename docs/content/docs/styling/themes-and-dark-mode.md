@@ -33,8 +33,8 @@ This is the default configuration: `Config::default()` uses `github-light` and `
 
 Theme names are resolved by the highlighter backend, so the same name can mean different colours:
 
-- **Irosashi** (default) accepts any of its 65 bundled VS Code themes by name, for example `github-dark`, `dracula`, `catppuccin-mocha` or `one-dark-pro`. An unknown name is an error at `build()`.
-- **syntect** ships seven themes: `InspiredGitHub`, `base16-ocean.dark`, `base16-ocean.light`, `base16-eighties.dark`, `base16-mocha.dark`, `Solarized (dark)` and `Solarized (light)`. `SyntectHighlighter` maps the common VS Code names to the closest of these (`github-light` to `InspiredGitHub`, `github-dark`, `dracula` and `one-dark-pro` to `base16-ocean.dark`, and so on). A name it does not know falls back to `InspiredGitHub` when it contains `light` and to `base16-ocean.dark` otherwise, without an error. A name ending in `.tmTheme` is loaded from that file path.
+- **Irosashi** (default) accepts any of its 65 bundled VS Code themes by name, for example `github-dark`, `dracula`, `catppuccin-mocha` or `one-dark-pro`, and any VS Code theme you load yourself (see [custom themes](#custom-themes)). An unknown name is an error at `build()`.
+- **syntect** ships seven themes: `InspiredGitHub`, `base16-ocean.dark`, `base16-ocean.light`, `base16-eighties.dark`, `base16-mocha.dark`, `Solarized (dark)` and `Solarized (light)`. `SyntectHighlighter` maps the common VS Code names to the closest of these (`github-light` to `InspiredGitHub`, `github-dark`, `dracula` and `one-dark-pro` to `base16-ocean.dark`, and so on). A name it does not know falls back to `InspiredGitHub` when it contains `light` and to `base16-ocean.dark` otherwise, without an error. A name ending in `.tmTheme` is loaded from that file path (see [custom themes](#custom-themes)).
 
 If a project switches backends, keep the theme names and expect the syntect output to use the mapped theme. To control the mapping, build the highlighter with `SyntectHighlighter::with_theme_map` or register a `.tmTheme` under the VS Code name with `add_theme_file`:
 
@@ -48,6 +48,53 @@ let kz = Kazari::builder(hl)
     .themes("github-light", Some("catppuccin-mocha"))
     .build()?;
 ```
+
+## Custom themes
+
+Any VS Code color theme can be used in addition to the bundled ones. The file must be a single JSON document with a `tokenColors` array, the format of the files in a VS Code extension's `themes/` folder. Some theme files rely on VS Code features that are not supported, and the `kazari` binary rejects a file that uses them:
+
+- An `include` key that pulls in a base theme. Merge the base theme's `tokenColors` into the file instead.
+- A `tokenColors` value that names another file instead of listing the rules. Copy the rules into the theme file.
+- Comments or trailing commas. Remove them so the file is plain JSON.
+
+### With the `kazari` binary
+
+Give a path ending in `.json` wherever a theme name is accepted: `themes.light` and `themes.dark` in `kazari.config.yaml`, or `--theme-light` and `--theme-dark` on the command line. Bundled names and paths can be mixed:
+
+```yaml title="kazari.config.yaml"
+themes:
+  light: themes/brand-light.json
+  dark: github-dark
+```
+
+```bash
+kazari render main.rs --theme-light themes/brand-light.json
+```
+
+A relative path in the config file is resolved against the directory that contains the config file, so `kazari process ./public` finds `./public/themes/brand-light.json` from any working directory. A relative path on the command line is resolved against the working directory.
+
+The file is read when the command starts. A missing file, invalid JSON, or an unsupported key stops the command with a message that names the file, for example:
+
+```text
+kazari: theme file "themes/brand-light.json": file not found
+```
+
+JSON themes need the default `irosashi` engine. With `--engine syntect`, give a `.tmTheme` file instead; the same path rule applies. `kazari themes` lists only the bundled themes.
+
+### From Rust
+
+Register the theme JSON under a name on the Irosashi highlighter, then pass that name to Kazari like a bundled one:
+
+```rust
+let hl = irosashi::HighlighterBuilder::embedded()
+    .theme("brand-light", std::fs::read("themes/brand-light.json")?)?
+    .build()?;
+let kz = Kazari::builder(hl)
+    .themes("brand-light", Some("github-dark"))
+    .build()?;
+```
+
+`Highlighter::load_theme` registers a theme on a highlighter that is already built. With either call, a name that matches a bundled theme replaces that theme, so pick a name of your own unless you mean to override one.
 
 ## Dark mode strategies
 

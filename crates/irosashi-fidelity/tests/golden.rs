@@ -199,3 +199,38 @@ fn golden_all() {
         "held grammars now pass; remove them from held-all.toml: {stale_holds:?}"
     );
 }
+
+/// Every bundled theme on a few scope-heavy grammars, from fixtures generated outside the
+/// repository with Nuri's `matrix.theme-stress.config.json` (26 MB). Set
+/// `IRO_THEME_STRESS_DIR` to the generated directory; without it the test skips.
+#[test]
+#[ignore]
+fn theme_stress() {
+    let Some(dir) = std::env::var_os("IRO_THEME_STRESS_DIR") else {
+        println!("IRO_THEME_STRESS_DIR not set; skipping");
+        return;
+    };
+    let highlighter = highlighter();
+    let (report, _) =
+        run_suite(&highlighter, std::path::Path::new(&dir)).expect("theme-stress fixtures load");
+    let failing_themes: Vec<&str> = report
+        .by_theme
+        .iter()
+        .filter(|(_, score)| score.pass < score.total)
+        .map(|(theme, _)| theme.as_str())
+        .collect();
+    println!(
+        "theme-stress: {}/{} triples identical, {}/{} themes",
+        report.global.pass,
+        report.global.total,
+        report.by_theme.len() - failing_themes.len(),
+        report.by_theme.len()
+    );
+    println!("failing themes: {failing_themes:?}");
+    let grammars = report.failing_grammars();
+    println!("{}", describe_failures(&report, &grammars, diffs_to_show()));
+    assert!(
+        failing_themes.is_empty(),
+        "themes not identical: {failing_themes:?}"
+    );
+}

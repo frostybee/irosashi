@@ -3,7 +3,6 @@ use std::collections::{BTreeMap, HashMap};
 use serde::Deserialize;
 
 use crate::Error;
-use crate::theme::matcher::CompiledSelector;
 use crate::theme::normalize::default_color;
 use crate::theme::{FontStyle, Theme, TokenColor, TokenSettings};
 
@@ -22,30 +21,14 @@ struct RawTheme {
     token_colors: Vec<RawTokenColor>,
 }
 
+/// One `tokenColors` entry. Fields are read leniently, as vscode-textmate reads them: a
+/// value of the wrong type is ignored instead of failing the theme.
 #[derive(Deserialize)]
 struct RawTokenColor {
     #[serde(default)]
-    scope: Option<RawScope>,
+    scope: Option<serde_json::Value>,
     #[serde(default)]
-    settings: RawSettings,
-}
-
-#[derive(Deserialize)]
-#[serde(untagged)]
-enum RawScope {
-    One(String),
-    Many(Vec<String>),
-}
-
-#[derive(Deserialize, Default)]
-#[serde(rename_all = "camelCase")]
-struct RawSettings {
-    #[serde(default)]
-    foreground: Option<String>,
-    #[serde(default)]
-    background: Option<String>,
-    #[serde(default)]
-    font_style: Option<String>,
+    settings: Option<serde_json::Value>,
 }
 
 impl Theme {
@@ -68,6 +51,7 @@ impl Theme {
             kind: raw.kind,
             colors,
             token_colors: Vec::with_capacity(raw.token_colors.len()),
+            rules: Default::default(),
             color_table: Vec::new(),
             color_ids: HashMap::new(),
             default_foreground: super::ColorId(0),
@@ -75,22 +59,29 @@ impl Theme {
         };
 
         for entry in raw.token_colors {
-            let scopes = parse_scopes(entry.scope);
-            if scopes.is_empty() {
+            let Some(serde_json::Value::Object(settings)) = entry.settings else {
                 continue;
-            }
-            let settings = TokenSettings {
-                foreground: non_empty(entry.settings.foreground.as_deref())
-                    .map(|c| theme.intern_color(c)),
-                background: non_empty(entry.settings.background.as_deref())
-                    .map(|c| theme.intern_color(c)),
-                font_style: parse_font_style(entry.settings.font_style.as_deref()),
             };
-            let selectors = scopes.iter().map(|s| CompiledSelector::new(s)).collect();
+            let color = |key: &str| {
+                settings
+                    .get(key)
+                    .and_then(serde_json::Value::as_str)
+                    .filter(|c| is_hex_color(c))
+            };
+            let foreground = color("foreground").map(str::to_owned);
+            let background = color("background").map(str::to_owned);
+            let settings = TokenSettings {
+                foreground: foreground.map(|c| theme.intern_color(&c)),
+                background: background.map(|c| theme.intern_color(&c)),
+                font_style: parse_font_style(
+                    settings
+                        .get("fontStyle")
+                        .and_then(serde_json::Value::as_str),
+                ),
+            };
             theme.token_colors.push(TokenColor {
-                scopes,
+                scopes: parse_scopes(entry.scope),
                 settings,
-                selectors,
             });
         }
 
@@ -98,38 +89,37 @@ impl Theme {
         let bg = default_color(theme.colors.get("editor.background").map(String::as_str));
         theme.default_foreground = theme.intern_color(&fg);
         theme.default_background = theme.intern_color(&bg);
+        theme.compile_rules();
         Ok(theme)
     }
 }
 
-fn non_empty(value: Option<&str>) -> Option<&str> {
-    value.filter(|v| !v.is_empty())
-}
-
-fn parse_scopes(scope: Option<RawScope>) -> Vec<String> {
+/// vscode-textmate's selector list: a string loses its leading and trailing commas and
+/// splits on commas, an array is taken element by element without splitting, and anything
+/// else is one empty selector, a rule for every token.
+fn parse_scopes(scope: Option<serde_json::Value>) -> Vec<String> {
     match scope {
-        None => Vec::new(),
-        Some(RawScope::One(s)) => s
+        Some(serde_json::Value::String(s)) => s
+            .trim_matches(',')
             .split(',')
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned)
+            .map(|s| s.trim().to_owned())
             .collect(),
-        Some(RawScope::Many(list)) => list
+        Some(serde_json::Value::Array(list)) => list
             .iter()
-            .map(|s| s.trim())
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned)
+            .filter_map(serde_json::Value::as_str)
+            .map(|s| s.trim().to_owned())
             .collect(),
+        _ => vec![String::new()],
     }
 }
 
-/// `None` when the key is absent; `Some(empty())` for `""` or only unknown words.
+/// `None` when the key is absent; `Some(empty())` for `""` or only unknown words. Words
+/// are split on single spaces and matched case-sensitively, as in vscode-textmate.
 pub fn parse_font_style(value: Option<&str>) -> Option<FontStyle> {
     let value = value?;
     let mut style = FontStyle::empty();
-    for word in value.split_whitespace() {
-        match word.to_ascii_lowercase().as_str() {
+    for word in value.split(' ') {
+        match word {
             "italic" => style |= FontStyle::ITALIC,
             "bold" => style |= FontStyle::BOLD,
             "underline" => style |= FontStyle::UNDERLINE,
@@ -138,6 +128,13 @@ pub fn parse_font_style(value: Option<&str>) -> Option<FontStyle> {
         }
     }
     Some(style)
+}
+
+/// vscode-textmate's `isValidHexColor`: `#` and 3, 4, 6 or 8 hex digits, nothing around.
+fn is_hex_color(value: &str) -> bool {
+    value.strip_prefix('#').is_some_and(|hex| {
+        matches!(hex.len(), 3 | 4 | 6 | 8) && hex.bytes().all(|b| b.is_ascii_hexdigit())
+    })
 }
 
 #[cfg(test)]
@@ -154,8 +151,12 @@ mod tests {
         assert_eq!(parse_font_style(Some("")), Some(FontStyle::empty()));
         assert_eq!(parse_font_style(Some("normal")), Some(FontStyle::empty()));
         assert_eq!(
-            parse_font_style(Some("Bold  italic")),
+            parse_font_style(Some("bold italic")),
             Some(FontStyle::BOLD | FontStyle::ITALIC)
+        );
+        assert_eq!(
+            parse_font_style(Some("Bold  italic")),
+            Some(FontStyle::ITALIC)
         );
         assert_eq!(
             parse_font_style(Some("underline strikethrough")),
@@ -176,12 +177,19 @@ mod tests {
     }
 
     #[test]
-    fn scopeless_entry_is_skipped_and_defaults_come_from_colors() {
+    fn scopeless_entries_are_rules_and_defaults_come_from_colors() {
         let t = theme(
             r##"{"colors": {"editor.foreground": "#abcdef", "editor.background": 12},
-                "tokenColors": [{"settings": {"foreground": "#111111"}}, {"scope": "", "settings": {}}]}"##,
+                "tokenColors": [
+                    {"settings": {"foreground": "#111111"}},
+                    {"scope": "", "settings": {}},
+                    {"scope": "a"},
+                    {"scope": 7, "settings": {"foreground": "red", "fontStyle": 1}}
+                ]}"##,
         );
-        assert!(t.token_colors.is_empty());
+        let scopes: Vec<_> = t.token_colors.iter().map(|c| c.scopes.clone()).collect();
+        assert_eq!(scopes, [[""], [""], [""]]);
+        assert_eq!(t.token_colors[2].settings, TokenSettings::default());
         assert_eq!(t.default_foreground(), "#abcdef");
         assert_eq!(t.default_background(), "#000000");
     }

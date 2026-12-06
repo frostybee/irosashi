@@ -126,6 +126,7 @@ impl Theme {
             kind: self.kind.clone(),
             colors: self.colors.clone(),
             token_colors: self.token_colors.clone(),
+            rules: Default::default(),
             color_table: self.color_table.clone(),
             color_ids: self.color_ids.clone(),
             default_foreground: self.default_foreground,
@@ -141,6 +142,7 @@ impl Theme {
                 theme.token_colors[index].settings.foreground = Some(id);
             }
         }
+        theme.compile_rules();
         theme
     }
 }

@@ -63,9 +63,10 @@ pub struct TokenSettings {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TokenColor {
+    /// The rule's selectors, split on commas and trimmed; an empty selector is a
+    /// scopeless rule that applies to every token.
     pub scopes: Vec<String>,
     pub settings: TokenSettings,
-    selectors: Vec<matcher::CompiledSelector>,
 }
 
 #[derive(Debug)]
@@ -76,6 +77,7 @@ pub struct Theme {
     pub kind: String,
     pub(crate) colors: BTreeMap<String, String>,
     pub(crate) token_colors: Vec<TokenColor>,
+    rules: matcher::RuleTrie,
     color_table: Vec<String>,
     color_ids: HashMap<String, ColorId>,
     default_foreground: ColorId,
@@ -115,6 +117,11 @@ impl Theme {
 
     pub fn colors(&self) -> &BTreeMap<String, String> {
         &self.colors
+    }
+
+    /// Rebuilds the resolution trie from `token_colors`.
+    pub(crate) fn compile_rules(&mut self) {
+        self.rules = matcher::RuleTrie::build(&self.token_colors);
     }
 
     pub fn token_color_count(&self) -> usize {

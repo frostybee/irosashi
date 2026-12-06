@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Token colours on 22 bundled themes** (`irosashi`): theme rules now resolve the way
+  vscode-textmate resolves them. When two rules have the same selector, the later one wins,
+  where Irosashi kept the earlier one; within one scope, the most specific matching rule
+  supplies all its properties; selectors with `>` match only a direct parent; scopeless rules
+  apply to every token; and colours that are not valid hex and `fontStyle` words in another
+  case are ignored. Before, 22 of the 65 bundled themes coloured some tokens differently
+  from Shiki on TypeScript, Markdown and HTML (dark-plus, light-plus, night-owl, nord, the
+  material themes and others; github-dark's regular expression escapes, for example). All
+  65 now match. Token colours change for these themes, and for custom themes with repeated
+  selectors.
+
 ## [0.3.3] - 2026-12-06
 
 ### Added

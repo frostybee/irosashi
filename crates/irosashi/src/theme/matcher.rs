@@ -1,70 +1,260 @@
+//! Theme rule resolution, mirroring vscode-textmate's `ThemeTrieElement`: rules are sorted
+//! by selector, merged into a trie keyed by scope segments, and each scope on the stack
+//! takes all of its properties from the single most specific rule that matches it.
+
+use std::cmp::Ordering;
+use std::collections::HashMap;
+
 use crate::theme::{Theme, TokenColor, TokenSettings};
 
-/// A theme selector split into its parent parts, compiled once at theme load.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct CompiledSelector {
-    parts: Vec<String>,
+#[derive(Debug, Clone, Default)]
+struct TrieRule {
     scope_depth: usize,
+    /// Deepest parent first, as vscode-textmate stores them. Empty for the main rule.
+    parents: Vec<String>,
+    settings: TokenSettings,
 }
 
-impl CompiledSelector {
-    pub(crate) fn new(selector: &str) -> Self {
-        let parts: Vec<String> = selector.split_whitespace().map(str::to_owned).collect();
-        let scope_depth = parts
-            .last()
-            .map(|last| last.matches('.').count() + 1)
-            .unwrap_or(0);
-        Self { parts, scope_depth }
+impl TrieRule {
+    fn accept_overwrite(&mut self, scope_depth: usize, settings: TokenSettings) {
+        self.scope_depth = self.scope_depth.max(scope_depth);
+        overwrite(&mut self.settings, settings);
+    }
+}
+
+fn overwrite(target: &mut TokenSettings, settings: TokenSettings) {
+    if settings.font_style.is_some() {
+        target.font_style = settings.font_style;
+    }
+    if settings.foreground.is_some() {
+        target.foreground = settings.foreground;
+    }
+    if settings.background.is_some() {
+        target.background = settings.background;
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+struct TrieNode {
+    main: TrieRule,
+    with_parents: Vec<TrieRule>,
+    children: HashMap<String, TrieNode>,
+    /// `with_parents` and `main`, most specific first; filled once the trie is built.
+    sorted: Vec<TrieRule>,
+}
+
+impl TrieNode {
+    fn insert(
+        &mut self,
+        scope_depth: usize,
+        scope: &str,
+        parents: Option<Vec<String>>,
+        settings: TokenSettings,
+    ) {
+        if scope.is_empty() {
+            self.insert_here(scope_depth, parents, settings);
+            return;
+        }
+        let (head, tail) = scope.split_once('.').unwrap_or((scope, ""));
+        let TrieNode {
+            main,
+            with_parents,
+            children,
+            ..
+        } = self;
+        // A new child starts as a copy of its parent at the time it is created.
+        let child = children.entry(head.to_owned()).or_insert_with(|| TrieNode {
+            main: main.clone(),
+            with_parents: with_parents.clone(),
+            ..TrieNode::default()
+        });
+        child.insert(scope_depth + 1, tail, parents, settings);
     }
 
-    pub(crate) fn score(&self, scopes: &[&str]) -> Option<MatchScore> {
-        if self.parts.is_empty() {
-            return None;
+    fn insert_here(
+        &mut self,
+        scope_depth: usize,
+        parents: Option<Vec<String>>,
+        mut settings: TokenSettings,
+    ) {
+        let Some(parents) = parents else {
+            self.main.accept_overwrite(scope_depth, settings);
+            return;
+        };
+        if let Some(rule) = self.with_parents.iter_mut().find(|r| r.parents == parents) {
+            rule.accept_overwrite(scope_depth, settings);
+            return;
         }
-        let last = self.parts.len() - 1;
-        let mut part_idx = last as isize;
-        let mut depth = 0;
-        for (stack_idx, scope) in scopes.iter().enumerate().rev() {
-            if part_idx < 0 {
+        let main = self.main.settings;
+        settings.font_style = settings.font_style.or(main.font_style);
+        settings.foreground = settings.foreground.or(main.foreground);
+        settings.background = settings.background.or(main.background);
+        self.with_parents.push(TrieRule {
+            scope_depth,
+            parents,
+            settings,
+        });
+    }
+
+    fn finish(&mut self) {
+        let mut sorted = self.with_parents.clone();
+        sorted.push(self.main.clone());
+        sorted.sort_by(cmp_by_specificity);
+        self.sorted = sorted;
+        for child in self.children.values_mut() {
+            child.finish();
+        }
+    }
+
+    fn lookup(&self, scope: &str) -> &[TrieRule] {
+        let mut node = self;
+        let mut scope = scope;
+        while !scope.is_empty() {
+            let (head, tail) = scope.split_once('.').unwrap_or((scope, ""));
+            match node.children.get(head) {
+                Some(child) => {
+                    node = child;
+                    scope = tail;
+                }
+                None => break,
+            }
+        }
+        &node.sorted
+    }
+}
+
+fn cmp_by_specificity(a: &TrieRule, b: &TrieRule) -> Ordering {
+    if a.scope_depth != b.scope_depth {
+        return b.scope_depth.cmp(&a.scope_depth);
+    }
+    let (mut i, mut j) = (0, 0);
+    loop {
+        if a.parents.get(i).is_some_and(|p| p == ">") {
+            i += 1;
+        }
+        if b.parents.get(j).is_some_and(|p| p == ">") {
+            j += 1;
+        }
+        if i >= a.parents.len() || j >= b.parents.len() {
+            break;
+        }
+        let by_length = b.parents[j].len().cmp(&a.parents[i].len());
+        if by_length != Ordering::Equal {
+            return by_length;
+        }
+        i += 1;
+        j += 1;
+    }
+    b.parents.len().cmp(&a.parents.len())
+}
+
+/// The compiled rules of a theme: the trie plus the settings of scopeless rules, which
+/// apply to every token.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct RuleTrie {
+    root: TrieNode,
+    defaults: TokenSettings,
+}
+
+impl RuleTrie {
+    pub(crate) fn build(token_colors: &[TokenColor]) -> RuleTrie {
+        struct Parsed<'a> {
+            scope: &'a str,
+            parents: Option<Vec<&'a str>>,
+            settings: TokenSettings,
+        }
+        let mut rules: Vec<Parsed> = Vec::new();
+        for entry in token_colors {
+            for selector in &entry.scopes {
+                let mut segments: Vec<&str> = selector.split(' ').collect();
+                let scope = segments.pop().unwrap_or("");
+                let parents = (!segments.is_empty()).then(|| {
+                    segments.reverse();
+                    segments
+                });
+                rules.push(Parsed {
+                    scope,
+                    parents,
+                    settings: entry.settings,
+                });
+            }
+        }
+        // Stable, so rules with the same selector stay in theme order and the later one
+        // overwrites the earlier one.
+        rules.sort_by(|a, b| {
+            a.scope
+                .cmp(b.scope)
+                .then_with(|| cmp_parents(a.parents.as_deref(), b.parents.as_deref()))
+        });
+
+        let mut trie = RuleTrie::default();
+        for rule in rules {
+            if rule.scope.is_empty() && rule.parents.is_none() {
+                overwrite(&mut trie.defaults, rule.settings);
+                continue;
+            }
+            let parents = rule
+                .parents
+                .map(|p| p.into_iter().map(str::to_owned).collect());
+            trie.root.insert(0, rule.scope, parents, rule.settings);
+        }
+        trie.root.finish();
+        trie
+    }
+
+    /// The settings of the most specific rule matching `scopes[index]` in the context of
+    /// the scopes outside it.
+    fn match_at(&self, scopes: &[&str], index: usize) -> Option<TokenSettings> {
+        self.root
+            .lookup(scopes[index])
+            .iter()
+            .find(|rule| parents_match(&scopes[..index], &rule.parents))
+            .map(|rule| rule.settings)
+    }
+}
+
+/// vscode-textmate's `strArrCmp`: no parents sort first, then shorter lists, then by name.
+fn cmp_parents(a: Option<&[&str]>, b: Option<&[&str]>) -> Ordering {
+    match (a, b) {
+        (None, None) => Ordering::Equal,
+        (None, Some(_)) => Ordering::Less,
+        (Some(_), None) => Ordering::Greater,
+        (Some(a), Some(b)) => a.len().cmp(&b.len()).then_with(|| a.cmp(b)),
+    }
+}
+
+/// Whether `parents` (deepest first, `>` for a direct child) match `outer`, the scopes
+/// enclosing the target, outermost first.
+fn parents_match(outer: &[&str], parents: &[String]) -> bool {
+    let mut remaining = outer.len();
+    let mut index = 0;
+    while index < parents.len() {
+        let mut pattern = parents[index].as_str();
+        let mut direct = false;
+        if pattern == ">" {
+            if index == parents.len() - 1 {
+                return false;
+            }
+            index += 1;
+            pattern = parents[index].as_str();
+            direct = true;
+        }
+        loop {
+            if remaining == 0 {
+                return false;
+            }
+            if scope_prefix_match(pattern, outer[remaining - 1]) {
                 break;
             }
-            if scope_prefix_match(&self.parts[part_idx as usize], scope) {
-                if part_idx as usize == last {
-                    depth = stack_idx;
-                }
-                part_idx -= 1;
+            if direct {
+                return false;
             }
+            remaining -= 1;
         }
-        if part_idx >= 0 {
-            return None;
-        }
-        Some(MatchScore {
-            depth,
-            scope_depth: self.scope_depth,
-            parents: self.parts.len(),
-        })
+        remaining -= 1;
+        index += 1;
     }
-}
-
-/// Specificity of a selector match. Compared lexicographically: deeper stack index of
-/// the target scope, then more dot segments in the target, then more parent parts.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct MatchScore {
-    pub depth: usize,
-    pub scope_depth: usize,
-    pub parents: usize,
-}
-
-impl MatchScore {
-    pub fn greater_than(self, other: MatchScore) -> bool {
-        if self.depth != other.depth {
-            return self.depth > other.depth;
-        }
-        if self.scope_depth != other.scope_depth {
-            return self.scope_depth > other.scope_depth;
-        }
-        self.parents > other.parents
-    }
+    true
 }
 
 /// `selector` equals `scope` or is a prefix of it ending on a dot boundary.
@@ -75,50 +265,16 @@ pub fn scope_prefix_match(selector: &str, scope: &str) -> bool {
             && scope.as_bytes()[selector.len()] == b'.')
 }
 
-fn best_selector_score(rule: &TokenColor, scopes: &[&str]) -> Option<MatchScore> {
-    let mut best: Option<MatchScore> = None;
-    for selector in &rule.selectors {
-        if let Some(score) = selector.score(scopes) {
-            match best {
-                Some(current) if !score.greater_than(current) => {}
-                _ => best = Some(score),
-            }
-        }
-    }
-    best
-}
-
 impl Theme {
-    /// Resolves foreground, background and font style independently, each from the
-    /// highest-scoring rule that sets it. Ties keep the earlier rule.
+    /// Resolves the style of the innermost scope of `scopes` (outermost first) the way
+    /// vscode-textmate does while tokenizing: each scope's best rule overrides the
+    /// properties it sets, starting from the scopeless rules. `None` means no rule sets
+    /// the property.
     pub fn resolve(&self, scopes: &[&str]) -> TokenSettings {
-        let mut result = TokenSettings::default();
-        let mut fg_score = MatchScore::default();
-        let mut bg_score = MatchScore::default();
-        let mut fs_score = MatchScore::default();
-
-        for rule in &self.token_colors {
-            let Some(score) = best_selector_score(rule, scopes) else {
-                continue;
-            };
-            let s = rule.settings;
-            if s.foreground.is_some()
-                && (result.foreground.is_none() || score.greater_than(fg_score))
-            {
-                result.foreground = s.foreground;
-                fg_score = score;
-            }
-            if s.background.is_some()
-                && (result.background.is_none() || score.greater_than(bg_score))
-            {
-                result.background = s.background;
-                bg_score = score;
-            }
-            if s.font_style.is_some()
-                && (result.font_style.is_none() || score.greater_than(fs_score))
-            {
-                result.font_style = s.font_style;
-                fs_score = score;
+        let mut result = self.rules.defaults;
+        for index in 0..scopes.len() {
+            if let Some(settings) = self.rules.match_at(scopes, index) {
+                overwrite(&mut result, settings);
             }
         }
         result
@@ -151,7 +307,7 @@ mod tests {
     }
 
     #[test]
-    fn deeper_stack_index_beats_longer_selector() {
+    fn inner_scope_overrides_outer_scope() {
         let t = theme(
             r##"{"tokenColors": [
                 {"scope": "meta.function.name", "settings": {"foreground": "#111111"}},
@@ -165,7 +321,7 @@ mod tests {
     }
 
     #[test]
-    fn scope_depth_then_parents_break_ties() {
+    fn deeper_selector_then_parents_win() {
         let t = theme(
             r##"{"tokenColors": [
                 {"scope": "entity", "settings": {"foreground": "#111111"}},
@@ -185,7 +341,7 @@ mod tests {
     }
 
     #[test]
-    fn parent_parts_match_as_subsequence_right_to_left() {
+    fn parents_match_as_a_subsequence() {
         let t = theme(
             r##"{"tokenColors": [
                 {"scope": "source string", "settings": {"foreground": "#111111"}}
@@ -199,18 +355,42 @@ mod tests {
     }
 
     #[test]
-    fn identical_scores_keep_the_first_rule() {
+    fn child_combinator_requires_the_direct_parent() {
         let t = theme(
             r##"{"tokenColors": [
-                {"scope": "keyword", "settings": {"foreground": "#111111"}},
-                {"scope": "keyword", "settings": {"foreground": "#222222"}}
+                {"scope": "meta.tag > string", "settings": {"foreground": "#111111"}}
             ]}"##,
         );
-        assert_eq!(fg(&t, &["keyword.control"]).as_deref(), Some("#111111"));
+        assert_eq!(
+            fg(&t, &["meta.tag", "string.quoted"]).as_deref(),
+            Some("#111111")
+        );
+        assert_eq!(fg(&t, &["meta.tag", "meta.attr", "string.quoted"]), None);
+    }
+
+    // Checked against vscode-textmate 9.3.2: on identical selectors the later rule wins
+    // each property it sets.
+    #[test]
+    fn identical_selectors_let_the_later_rule_win() {
+        let t = theme(
+            r##"{"tokenColors": [
+                {"scope": "string", "settings": {"foreground": "#111111"}},
+                {"scope": "string", "settings": {"foreground": "#222222"}},
+                {"scope": "keyword", "settings": {"foreground": "#333333", "fontStyle": "bold"}},
+                {"scope": "keyword", "settings": {"fontStyle": "italic"}}
+            ]}"##,
+        );
+        assert_eq!(
+            fg(&t, &["string.quoted.double"]).as_deref(),
+            Some("#222222")
+        );
+        let keyword = t.resolve(&["keyword.control"]);
+        assert_eq!(t.color(keyword.foreground.unwrap()), "#333333");
+        assert_eq!(keyword.font_style, Some(FontStyle::ITALIC));
     }
 
     #[test]
-    fn properties_resolve_independently() {
+    fn a_rule_inherits_unset_properties_from_its_scope_prefix() {
         let t = theme(
             r##"{"tokenColors": [
                 {"scope": "comment", "settings": {"fontStyle": "italic"}},
@@ -221,6 +401,22 @@ mod tests {
         assert_eq!(t.color(settings.foreground.unwrap()), "#111111");
         assert_eq!(settings.font_style, Some(FontStyle::ITALIC));
         assert_eq!(settings.background, None);
+    }
+
+    // Checked against vscode-textmate 9.3.2: the parent rule is cloned into the deeper
+    // node with its shallower depth, so the deeper selector wins and the parent rule's
+    // bold is not applied.
+    #[test]
+    fn deeper_selector_beats_a_shallower_rule_with_parents() {
+        let t = theme(
+            r##"{"tokenColors": [
+                {"scope": "meta string", "settings": {"fontStyle": "bold"}},
+                {"scope": "string.quoted", "settings": {"foreground": "#111111"}}
+            ]}"##,
+        );
+        let settings = t.resolve(&["meta.block", "string.quoted.double"]);
+        assert_eq!(t.color(settings.foreground.unwrap()), "#111111");
+        assert_eq!(settings.font_style, None);
     }
 
     #[test]
@@ -244,7 +440,7 @@ mod tests {
     }
 
     #[test]
-    fn multi_scope_rule_uses_its_best_selector() {
+    fn multi_scope_rule_matches_each_selector() {
         let t = theme(
             r##"{"tokenColors": [
                 {"scope": ["string", "string.quoted.double"], "settings": {"foreground": "#111111"}},
@@ -259,5 +455,21 @@ mod tests {
             fg(&t, &["string.quoted.single"]).as_deref(),
             Some("#222222")
         );
+    }
+
+    #[test]
+    fn scopeless_rules_style_every_token() {
+        let t = theme(
+            r##"{"tokenColors": [
+                {"settings": {"foreground": "#111111", "fontStyle": "italic"}},
+                {"scope": "keyword", "settings": {"foreground": "#222222"}}
+            ]}"##,
+        );
+        let plain = t.resolve(&["source.x"]);
+        assert_eq!(t.color(plain.foreground.unwrap()), "#111111");
+        assert_eq!(plain.font_style, Some(FontStyle::ITALIC));
+        let keyword = t.resolve(&["source.x", "keyword"]);
+        assert_eq!(t.color(keyword.foreground.unwrap()), "#222222");
+        assert_eq!(keyword.font_style, Some(FontStyle::ITALIC));
     }
 }

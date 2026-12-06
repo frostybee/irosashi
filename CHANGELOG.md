@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-06
+
 ### Added
 
 - **Custom VS Code themes in the `kazari` binary** (`kazari-cli`): a theme value ending in
@@ -367,7 +369,8 @@ The changelog is maintained by hand. Add entries under `[Unreleased]` as work la
 `main`. The release steps, including how this file is updated for a new version, are in
 [RELEASING.md](https://github.com/frostybee/irosashi/blob/main/RELEASING.md).
 
-[Unreleased]: https://github.com/frostybee/irosashi/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/frostybee/irosashi/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/frostybee/irosashi/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/frostybee/irosashi/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/frostybee/irosashi/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/frostybee/irosashi/compare/v0.2.0...v0.3.0

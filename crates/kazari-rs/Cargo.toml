@@ -1,6 +1,6 @@
 [package]
 name = "kazari-rs"
-version = "0.3.2"
+version = "0.3.3"
 description = "Presentation layer for irosashi: fence meta, transformers, decorated HTML and Typst output"
 edition.workspace = true
 license.workspace = true

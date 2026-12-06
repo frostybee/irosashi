@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::backend::Backend;
 
@@ -41,8 +41,7 @@ pub fn load_theme_files(backend: &Backend, light: &str, dark: &str) -> Result<()
                     ));
                 }
                 if value.ends_with(".json") {
-                    let bytes = read_theme_file(value)?;
-                    check_vscode_theme(value, &bytes)?;
+                    let bytes = load_vscode_theme(value)?;
                     hl.load_theme(value, bytes)
                         .map_err(|e| format!("theme file {value:?}: {e}"))?;
                 }
@@ -63,47 +62,164 @@ pub fn load_theme_files(backend: &Backend, light: &str, dark: &str) -> Result<()
     Ok(())
 }
 
-fn read_theme_file(value: &str) -> Result<Vec<u8>, String> {
-    std::fs::read(value).map_err(|e| match e.kind() {
-        std::io::ErrorKind::NotFound => format!("theme file {value:?}: file not found"),
-        _ => format!("theme file {value:?}: {e}"),
+/// The deepest `include` chain accepted. Published themes use one or two levels.
+const MAX_INCLUDE_DEPTH: usize = 8;
+
+/// Reads a VS Code theme file and resolves its `include` chain the way VS Code does: the
+/// included theme loads first, relative to the including file; the including file's
+/// `colors` entries override it and its `tokenColors` are appended after it. A file without
+/// `include` is returned as read.
+fn load_vscode_theme(value: &str) -> Result<Vec<u8>, String> {
+    let fail = |e: String| format!("theme file {value:?}: {e}");
+    let path = Path::new(value);
+    let bytes = read_file(path).map_err(&fail)?;
+    let mut chain = vec![canonical(path).map_err(&fail)?];
+    let mut labels = vec![value.to_owned()];
+    let doc = parse_theme_doc(&bytes).map_err(&fail)?;
+    let included = doc.contains_key("include");
+    let doc = resolve_includes(doc, path, &mut chain, &mut labels).map_err(&fail)?;
+    if !doc.contains_key("tokenColors") && !doc.contains_key("colors") {
+        return Err(fail(
+            "not a VS Code color theme: it has neither \"tokenColors\" nor \"colors\"".into(),
+        ));
+    }
+    if !included {
+        return Ok(bytes);
+    }
+    serde_json::to_vec(&serde_json::Value::Object(doc)).map_err(|e| fail(e.to_string()))
+}
+
+type Doc = serde_json::Map<String, serde_json::Value>;
+
+/// Replaces the `include` of `doc`, read from `path`, with the merged chain below it.
+/// Errors about an included file name that file; `chain` holds the canonical paths of the
+/// files being resolved, `labels` the same files as the user would recognise them.
+fn resolve_includes(
+    mut doc: Doc,
+    path: &Path,
+    chain: &mut Vec<PathBuf>,
+    labels: &mut Vec<String>,
+) -> Result<Doc, String> {
+    let Some(include) = doc.remove("include") else {
+        return Ok(doc);
+    };
+    let include = include_target(&include)?;
+    let base_path = path.parent().unwrap_or(Path::new("")).join(include);
+    let label = base_path.to_string_lossy().into_owned();
+    let in_file = |e: String| format!("included file {label:?}: {e}");
+    let bytes = read_file(&base_path).map_err(in_file)?;
+    let key = canonical(&base_path).map_err(in_file)?;
+    if chain.contains(&key) {
+        labels.push(label);
+        return Err(format!(
+            "include cycle: {}",
+            labels
+                .iter()
+                .map(|l| format!("{l:?}"))
+                .collect::<Vec<_>>()
+                .join(" -> ")
+        ));
+    }
+    if chain.len() > MAX_INCLUDE_DEPTH {
+        return Err(format!(
+            "include chain is deeper than {MAX_INCLUDE_DEPTH} levels at {label:?}"
+        ));
+    }
+    let base = parse_theme_doc(&bytes).map_err(in_file)?;
+    chain.push(key);
+    labels.push(label);
+    let mut base = resolve_includes(base, &base_path, chain, labels)?;
+    chain.pop();
+    labels.pop();
+    merge_theme(&mut base, doc);
+    Ok(base)
+}
+
+fn include_target(include: &serde_json::Value) -> Result<&str, String> {
+    let target = include
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| "\"include\" must be the path of a VS Code JSON theme file".to_owned())?;
+    if target.ends_with(".json") {
+        Ok(target)
+    } else if target.to_ascii_lowercase().ends_with(".tmtheme") {
+        Err(format!(
+            "\"include\" names the TextMate theme {target:?}, which kazari does not read;              include a VS Code JSON theme"
+        ))
+    } else {
+        Err(format!(
+            "\"include\" must name a .json theme file, not {target:?}"
+        ))
+    }
+}
+
+/// Applies `over` on top of `base` as VS Code does: string `colors` entries override (other
+/// values are ignored, so a `null` does not erase a base colour), `tokenColors` rules are
+/// appended so they win ties, and any other key replaces the base's.
+fn merge_theme(base: &mut Doc, over: Doc) {
+    use serde_json::Value;
+    for (key, value) in over {
+        match (key.as_str(), value) {
+            ("colors", Value::Object(colors)) => {
+                let entry = base
+                    .entry("colors")
+                    .or_insert_with(|| Value::Object(Doc::new()));
+                if !entry.is_object() {
+                    *entry = Value::Object(Doc::new());
+                }
+                let target = entry.as_object_mut().expect("colors is an object");
+                for (name, color) in colors {
+                    if color.is_string() {
+                        target.insert(name, color);
+                    }
+                }
+            }
+            ("colors", _) => {}
+            ("tokenColors", Value::Array(rules)) => match base.get_mut("tokenColors") {
+                Some(Value::Array(existing)) => existing.extend(rules),
+                _ => {
+                    base.insert(key, Value::Array(rules));
+                }
+            },
+            ("tokenColors", _) => {}
+            (_, value) => {
+                base.insert(key, value);
+            }
+        }
+    }
+}
+
+fn read_file(path: &Path) -> Result<Vec<u8>, String> {
+    std::fs::read(path).map_err(|e| match e.kind() {
+        std::io::ErrorKind::NotFound => "file not found".to_owned(),
+        _ => e.to_string(),
     })
 }
 
-/// Rejects files Irosashi would parse without error but colour wrongly: VS Code's
-/// `include` and a `tokenColors` that points at another file are not resolved.
-fn check_vscode_theme(value: &str, bytes: &[u8]) -> Result<(), String> {
-    let doc: serde_json::Value = serde_json::from_slice(bytes).map_err(|e| {
-        format!(
-            "theme file {value:?}: invalid JSON ({e}); theme files with comments or trailing \
-             commas must be converted to plain JSON"
-        )
-    })?;
-    let Some(obj) = doc.as_object() else {
-        return Err(format!("theme file {value:?} is not a VS Code color theme"));
+fn canonical(path: &Path) -> Result<PathBuf, String> {
+    std::fs::canonicalize(path).map_err(|e| e.to_string())
+}
+
+/// Parses one theme file, comments and trailing commas allowed, and rejects what Irosashi
+/// would read without error but colour wrongly: a `tokenColors` that points at another
+/// file is not resolved.
+fn parse_theme_doc(bytes: &[u8]) -> Result<Doc, String> {
+    let json = irosashi::jsonc_to_json(bytes);
+    let doc: serde_json::Value =
+        serde_json::from_slice(&json).map_err(|e| format!("invalid JSON ({e})"))?;
+    let serde_json::Value::Object(doc) = doc else {
+        return Err("not a VS Code color theme".to_owned());
     };
-    if obj.contains_key("include") {
-        return Err(format!(
-            "theme file {value:?} uses \"include\", which kazari does not resolve; merge the \
-             included theme into one file"
-        ));
-    }
-    if obj
+    if doc
         .get("tokenColors")
         .is_some_and(serde_json::Value::is_string)
     {
-        return Err(format!(
-            "theme file {value:?} points \"tokenColors\" at another file, which kazari does \
-             not resolve; put the token colours in the theme file"
-        ));
+        return Err(
+            "\"tokenColors\" points at another file, which kazari does not resolve; put the              token colours in the theme file"
+                .to_owned(),
+        );
     }
-    if !obj.contains_key("tokenColors") && !obj.contains_key("colors") {
-        return Err(format!(
-            "theme file {value:?} is not a VS Code color theme: it has neither \
-             \"tokenColors\" nor \"colors\""
-        ));
-    }
-    Ok(())
+    Ok(doc)
 }
 
 /// Checks the resolved theme pair against the bundled set before any engine work happens,
@@ -190,28 +306,169 @@ mod tests {
         assert_eq!(resolve_theme_value(&absolute, Some(dir)), absolute);
     }
 
+    fn theme_dir(files: &[(&str, &str)]) -> tempfile::TempDir {
+        let tmp = tempfile::tempdir().unwrap();
+        for (rel, content) in files {
+            let path = tmp.path().join(rel);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, content).unwrap();
+        }
+        tmp
+    }
+
+    fn load(dir: &tempfile::TempDir, name: &str) -> Result<serde_json::Value, String> {
+        let path = dir.path().join(name);
+        let bytes = load_vscode_theme(path.to_str().unwrap())?;
+        Ok(serde_json::from_slice(&irosashi::jsonc_to_json(&bytes)).unwrap())
+    }
+
+    fn load_err(dir: &tempfile::TempDir, name: &str) -> String {
+        let err = load(dir, name).unwrap_err();
+        assert!(err.starts_with("theme file "), "{err}");
+        assert_eq!(err.lines().count(), 1, "{err}");
+        err
+    }
+
     #[test]
-    fn vscode_theme_checks() {
-        let check = |json: &str| check_vscode_theme("t.json", json.as_bytes());
-        assert!(check(r#"{"tokenColors": []}"#).is_ok());
-        assert!(check(r#"{"colors": {}}"#).is_ok());
-        assert!(check("{").unwrap_err().contains("invalid JSON"));
-        assert!(
-            check("[]")
-                .unwrap_err()
-                .contains("not a VS Code color theme")
+    fn single_files_are_checked_and_returned_as_read() {
+        let commented = "{ // mine\n \"tokenColors\": [], }";
+        let dir = theme_dir(&[
+            ("ok.json", commented),
+            ("colors.json", r#"{"colors": {}}"#),
+            ("broken.json", "{ \"tokenColors\": [ }"),
+            ("array.json", "[]"),
+            ("empty.json", "{}"),
+            ("pointer.json", r#"{"tokenColors": "./colors.tmTheme"}"#),
+        ]);
+        let path = dir.path().join("ok.json");
+        assert_eq!(
+            load_vscode_theme(path.to_str().unwrap()).unwrap(),
+            commented.as_bytes()
         );
-        assert!(check("{}").unwrap_err().contains("neither"));
+        assert!(load(&dir, "colors.json").is_ok());
+        assert!(load_err(&dir, "broken.json").contains("invalid JSON"));
+        assert!(load_err(&dir, "array.json").contains("not a VS Code color theme"));
+        assert!(load_err(&dir, "empty.json").contains("neither"));
+        assert!(load_err(&dir, "pointer.json").contains("\"tokenColors\" points"));
+        assert!(load_err(&dir, "missing.json").contains("file not found"));
+    }
+
+    #[test]
+    fn include_merges_like_vscode() {
+        let dir = theme_dir(&[
+            (
+                "base/base.json",
+                r##"{
+                    "name": "Base", "type": "dark",
+                    "colors": {"editor.background": "#000000", "editor.foreground": "#eeeeee"},
+                    "tokenColors": [{"scope": "keyword", "settings": {"foreground": "#111111"}}],
+                }"##,
+            ),
+            (
+                "mine.json",
+                r##"{
+                    // Built on the base theme.
+                    "include": "./base/base.json",
+                    "name": "Mine",
+                    "colors": {"editor.background": "#ffffff", "editor.foreground": null},
+                    "tokenColors": [{"scope": "string", "settings": {"foreground": "#222222"}}]
+                }"##,
+            ),
+        ]);
+        let theme = load(&dir, "mine.json").unwrap();
+        assert_eq!(theme["name"], "Mine");
+        assert_eq!(theme["type"], "dark");
+        assert_eq!(theme["colors"]["editor.background"], "#ffffff");
+        assert_eq!(theme["colors"]["editor.foreground"], "#eeeeee");
+        let scopes: Vec<_> = theme["tokenColors"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["scope"].as_str().unwrap())
+            .collect();
+        assert_eq!(scopes, ["keyword", "string"]);
+        assert!(theme.get("include").is_none());
+    }
+
+    #[test]
+    fn nested_includes_resolve_against_each_including_file() {
+        let dir = theme_dir(&[
+            ("a.json", r#"{"include": "sub/b.json"}"#),
+            (
+                "sub/b.json",
+                r#"{"include": "../c/c.json", "tokenColors": [{"scope": "b"}]}"#,
+            ),
+            ("c/c.json", r#"{"tokenColors": [{"scope": "c"}]}"#),
+        ]);
+        let theme = load(&dir, "a.json").unwrap();
+        assert_eq!(theme["tokenColors"].as_array().unwrap().len(), 2);
+        assert_eq!(theme["tokenColors"][0]["scope"], "c");
+    }
+
+    #[test]
+    fn include_errors_name_the_included_file() {
+        let dir = theme_dir(&[
+            ("missing.json", r#"{"include": "nope.json"}"#),
+            ("number.json", r#"{"include": 3, "colors": {}}"#),
+            ("blank.json", r#"{"include": "", "colors": {}}"#),
+            ("tm.json", r#"{"include": "base.tmTheme"}"#),
+            ("yaml.json", r#"{"include": "base.yaml"}"#),
+            ("to-broken.json", r#"{"include": "broken.json"}"#),
+            ("broken.json", "{"),
+            ("to-pointer.json", r#"{"include": "pointer.json"}"#),
+            ("pointer.json", r#"{"tokenColors": "x.tmTheme"}"#),
+            ("to-empty.json", r#"{"include": "empty.json"}"#),
+            ("empty.json", r#"{"name": "x"}"#),
+        ]);
+        let err = load_err(&dir, "missing.json");
         assert!(
-            check(r#"{"include": "./base.json", "tokenColors": []}"#)
-                .unwrap_err()
-                .contains("include")
+            err.contains("included file") && err.contains("nope.json"),
+            "{err}"
         );
+        assert!(err.ends_with("file not found"), "{err}");
+        assert!(load_err(&dir, "number.json").contains("must be the path"));
+        assert!(load_err(&dir, "blank.json").contains("must be the path"));
+        assert!(load_err(&dir, "tm.json").contains("TextMate theme"));
+        assert!(load_err(&dir, "yaml.json").contains("must name a .json"));
+        let err = load_err(&dir, "to-broken.json");
+        assert!(err.contains("broken.json\": invalid JSON"), "{err}");
+        assert!(load_err(&dir, "to-pointer.json").contains("\"tokenColors\" points"));
+        assert!(load_err(&dir, "to-empty.json").contains("neither"));
+    }
+
+    #[test]
+    fn include_cycles_and_depth_are_rejected() {
+        let dir = theme_dir(&[
+            ("self.json", r#"{"include": "self.json"}"#),
+            ("a.json", r#"{"include": "b.json"}"#),
+            ("b.json", r#"{"include": "./a.json"}"#),
+        ]);
+        assert!(load_err(&dir, "self.json").contains("include cycle"));
+        let err = load_err(&dir, "a.json");
         assert!(
-            check(r#"{"tokenColors": "./colors.tmTheme"}"#)
-                .unwrap_err()
-                .contains("points \"tokenColors\"")
+            err.contains("include cycle") && err.matches("->").count() == 2,
+            "{err}"
         );
+
+        let chain = |len: usize| {
+            let mut files: Vec<(String, String)> = (0..len)
+                .map(|i| {
+                    (
+                        format!("t{i}.json"),
+                        format!(r#"{{"include": "t{}.json"}}"#, i + 1),
+                    )
+                })
+                .collect();
+            files.push((format!("t{len}.json"), r#"{"colors": {}}"#.to_owned()));
+            let refs: Vec<(&str, &str)> = files
+                .iter()
+                .map(|(a, b)| (a.as_str(), b.as_str()))
+                .collect();
+            theme_dir(&refs)
+        };
+        assert!(load(&chain(MAX_INCLUDE_DEPTH), "t0.json").is_ok());
+        let err = load_err(&chain(MAX_INCLUDE_DEPTH + 1), "t0.json");
+        assert!(err.contains("deeper than 8"), "{err}");
     }
 
     fn names() -> Vec<String> {

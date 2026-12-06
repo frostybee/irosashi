@@ -514,10 +514,95 @@ fn syntect_resolves_a_config_tmtheme_path_against_the_config_file() {
     assert!(page.to_lowercase().contains("#123456"), "{page}");
 }
 
+/// `JSON_THEME` with a comment, a byte order mark and trailing commas, as extension themes
+/// are often written.
+const JSONC_THEME: &str = "\u{feff}{
+  // Test theme
+  \"name\": \"Test\",
+  \"colors\": { \"editor.background\": \"#ffffff\", \"editor.foreground\": \"#000000\", },
+  /* keyword colour */
+  \"tokenColors\": [
+    { \"scope\": [\"keyword\", \"storage\"], \"settings\": { \"foreground\": \"#123456\" } },
+  ],
+}";
+
+#[test]
+fn render_with_a_commented_json_theme_file() {
+    let tmp = site(&[("mine.json", JSONC_THEME)]);
+    let theme = tmp.path().join("mine.json");
+    let o = run(
+        &[
+            "render",
+            "-",
+            "--lang",
+            "javascript",
+            "--theme-light",
+            theme.to_str().unwrap(),
+        ],
+        Some("const x = 1;\n"),
+    );
+    assert_eq!(o.code, 0, "{}", o.stderr);
+    assert!(o.stdout.to_lowercase().contains("#123456"), "{}", o.stdout);
+}
+
+/// A theme that builds on `JSON_THEME` through `include`: it adds a string colour,
+/// overrides the base's `storage` rule with the same selector, and keeps its `keyword`.
+const INCLUDING_THEME: &str = r##"{
+  "include": "./base/base.json",
+  "tokenColors": [
+    { "scope": "string", "settings": { "foreground": "#abcdef" } },
+    { "scope": "storage", "settings": { "foreground": "#fedcba" } },
+  ],
+}"##;
+
+#[test]
+fn render_with_a_theme_that_includes_a_base() {
+    let tmp = site(&[
+        ("base/base.json", JSON_THEME),
+        ("mine.json", INCLUDING_THEME),
+    ]);
+    let theme = tmp.path().join("mine.json");
+    let o = run(
+        &[
+            "render",
+            "-",
+            "--lang",
+            "javascript",
+            "--theme-light",
+            theme.to_str().unwrap(),
+        ],
+        Some("if (x) { const y = \"s\"; }\n"),
+    );
+    assert_eq!(o.code, 0, "{}", o.stderr);
+    let out = o.stdout.to_lowercase();
+    let light_color = |word: &str| {
+        let end = out.find(&format!("\">{word}</span>")).expect(word);
+        let start = out[..end].rfind("--sl:").expect(word) + 5;
+        out[start..start + 7].to_owned()
+    };
+    assert_eq!(light_color("if"), "#123456", "{out}");
+    assert_eq!(light_color("const"), "#fedcba", "{out}");
+    assert!(out.contains("--sl:#abcdef"), "{out}");
+}
+
+#[test]
+fn process_resolves_an_include_from_a_config_theme_path() {
+    let tmp = site(&[
+        ("index.html", PLAIN_PAGE),
+        ("themes/base/base.json", JSON_THEME),
+        ("themes/mine.json", INCLUDING_THEME),
+        ("kazari.config.yaml", "themes:\n  light: themes/mine.json\n"),
+    ]);
+    let o = run(&["process", tmp.path().to_str().unwrap()], None);
+    assert_eq!(o.code, 0, "{}", o.stderr);
+    let page = std::fs::read_to_string(tmp.path().join("index.html")).unwrap();
+    assert!(page.to_lowercase().contains("#123456"), "{page}");
+}
+
 #[test]
 fn theme_file_errors_name_the_file() {
     let tmp = site(&[
-        ("broken.json", "{ \"tokenColors\": [ // comment\n ] }"),
+        ("broken.json", "{ \"tokenColors\": [ }"),
         (
             "include.json",
             r#"{"include": "./base.json", "tokenColors": []}"#,
@@ -530,7 +615,7 @@ fn theme_file_errors_name_the_file() {
     let cases = [
         (path("missing.json"), None, "file not found"),
         (path("broken.json"), None, "invalid JSON"),
-        (path("include.json"), None, "\"include\""),
+        (path("include.json"), None, "base.json\": file not found"),
         (path("pointer.json"), None, "\"tokenColors\""),
         (path("mine.json"), Some("syntect"), "VS Code JSON theme"),
         (path("mine.tmTheme"), None, "TextMate .tmTheme"),

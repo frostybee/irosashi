@@ -177,6 +177,7 @@ impl HighlighterBuilder {
         Ok(self)
     }
 
+    /// Registers a VS Code color theme as `name`. Comments and trailing commas are accepted.
     pub fn theme(mut self, name: &str, json: impl Into<Arc<[u8]>>) -> Result<Self, Error> {
         self.registry = self.registry.theme(name, json)?;
         Ok(self)
@@ -347,6 +348,7 @@ impl Highlighter {
     }
 
     /// Parses `json` and registers it as theme `name`, replacing a theme of that name.
+    /// Comments and trailing commas are accepted.
     pub fn load_theme(&self, name: &str, json: impl Into<Arc<[u8]>>) -> Result<(), Error> {
         self.update(|r| r.with_theme(name, json))
     }

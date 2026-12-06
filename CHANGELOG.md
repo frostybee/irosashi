@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`include` in JSON theme files** (`kazari-cli`): a theme file can build on a base theme with
+  VS Code's `include` key. The path is resolved against the including file, chains of up to 8
+  includes are followed, and the merge matches VS Code: the including file's `colors` replace
+  the base's and its `tokenColors` rules are added after the base's. A cycle, a missing
+  included file, or an `include` of a `.tmTheme` stops the command with a message naming the
+  file.
+- **`jsonc_to_json`** (`irosashi`): converts JSON with comments and trailing commas to plain
+  JSON, keeping line and column positions for error messages.
+
+### Changed
+
+- **Theme files with comments and trailing commas** (`irosashi`, `kazari-cli`):
+  `Theme::parse`, `HighlighterBuilder::theme` and `Highlighter::load_theme` accept comments,
+  trailing commas and a UTF-8 byte order mark, as VS Code does, so most extension themes load
+  without editing. Plain JSON parses as before.
+
 ### Fixed
 
 - **Token colours on 22 bundled themes** (`irosashi`): theme rules now resolve the way

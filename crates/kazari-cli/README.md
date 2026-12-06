@@ -171,9 +171,10 @@ kazari render main.rs --theme-light themes/brand-light.json
 
 A relative path in the config file is resolved against the config file's directory; a
 relative path on the command line against the working directory. The same rule applies to
-`.tmTheme` paths with `--engine syntect`. The file must be plain JSON with a `tokenColors`
-array: VS Code's `include` key, a `tokenColors` that names another file, and comments are not
-supported, and a file that uses them stops the command with a message naming it.
+`.tmTheme` paths with `--engine syntect`. Comments, trailing commas and VS Code's `include`
+key are supported; an included file is resolved against the file that includes it. A
+`tokenColors` that names another file, or an `include` of a `.tmTheme`, stops the command
+with a message naming the file.
 
 ## Configuration
 

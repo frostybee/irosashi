@@ -51,11 +51,14 @@ let kz = Kazari::builder(hl)
 
 ## Custom themes
 
-Any VS Code color theme can be used in addition to the bundled ones. The file must be a single JSON document with a `tokenColors` array, the format of the files in a VS Code extension's `themes/` folder. Some theme files rely on VS Code features that are not supported, and the `kazari` binary rejects a file that uses them:
+Any VS Code color theme can be used in addition to the bundled ones: the files in a VS Code extension's `themes/` folder, with a `tokenColors` array, a `colors` object, or both. Comments and trailing commas are accepted, as in VS Code.
 
-- An `include` key that pulls in a base theme. Merge the base theme's `tokenColors` into the file instead.
+The `kazari` binary also resolves `include`, the key a theme uses to build on a base theme. The path is relative to the file that contains it, and the base can include another file, up to 8 levels deep. The base loads first; the including file's `colors` entries replace the base's, and its `tokenColors` rules are added after the base's, so they win when both match a token. With the Rust API, merge the files yourself before registering the theme.
+
+Two VS Code features are not supported, and the `kazari` binary rejects a file that uses them:
+
 - A `tokenColors` value that names another file instead of listing the rules. Copy the rules into the theme file.
-- Comments or trailing commas. Remove them so the file is plain JSON.
+- An `include` that names a TextMate `.tmTheme` file. Include a VS Code JSON theme instead.
 
 ### With the `kazari` binary
 
@@ -73,7 +76,7 @@ kazari render main.rs --theme-light themes/brand-light.json
 
 A relative path in the config file is resolved against the directory that contains the config file, so `kazari process ./public` finds `./public/themes/brand-light.json` from any working directory. A relative path on the command line is resolved against the working directory.
 
-The file is read when the command starts. A missing file, invalid JSON, or an unsupported key stops the command with a message that names the file, for example:
+The file and any files it includes are read when the command starts. A missing file, invalid JSON, an `include` cycle, or an unsupported key stops the command with a message that names the file, for example:
 
 ```text
 kazari: theme file "themes/brand-light.json": file not found

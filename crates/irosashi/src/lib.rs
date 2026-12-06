@@ -28,6 +28,7 @@
 
 pub(crate) mod grammar;
 pub(crate) mod highlighter;
+pub(crate) mod jsonc;
 pub(crate) mod regex;
 pub(crate) mod registry;
 pub(crate) mod render;
@@ -43,6 +44,7 @@ pub use highlighter::{
     CodeToAnsiOptions, CodeToHtmlOptions, CodeToJsonOptions, CodeToSvgOptions, CodeToTokensOptions,
     Highlighter, HighlighterBuilder,
 };
+pub use jsonc::jsonc_to_json;
 pub use registry::{AssetSource, Registry, RegistryBuilder, ThemeColors};
 pub use render::{
     AnsiOptions, AnsiRenderer, ColorDepth, DefaultColor, Dialect, Escape, HtmlOptions,

@@ -3,7 +3,7 @@ use std::fs;
 use irosashi_fidelity::{
     FULL_MATRIX_HEADING, FidelityReport, golden_all_dir, golden_dir, held_all_path, held_path,
     highlighter, load_held, regressions_dir, render_full_matrix, render_markdown, report_path,
-    run_suite,
+    run_suite, theme_stress_dir,
 };
 
 fn core_report() -> (FidelityReport, Vec<String>) {
@@ -200,19 +200,24 @@ fn golden_all() {
     );
 }
 
-/// Every bundled theme on a few scope-heavy grammars, from fixtures generated outside the
-/// repository with Nuri's `matrix.theme-stress.config.json` (26 MB). Set
-/// `IRO_THEME_STRESS_DIR` to the generated directory; without it the test skips.
+/// Every bundled theme on TypeScript, Markdown and HTML, from fixtures generated locally
+/// (26 MB, not committed; see `RELEASING.md`). Skips when they are missing, unless
+/// `IRO_REQUIRE_GOLDEN_ALL` is set.
 #[test]
 #[ignore]
 fn theme_stress() {
-    let Some(dir) = std::env::var_os("IRO_THEME_STRESS_DIR") else {
-        println!("IRO_THEME_STRESS_DIR not set; skipping");
+    let dir = theme_stress_dir();
+    if !dir.is_dir() {
+        assert!(
+            std::env::var_os("IRO_REQUIRE_GOLDEN_ALL").is_none(),
+            "theme-stress fixtures not generated at {}; see RELEASING.md",
+            dir.display()
+        );
+        println!("theme-stress not generated at {}; skipping", dir.display());
         return;
-    };
+    }
     let highlighter = highlighter();
-    let (report, _) =
-        run_suite(&highlighter, std::path::Path::new(&dir)).expect("theme-stress fixtures load");
+    let (report, _) = run_suite(&highlighter, &dir).expect("theme-stress fixtures load");
     let failing_themes: Vec<&str> = report
         .by_theme
         .iter()

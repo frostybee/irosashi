@@ -34,6 +34,24 @@ The output must contain `468/468 triples identical, 234/234 grammars` and `faili
 With `IRO_REQUIRE_GOLDEN_ALL` set, the test fails when the fixtures are missing. Without
 it, the test skips and still reports `ok`.
 
+The core gate and `golden_all` test only the two GitHub themes. The theme-stress set covers
+all 65 bundled themes on TypeScript, Markdown and HTML (26 MB, generated, not committed).
+Generate it with Nuri's fixture generator, from `nuri/tools/genfixtures` (assuming the `nuri`
+and `iro` checkouts are siblings):
+
+```bash
+node generate.mjs --config ../../../iro/crates/irosashi-fidelity/testdata/theme-stress.genfixtures.json
+```
+
+Regenerate it whenever the synced themes, grammars or samples change. Then run:
+
+```bash
+IRO_REQUIRE_GOLDEN_ALL=1 cargo test -p irosashi-fidelity --release --test golden -- --ignored theme_stress --nocapture
+```
+
+The output must contain `195/195 triples identical, 65/65 themes`. `IRO_REQUIRE_GOLDEN_ALL`
+makes this test fail too when its fixtures are missing.
+
 If grammars, themes or fixtures changed since the last release, regenerate the report and
 commit it:
 

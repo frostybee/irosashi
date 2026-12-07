@@ -40,6 +40,12 @@ pub fn golden_all_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/golden-all")
 }
 
+/// Path of the every-theme fixture set (generated locally from
+/// `testdata/theme-stress.genfixtures.json`, not committed).
+pub fn theme_stress_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/theme-stress")
+}
+
 pub fn held_path() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("held.toml")
 }

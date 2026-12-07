@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
+Token colours change for 22 bundled themes and for custom themes that repeat a selector: theme
+rules now resolve exactly as in vscode-textmate (see Fixed). The GitHub themes change only
+where they repeat a selector, such as github-dark's regular expression escapes.
+
 ### Added
 
 - **`include` in JSON theme files** (`kazari-cli`): a theme file can build on a base theme with
@@ -409,7 +415,8 @@ The changelog is maintained by hand. Add entries under `[Unreleased]` as work la
 `main`. The release steps, including how this file is updated for a new version, are in
 [RELEASING.md](https://github.com/frostybee/irosashi/blob/main/RELEASING.md).
 
-[Unreleased]: https://github.com/frostybee/irosashi/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/frostybee/irosashi/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/frostybee/irosashi/compare/v0.3.3...v0.4.0
 [0.3.3]: https://github.com/frostybee/irosashi/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/frostybee/irosashi/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/frostybee/irosashi/compare/v0.3.0...v0.3.1

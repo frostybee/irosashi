@@ -27,6 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Inline markers in dark Typst output** (`kazari-rs`): inline `mark`, `ins`, `del`, `error`
+  and `warning` markers used the light palette even in a dark code block. They now switch
+  palette with the block, as line markers do, through the new template function
+  `kz-inline-mark`. Colours set in `typst.markerColors` are unchanged. A custom template that
+  replaces the preamble must now define `kz-inline-mark(kind, body)`.
 - **Token colours on 22 bundled themes** (`irosashi`): theme rules now resolve the way
   vscode-textmate resolves them. When two rules have the same selector, the later one wins,
   where Irosashi kept the earlier one; within one scope, the most specific matching rule

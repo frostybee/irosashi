@@ -309,12 +309,9 @@ fn write_segment(
                         Some(color) => {
                             write!(out.sb, "#highlight(fill: rgb(\"{color}\"))[").unwrap()
                         }
-                        None => write!(
-                            out.sb,
-                            "#highlight(fill: kz-marker-colors.{})[",
-                            marker_name(kind)
-                        )
-                        .unwrap(),
+                        None => {
+                            write!(out.sb, "#kz-inline-mark(\"{}\")[", marker_name(kind)).unwrap()
+                        }
                     }
                     write_token(out, text, style, lctx, dimmed, origin);
                     out.sb.push(']');
@@ -523,6 +520,7 @@ mod tests {
         assert!(preamble().contains("#let code-block("));
         assert!(preamble().contains("#let code-line("));
         assert!(preamble().contains("#let kz-marker-colors"));
+        assert!(preamble().contains("#let kz-inline-mark(kind, body)"));
     }
 
     #[test]
@@ -632,7 +630,7 @@ mod tests {
         }];
         let out = render("a b c d", "text", r);
         assert!(
-            out.contains("`a `#highlight(fill: kz-marker-colors.mark)[`b c`]` d`"),
+            out.contains("`a `#kz-inline-mark(\"mark\")[`b c`]` d`"),
             "{out}"
         );
     }

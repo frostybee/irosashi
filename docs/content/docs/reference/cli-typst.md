@@ -72,7 +72,7 @@ To produce a dark-themed PDF, pass the dark theme as `--theme-light`:
 kazari typst main.rs --theme-light github-dark > dark.typ
 ```
 
-Each `#code-block(...)` call carries `mode: "light"` or `mode: "dark"`, decided by the luminance of the theme's background. The template uses it to choose the line-marker fills: solid pastel fills on light backgrounds, and on dark backgrounds the same translucent fills as the HTML output. Inline markers keep the light palette.
+Each `#code-block(...)` call carries `mode: "light"` or `mode: "dark"`, decided by the luminance of the theme's background. The template uses it to choose the marker fills, for line markers and inline markers alike: solid pastel fills on light backgrounds, and on dark backgrounds the same translucent fills as the HTML output.
 
 ## Output structure
 
@@ -86,7 +86,7 @@ With `--tokens string` (or `typst.tokens: string`), every token is a string argu
 
 ### Custom templates
 
-A template that replaces the preamble must define `code-block` and `code-line` with the parameters the output passes, including `mode` on `code-block`. For raw-literal tokens it must also undo the font and size that Typst gives raw text, inside `code-block`:
+A template that replaces the preamble must define `code-block` and `code-line` with the parameters the output passes, including `mode` on `code-block`, and `kz-inline-mark(kind, body)` for inline markers, where `kind` is `"mark"`, `"ins"`, `"del"`, `"error"` or `"warning"`. For raw-literal tokens it must also undo the font and size that Typst gives raw text, inside `code-block`:
 
 ```typst
 show raw: set text(font: font, size: 1.25em)
@@ -99,7 +99,7 @@ The generated output supports:
 - Line numbers with auto-width gutter
 - Line markers (highlight, ins, del, error, warning) with coloured backgrounds and labels
 - Focus lines (unfocused lines are transparentized)
-- Inline markers (`#highlight` spans)
+- Inline markers (`#kz-inline-mark` spans, or `#highlight` with a colour set in `typst.markerColors`)
 - Inline links (`#link`)
 - Hanging indent with preserved leading whitespace
 - Titles and language labels

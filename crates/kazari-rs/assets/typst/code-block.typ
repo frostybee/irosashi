@@ -21,6 +21,12 @@
 #let kz-gutter-width = state("kz-gutter-width", 0pt)
 #let kz-mode = state("kz-mode", "light")
 
+// The marker palette for the current block's mode. Call inside `context`.
+#let kz-marker-palette() = if kz-mode.get() == "dark" { kz-marker-colors-dark } else { kz-marker-colors }
+
+// An inline marker: highlights `body` with the palette colour for `kind`.
+#let kz-inline-mark(kind, body) = context highlight(fill: kz-marker-palette().at(kind), body)
+
 #let code-line(
   num: none,
   mark: none,
@@ -29,7 +35,7 @@
   indent: 0em,
   body,
 ) = context {
-  let palette = if kz-mode.get() == "dark" { kz-marker-colors-dark } else { kz-marker-colors }
+  let palette = kz-marker-palette()
   let fill = if fill != none {
     fill
   } else if mark != none {

@@ -86,11 +86,11 @@ Irosashi cold time is the engine compiling each distinct pattern of the grammar 
 
 ### No runtime overhead
 
-The difference beyond the tables is everything around tokenization: no Node.js process, no WASM instantiation, no IPC serialization, no `node_modules`, no second runtime to deploy. A Rust program ships a single static binary. With the bundled 257 grammars and 65 themes, Irosashi adds 3.8 MB to a stripped release binary (`lto = true`, `codegen-units = 1`); the assets are stored deflated and inflated when a language or theme is first used.
+The difference beyond the tables is everything around tokenization: no Node.js process, no WASM instantiation, no IPC serialization, no `node_modules`, no second runtime to deploy. A Rust program ships a single static binary. With the bundled 260 grammars and 65 themes, Irosashi adds 3.8 MB to a stripped release binary (`lto = true`, `codegen-units = 1`); the assets are stored deflated and inflated when a language or theme is first used.
 
 ## Fidelity
 
-234 of 234 tested grammars produce output byte-identical to `vscode-textmate` across both `github-dark` and `github-light` (468 of 468 grammar/theme pairs). The Shiki HTML preset is byte-identical to Shiki 4.4.3 on generated goldens. See [FIDELITY.md](https://github.com/frostybee/irosashi/blob/main/FIDELITY.md) for the full matrix.
+237 of 237 tested grammars produce output byte-identical to `vscode-textmate` across both `github-dark` and `github-light` (474 of 474 grammar/theme pairs). The Shiki HTML preset is byte-identical to Shiki 4.4.3 on generated goldens. See [FIDELITY.md](https://github.com/frostybee/irosashi/blob/main/FIDELITY.md) for the full matrix.
 
 A grammar ships in the fidelity gate only at 100% on the shipping theme set. Anything below that is listed in `held.toml` and excluded from the core gate.
 
@@ -106,9 +106,9 @@ The `kazari` timings in the table come from the run described under [Performance
 
 |                      | Irosashi     | syntect        | Shiki (JS)   | giallo        |
 |----------------------|--------------|----------------|--------------|---------------|
-| Languages            | 257          | ~50 maintained | 257          | 220+          |
+| Languages            | 260          | ~50 maintained | 260          | 220+          |
 | Themes               | 65 VS Code   | .tmTheme       | 65 VS Code   | 60+           |
-| Fidelity vs VS Code  | 234/234      | N/A            | reference    | not published |
+| Fidelity vs VS Code  | 237/237      | N/A            | reference    | not published |
 | Per-line API         | Yes          | Yes            | No           | No            |
 | Typst output         | Yes (kazari) | No             | No           | No            |
 | Licence              | MIT          | MIT            | MIT          | EUPL          |

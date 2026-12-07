@@ -35,7 +35,7 @@ fn all_grammars_parse_and_match_the_index() {
     let index: serde_json::Value =
         serde_json::from_slice(&fs::read(grammars_dir().join("index.json")).unwrap()).unwrap();
     let grammars = load_all();
-    assert_eq!(grammars.len(), 257);
+    assert_eq!(grammars.len(), 260);
     for (name, grammar) in &grammars {
         let expected = index["grammars"][name]["scopeName"].as_str();
         assert_eq!(expected, Some(grammar.scope_name.as_str()), "{name}");

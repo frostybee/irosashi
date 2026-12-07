@@ -42,7 +42,7 @@ Both features can be on at once; the backend is chosen when the engine is built.
 
 ## Embedded assets
 
-The `embedded-assets` feature is on by default. It compiles 257 grammars and 65 VS Code themes into the binary so `Highlighter::new()` works with no external files. The compressed size is roughly 1.5 MiB.
+The `embedded-assets` feature is on by default. It compiles 260 grammars and 65 VS Code themes into the binary so `Highlighter::new()` works with no external files. The compressed size is roughly 1.5 MiB.
 
 To load grammars and themes from a directory instead, disable the default feature and use `HighlighterBuilder::from_dir`:
 

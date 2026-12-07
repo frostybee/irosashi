@@ -39,7 +39,7 @@
 
 ## Full matrix
 
-**Overall**: 468 / 468 pass (100.0%), 234 / 234 grammars
+**Overall**: 474 / 474 pass (100.0%), 237 / 237 grammars
 
 Held (allowed to differ, see `crates/irosashi-fidelity/held-all.toml`): none
 
@@ -181,6 +181,7 @@ Held (allowed to differ, see `crates/irosashi-fidelity/held-all.toml`): none
 | nginx | ✅ | ✅ | shipping |
 | nim | ✅ | ✅ | shipping |
 | nix | ✅ | ✅ | shipping |
+| nsis | ✅ | ✅ | shipping |
 | nushell | ✅ | ✅ | shipping |
 | objective-c | ✅ | ✅ | shipping |
 | objective-cpp | ✅ | ✅ | shipping |
@@ -212,6 +213,7 @@ Held (allowed to differ, see `crates/irosashi-fidelity/held-all.toml`): none
 | racket | ✅ | ✅ | shipping |
 | raku | ✅ | ✅ | shipping |
 | razor | ✅ | ✅ | shipping |
+| rbs | ✅ | ✅ | shipping |
 | reg | ✅ | ✅ | shipping |
 | regexp | ✅ | ✅ | shipping |
 | rel | ✅ | ✅ | shipping |
@@ -231,6 +233,7 @@ Held (allowed to differ, see `crates/irosashi-fidelity/held-all.toml`): none
 | shellscript | ✅ | ✅ | shipping |
 | shellsession | ✅ | ✅ | shipping |
 | smalltalk | ✅ | ✅ | shipping |
+| smithy | ✅ | ✅ | shipping |
 | solidity | ✅ | ✅ | shipping |
 | soy | ✅ | ✅ | shipping |
 | sparql | ✅ | ✅ | shipping |

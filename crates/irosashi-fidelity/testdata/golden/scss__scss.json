@@ -113,6 +113,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#79B8FF",
@@ -193,6 +194,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#79B8FF",
@@ -273,6 +275,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#79B8FF",
@@ -428,6 +431,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#79B8FF",
@@ -583,6 +587,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#79B8FF",
@@ -663,6 +668,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#79B8FF",
@@ -800,6 +806,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#79B8FF",
@@ -1036,6 +1043,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#005CC5",
@@ -1116,6 +1124,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#005CC5",
@@ -1196,6 +1205,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#005CC5",
@@ -1351,6 +1361,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#005CC5",
@@ -1506,6 +1517,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#005CC5",
@@ -1586,6 +1598,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#005CC5",
@@ -1723,6 +1736,7 @@
               "meta.property-list.scss",
               "meta.property-list.scss",
               "meta.property-name.scss",
+              "meta.property-name.css",
               "support.type.property-name.css"
             ],
             "color": "#005CC5",

@@ -40,17 +40,17 @@
 
 Shiki's output without Shiki's runtime. Irosashi (色差し, "applying colour") is a Rust port of
 [Shiki](https://shiki.style), the TextMate grammar-based syntax highlighter used by VS Code:
-257 languages, 65 VS Code themes, byte-identical tokens and HTML, incremental per-line
+260 languages, 65 VS Code themes, byte-identical tokens and HTML, incremental per-line
 tokenization, and Typst output. No Node, no browser and no WASM in the process.
 
 It runs [Ferroni](https://crates.io/crates/ferroni), a pure Rust port of the
 [Oniguruma regex engine](https://github.com/kkos/oniguruma), one compiled pattern per source
-with a per-pattern match cache, and is byte-identical to `vscode-textmate` on all 234
+with a per-pattern match cache, and is byte-identical to `vscode-textmate` on all 237
 tested grammars. The whole workspace is Rust: no C compiler, no vendored C library.
 
-234 of 234 tested grammars (100%) produce output byte-identical to Shiki, verified against
+237 of 237 tested grammars (100%) produce output byte-identical to Shiki, verified against
 [vscode-textmate](https://github.com/microsoft/vscode-textmate) across both `github-dark` and
-`github-light` (468 of 468 grammar/theme pairs). The Shiki HTML preset is byte-identical to
+`github-light` (474 of 474 grammar/theme pairs). The Shiki HTML preset is byte-identical to
 Shiki 4.4.3 on generated goldens. See [FIDELITY.md](https://github.com/frostybee/irosashi/blob/main/FIDELITY.md).
 
 <p align="center">
@@ -88,7 +88,7 @@ Shiki is the right choice. Where Irosashi earns its place:
   and WASM instantiation, which add roughly 50 to 150 ms per process. Irosashi builds a
   highlighter in 1.6 ms and first-tokenizes Go in 3 ms, inside the host process.
 - **Fidelity is strictly better than the alternatives in Rust:** syntect uses Sublime syntaxes and
-  cannot reproduce VS Code themes and grammars byte for byte. Irosashi is at 234 of 234 grammars
+  cannot reproduce VS Code themes and grammars byte for byte. Irosashi is at 237 of 237 grammars
   against `vscode-textmate` and byte-identical to Shiki's HTML, which no other Rust crate offers.
 - **And it is faster than syntect on the same input.** Measured with the `kazari` binary, which
   ships both backends behind one flag: a 2.5 KB Rust file renders in 10 ms on Irosashi against
@@ -118,7 +118,7 @@ Shiki is the right choice. Where Irosashi earns its place:
 - **WCAG contrast correction:** optional foreground adjustment against the theme background
   (`HighlighterBuilder::min_contrast`, off by default)
 - **Language detection:** by file extension, exact filename, or first-line shebang
-- **Embedded assets:** 257 grammars and 65 themes compiled into the binary (feature
+- **Embedded assets:** 260 grammars and 65 themes compiled into the binary (feature
   `embedded-assets`, on by default, about 3.8 MB), or loaded from a directory
 - **No panics on any input:** grammar parsing and tokenization are fuzz targets; a per-line panic
   is caught and reported as a `Diagnostic`
@@ -154,7 +154,7 @@ for line in &result.lines {
 }
 ```
 
-`Highlighter::new()` uses the 257 grammars and 65 themes embedded in the crate.
+`Highlighter::new()` uses the 260 grammars and 65 themes embedded in the crate.
 `HighlighterBuilder` loads assets from a directory, registers extra grammars, themes, aliases
 and file extensions, and sets a maximum line length. `code_to_tokens_multi` tokenizes once and
 styles for several themes; `session(lang)` gives a per-line tokenizer with an explicit state
@@ -167,7 +167,7 @@ handle for editors.
 ```rust
 use irosashi::{Highlighter, HighlighterBuilder};
 
-// Embedded assets (257 grammars, 65 themes).
+// Embedded assets (260 grammars, 65 themes).
 let highlighter = Highlighter::new()?;
 
 // Custom configuration on top of the embedded assets.
@@ -454,7 +454,7 @@ for single files.
 
 ## Supported Languages and Themes
 
-**Embedded assets** (`embedded-assets` feature, on by default): 257 languages, 65 themes,
+**Embedded assets** (`embedded-assets` feature, on by default): 260 languages, 65 themes,
 every grammar and theme from
 [shikijs/textmate-grammars-themes](https://github.com/shikijs/textmate-grammars-themes), pinned
 to the same commit Nuri uses.
@@ -531,7 +531,7 @@ comparison against Nuri, the Go port, is in
 
 Binary size: with the default `embedded-assets` feature, Irosashi adds 3.8 MB to a stripped
 release binary built with `lto = true` and `codegen-units = 1` (3.88 MB against 0.12 MB for an
-empty program, on Windows). 1.5 MB of that is the 257 grammars and 65 themes, which are stored
+empty program, on Windows). 1.5 MB of that is the 260 grammars and 65 themes, which are stored
 deflated and inflated when a language or theme is first used; the rest is code. Build with
 `default-features = false` and load assets from a directory to leave them out.
 
@@ -539,9 +539,9 @@ deflated and inflated when a language or theme is first used; the rest is code. 
 
 |                      | Irosashi    | syntect        | Shiki (JS)   | giallo        |
 |----------------------|-------------|----------------|--------------|---------------|
-| Languages            | 257         | ~50 maintained | 257          | 220+          |
+| Languages            | 260         | ~50 maintained | 260          | 220+          |
 | Themes               | 65 VS Code  | .tmTheme       | 65 VS Code   | 60+           |
-| Fidelity vs VS Code  | 234/234     | N/A            | reference    | not published |
+| Fidelity vs VS Code  | 237/237     | N/A            | reference    | not published |
 | Per-line API         | Yes         | Yes            | No           | No            |
 | Typst output         | Yes         | No             | No           | No            |
 | Licence              | MIT         | MIT            | MIT          | EUPL          |
@@ -638,12 +638,12 @@ cargo run -p kazari-rs --features markdown,syntect --example showcase # the demo
 ### Fidelity
 
 The core gate (32 grammars x github-dark + github-light) runs as part of `cargo test`. The full
-234-grammar matrix (30 MB of fixtures) is synced locally from the Nuri checkout by
+237-grammar matrix (30 MB of fixtures) is synced locally from the Nuri checkout by
 `tools/sync-assets` and is gitignored:
 
 ```bash
 cargo test -p irosashi-fidelity                             # core gate: 64/64
-cargo test -p irosashi-fidelity -- --ignored golden_all     # full matrix: 468/468
+cargo test -p irosashi-fidelity -- --ignored golden_all     # full matrix: 474/474
 IRO_WRITE_REPORT=1 cargo test -p irosashi-fidelity          # regenerate FIDELITY.md
 ```
 
@@ -729,9 +729,9 @@ None of these are linked into the library.
 ## Status
 
 Engine complete. Ferroni (pure Rust Oniguruma), grammar compiler, tokenizer, theme
-resolution, embedded assets (257 grammars, 65 themes), the fidelity gate, and HTML output in
-two dialects plus ANSI, SVG, JSON and plain text. All 234 grammars are byte-identical to
-`vscode-textmate` (468 of 468 grammar/theme pairs); the Shiki HTML preset is byte-identical to
+resolution, embedded assets (260 grammars, 65 themes), the fidelity gate, and HTML output in
+two dialects plus ANSI, SVG, JSON and plain text. All 237 grammars are byte-identical to
+`vscode-textmate` (474 of 474 grammar/theme pairs); the Shiki HTML preset is byte-identical to
 Shiki 4.4.3 on generated goldens.
 
 `kazari-rs` renders decorated HTML (line numbers, markers, focus, diff, frames, titles, dual

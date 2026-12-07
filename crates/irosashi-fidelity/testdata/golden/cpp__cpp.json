@@ -191,7 +191,7 @@
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
-              "meta.qualified_type.cpp",
+              "meta.qualified-type.cpp",
               "storage.type.primitive.cpp",
               "storage.type.built-in.primitive.cpp"
             ],
@@ -283,7 +283,8 @@
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
-              "meta.body.function.definition.cpp"
+              "meta.body.function.definition.cpp",
+              "meta.declaration.cpp"
             ],
             "color": "#E1E4E8",
             "fontStyle": 0
@@ -296,6 +297,8 @@
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp",
+              "meta.declaration.cpp",
+              "meta.qualified-type.cpp",
               "storage.type.primitive.cpp",
               "storage.type.built-in.primitive.cpp"
             ],
@@ -304,12 +307,29 @@
           },
           {
             "start": 6,
-            "end": 14,
-            "text": " num_int",
+            "end": 7,
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
-              "meta.body.function.definition.cpp"
+              "meta.body.function.definition.cpp",
+              "meta.declaration.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 14,
+            "text": "num_int",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "meta.declaration.cpp",
+              "meta.declaration.cpp",
+              "variable.snake-case.cpp",
+              "variable.other.declare.cpp"
             ],
             "color": "#E1E4E8",
             "fontStyle": 0
@@ -336,7 +356,8 @@
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
-              "meta.body.function.definition.cpp"
+              "meta.body.function.definition.cpp",
+              "meta.assignment.cpp"
             ],
             "color": "#E1E4E8",
             "fontStyle": 0
@@ -349,6 +370,8 @@
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp",
+              "meta.assignment.cpp",
+              "meta.qualified-type.cpp",
               "storage.type.primitive.cpp",
               "storage.type.built-in.primitive.cpp"
             ],
@@ -357,12 +380,42 @@
           },
           {
             "start": 9,
-            "end": 21,
-            "text": " num_double ",
+            "end": 10,
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
-              "meta.body.function.definition.cpp"
+              "meta.body.function.definition.cpp",
+              "meta.assignment.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 20,
+            "text": "num_double",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "meta.assignment.cpp",
+              "meta.assignment.cpp",
+              "variable.snake-case.cpp",
+              "variable.other.assignment.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": " ",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "meta.assignment.cpp"
             ],
             "color": "#E1E4E8",
             "fontStyle": 0
@@ -375,6 +428,8 @@
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp",
+              "meta.assignment.cpp",
+              "meta.assignment.cpp",
               "keyword.operator.assignment.cpp"
             ],
             "color": "#F97583",
@@ -387,7 +442,8 @@
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
-              "meta.body.function.definition.cpp"
+              "meta.body.function.definition.cpp",
+              "meta.assignment.cpp"
             ],
             "color": "#E1E4E8",
             "fontStyle": 0
@@ -400,6 +456,7 @@
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp",
+              "meta.assignment.cpp",
               "constant.numeric.decimal.cpp"
             ],
             "color": "#79B8FF",
@@ -413,6 +470,7 @@
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp",
+              "meta.assignment.cpp",
               "constant.numeric.decimal.point.cpp"
             ],
             "color": "#79B8FF",
@@ -426,6 +484,7 @@
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp",
+              "meta.assignment.cpp",
               "constant.numeric.decimal.cpp"
             ],
             "color": "#79B8FF",
@@ -533,8 +592,34 @@
         [
           {
             "start": 0,
+            "end": 3,
+            "text": "   ",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 10,
+            "text": "num_int",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.snake-case.cpp",
+              "variable.other.unknown.num_int.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
             "end": 11,
-            "text": "   num_int ",
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
@@ -558,12 +643,26 @@
           },
           {
             "start": 12,
-            "end": 23,
-            "text": " num_double",
+            "end": 13,
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 23,
+            "text": "num_double",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.snake-case.cpp",
+              "variable.other.unknown.num_double.cpp"
             ],
             "color": "#E1E4E8",
             "fontStyle": 0
@@ -586,8 +685,34 @@
         [
           {
             "start": 0,
+            "end": 3,
+            "text": "   ",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 7,
+            "text": "cout",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.lower-case.cpp",
+              "variable.other.unknown.cout.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
             "end": 8,
-            "text": "   cout ",
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
@@ -689,8 +814,34 @@
           },
           {
             "start": 26,
+            "end": 27,
+            "text": " ",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 34,
+            "text": "num_int",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.snake-case.cpp",
+              "variable.other.unknown.num_int.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
             "end": 35,
-            "text": " num_int ",
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
@@ -714,12 +865,26 @@
           },
           {
             "start": 37,
-            "end": 42,
-            "text": " endl",
+            "end": 38,
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 38,
+            "end": 42,
+            "text": "endl",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.lower-case.cpp",
+              "variable.other.unknown.endl.cpp"
             ],
             "color": "#E1E4E8",
             "fontStyle": 0
@@ -741,8 +906,34 @@
         [
           {
             "start": 0,
+            "end": 3,
+            "text": "   ",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 7,
+            "text": "cout",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.lower-case.cpp",
+              "variable.other.unknown.cout.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
             "end": 8,
-            "text": "   cout ",
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
@@ -844,8 +1035,34 @@
           },
           {
             "start": 29,
+            "end": 30,
+            "text": " ",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 40,
+            "text": "num_double",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.snake-case.cpp",
+              "variable.other.unknown.num_double.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
             "end": 41,
-            "text": " num_double ",
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
@@ -869,12 +1086,26 @@
           },
           {
             "start": 43,
-            "end": 48,
-            "text": " endl",
+            "end": 44,
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 44,
+            "end": 48,
+            "text": "endl",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.lower-case.cpp",
+              "variable.other.unknown.endl.cpp"
             ],
             "color": "#E1E4E8",
             "fontStyle": 0
@@ -1189,7 +1420,7 @@
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
-              "meta.qualified_type.cpp",
+              "meta.qualified-type.cpp",
               "storage.type.primitive.cpp",
               "storage.type.built-in.primitive.cpp"
             ],
@@ -1281,7 +1512,8 @@
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
-              "meta.body.function.definition.cpp"
+              "meta.body.function.definition.cpp",
+              "meta.declaration.cpp"
             ],
             "color": "#24292E",
             "fontStyle": 0
@@ -1294,6 +1526,8 @@
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp",
+              "meta.declaration.cpp",
+              "meta.qualified-type.cpp",
               "storage.type.primitive.cpp",
               "storage.type.built-in.primitive.cpp"
             ],
@@ -1302,12 +1536,29 @@
           },
           {
             "start": 6,
-            "end": 14,
-            "text": " num_int",
+            "end": 7,
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
-              "meta.body.function.definition.cpp"
+              "meta.body.function.definition.cpp",
+              "meta.declaration.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 14,
+            "text": "num_int",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "meta.declaration.cpp",
+              "meta.declaration.cpp",
+              "variable.snake-case.cpp",
+              "variable.other.declare.cpp"
             ],
             "color": "#24292E",
             "fontStyle": 0
@@ -1334,7 +1585,8 @@
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
-              "meta.body.function.definition.cpp"
+              "meta.body.function.definition.cpp",
+              "meta.assignment.cpp"
             ],
             "color": "#24292E",
             "fontStyle": 0
@@ -1347,6 +1599,8 @@
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp",
+              "meta.assignment.cpp",
+              "meta.qualified-type.cpp",
               "storage.type.primitive.cpp",
               "storage.type.built-in.primitive.cpp"
             ],
@@ -1355,12 +1609,42 @@
           },
           {
             "start": 9,
-            "end": 21,
-            "text": " num_double ",
+            "end": 10,
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
-              "meta.body.function.definition.cpp"
+              "meta.body.function.definition.cpp",
+              "meta.assignment.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 20,
+            "text": "num_double",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "meta.assignment.cpp",
+              "meta.assignment.cpp",
+              "variable.snake-case.cpp",
+              "variable.other.assignment.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": " ",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "meta.assignment.cpp"
             ],
             "color": "#24292E",
             "fontStyle": 0
@@ -1373,6 +1657,8 @@
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp",
+              "meta.assignment.cpp",
+              "meta.assignment.cpp",
               "keyword.operator.assignment.cpp"
             ],
             "color": "#D73A49",
@@ -1385,7 +1671,8 @@
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
-              "meta.body.function.definition.cpp"
+              "meta.body.function.definition.cpp",
+              "meta.assignment.cpp"
             ],
             "color": "#24292E",
             "fontStyle": 0
@@ -1398,6 +1685,7 @@
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp",
+              "meta.assignment.cpp",
               "constant.numeric.decimal.cpp"
             ],
             "color": "#005CC5",
@@ -1411,6 +1699,7 @@
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp",
+              "meta.assignment.cpp",
               "constant.numeric.decimal.point.cpp"
             ],
             "color": "#005CC5",
@@ -1424,6 +1713,7 @@
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp",
+              "meta.assignment.cpp",
               "constant.numeric.decimal.cpp"
             ],
             "color": "#005CC5",
@@ -1531,8 +1821,34 @@
         [
           {
             "start": 0,
+            "end": 3,
+            "text": "   ",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 10,
+            "text": "num_int",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.snake-case.cpp",
+              "variable.other.unknown.num_int.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
             "end": 11,
-            "text": "   num_int ",
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
@@ -1556,12 +1872,26 @@
           },
           {
             "start": 12,
-            "end": 23,
-            "text": " num_double",
+            "end": 13,
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 23,
+            "text": "num_double",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.snake-case.cpp",
+              "variable.other.unknown.num_double.cpp"
             ],
             "color": "#24292E",
             "fontStyle": 0
@@ -1584,8 +1914,34 @@
         [
           {
             "start": 0,
+            "end": 3,
+            "text": "   ",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 7,
+            "text": "cout",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.lower-case.cpp",
+              "variable.other.unknown.cout.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
             "end": 8,
-            "text": "   cout ",
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
@@ -1687,8 +2043,34 @@
           },
           {
             "start": 26,
+            "end": 27,
+            "text": " ",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 34,
+            "text": "num_int",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.snake-case.cpp",
+              "variable.other.unknown.num_int.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
             "end": 35,
-            "text": " num_int ",
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
@@ -1712,12 +2094,26 @@
           },
           {
             "start": 37,
-            "end": 42,
-            "text": " endl",
+            "end": 38,
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 38,
+            "end": 42,
+            "text": "endl",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.lower-case.cpp",
+              "variable.other.unknown.endl.cpp"
             ],
             "color": "#24292E",
             "fontStyle": 0
@@ -1739,8 +2135,34 @@
         [
           {
             "start": 0,
+            "end": 3,
+            "text": "   ",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 7,
+            "text": "cout",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.lower-case.cpp",
+              "variable.other.unknown.cout.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
             "end": 8,
-            "text": "   cout ",
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
@@ -1842,8 +2264,34 @@
           },
           {
             "start": 29,
+            "end": 30,
+            "text": " ",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 40,
+            "text": "num_double",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.snake-case.cpp",
+              "variable.other.unknown.num_double.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
             "end": 41,
-            "text": " num_double ",
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
@@ -1867,12 +2315,26 @@
           },
           {
             "start": 43,
-            "end": 48,
-            "text": " endl",
+            "end": 44,
+            "text": " ",
             "scopes": [
               "source.cpp",
               "meta.function.definition.cpp",
               "meta.body.function.definition.cpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 44,
+            "end": 48,
+            "text": "endl",
+            "scopes": [
+              "source.cpp",
+              "meta.function.definition.cpp",
+              "meta.body.function.definition.cpp",
+              "variable.lower-case.cpp",
+              "variable.other.unknown.endl.cpp"
             ],
             "color": "#24292E",
             "fontStyle": 0

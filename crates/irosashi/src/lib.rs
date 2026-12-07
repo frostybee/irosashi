@@ -2,7 +2,7 @@
 //!
 //! Iro is a Rust port of [vscode-textmate], the syntax highlighting engine behind
 //! VS Code. It produces token streams and themed HTML that are byte-identical to the
-//! original on all 234 bundled grammars.
+//! original on all 237 bundled grammars.
 //!
 //! [vscode-textmate]: https://github.com/microsoft/vscode-textmate
 //!

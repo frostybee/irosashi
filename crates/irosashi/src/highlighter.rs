@@ -1041,7 +1041,7 @@ mod tests {
             .collect();
         assert_eq!(names, ["source.custom", "brace.custom"]);
         assert_eq!(h.detect_language("a.cst").as_deref(), Some("json"));
-        assert_eq!(h.languages().len(), 257);
+        assert_eq!(h.languages().len(), 260);
         assert!(h.loaded_languages().contains(&"json".to_owned()));
 
         h.load_theme(

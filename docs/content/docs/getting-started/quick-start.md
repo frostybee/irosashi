@@ -7,7 +7,7 @@ sidebar:
 
 ## Create a highlighter
 
-`Highlighter::new()` loads the 257 embedded grammars and 65 themes:
+`Highlighter::new()` loads the 260 embedded grammars and 65 themes:
 
 ```rust
 use irosashi::Highlighter;

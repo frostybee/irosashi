@@ -7,8 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Token output changes for the grammars and themes that changed upstream (see Changed).
+
+### Added
+
+- **Three languages** (`irosashi`): `nsis`, `rbs` and `smithy`, from the refreshed upstream
+  grammars, for 260 bundled languages. All three are byte-identical to `vscode-textmate`.
+
 ### Changed
 
+- **Grammars and themes refreshed** (`irosashi`): the bundled assets now come from
+  `shikijs/textmate-grammars-themes` `8f1828e` (2026-10-08) instead of `022eed00`
+  (2026-05-19). 58 grammars changed, among them C++, CSS, PHP, Rust, Ruby, SQL, Swift, Svelte,
+  Vue and LaTeX, and Typst was replaced by the Tinymist grammar. 15 themes changed: the four
+  Catppuccin flavours, the three Kanagawa themes, the three Rosé Pine themes, both Solarized
+  themes, Monokai, One Dark Pro and Red. Output still matches `vscode-textmate` on all 237
+  tested grammars (474 of 474 grammar/theme pairs) and all 65 themes.
 - **Faster HTML rendering** (`irosashi`): `HtmlRenderer` computes each distinct token style
   once per block and, when no transformer is set, writes the markup directly instead of
   building a node tree. Rendering alone is 5 to 25 times faster on the benchmark inputs, and a

@@ -15,7 +15,7 @@ CI runs the same three commands on Windows, Linux and macOS for every push to `m
 
 ## 2. Run the full fidelity gate
 
-CI checks the 32-grammar core gate only. The full matrix (234 grammars, two themes) needs
+CI checks the 32-grammar core gate only. The full matrix (237 grammars, two themes) needs
 30 MB of fixtures that are not in the repository, so it runs locally before every release.
 
 If `crates/irosashi-fidelity/testdata/golden-all` is missing, copy it from a Nuri checkout:
@@ -30,7 +30,7 @@ Then run the gate:
 IRO_REQUIRE_GOLDEN_ALL=1 cargo test -p irosashi-fidelity --release -- --ignored golden_all --nocapture
 ```
 
-The output must contain `468/468 triples identical, 234/234 grammars` and `failing: []`.
+The output must contain `474/474 triples identical, 237/237 grammars` and `failing: []`.
 With `IRO_REQUIRE_GOLDEN_ALL` set, the test fails when the fixtures are missing. Without
 it, the test skips and still reports `ok`.
 

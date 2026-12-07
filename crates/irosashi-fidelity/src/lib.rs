@@ -35,7 +35,7 @@ pub fn regressions_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/regressions")
 }
 
-/// Path of the full 234-grammar fixture matrix (synced locally, not committed).
+/// Path of the full 237-grammar fixture matrix (synced locally, not committed).
 pub fn golden_all_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/golden-all")
 }

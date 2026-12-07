@@ -688,7 +688,7 @@ mod tests {
     #[test]
     fn lists_all_bundled_assets() {
         let r = registry();
-        assert_eq!(r.languages().count(), 257);
+        assert_eq!(r.languages().count(), 260);
         assert_eq!(r.themes().count(), 65);
         assert!(r.languages().any(|l| l == "javascript"));
         assert!(r.themes().any(|t| t == "github-dark"));

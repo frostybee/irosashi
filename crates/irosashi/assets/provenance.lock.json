@@ -2,7 +2,7 @@
   "version": 1,
   "nuri": {
     "module": "github.com/frostybee/nuri",
-    "commit": "527eec8d8a818057f5893133caf3ecf46a7729fd"
+    "commit": "bf3205dbefab37df89cf32bd294aa966000614fc"
   },
   "submodules": {
     "grammars-themes": {

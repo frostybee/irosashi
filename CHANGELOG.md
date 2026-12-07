@@ -33,6 +33,17 @@ Token output changes for the grammars and themes that changed upstream (see Chan
   binary is about 26 percent smaller (11.0 to 8.2 MB) and the Windows one about 6 percent,
   and both run 4 to 10 percent faster. `cargo install kazari-cli` is unchanged.
 
+### Fixed
+
+- **Theme default colors follow Shiki** (`irosashi`): the default foreground and background,
+  used for the `<pre>` element, plain text and the JSON, ANSI and SVG output, now come from
+  the theme's first rule without name or scope, then `editor.foreground` /
+  `editor.background`, then Shiki's fallbacks for the theme type (`#bbbbbb` on `#1e1e1e`
+  for dark, `#333333` on `#fffffe` for light) instead of `#000000`. Output changes for Nord,
+  Min Dark, Min Light, Slack Ochin, the three Ayu themes and Monokai (letter case), and for
+  plain-text tokens of Aurora X, Horizon, Horizon Bright and Synthwave '84. The Shiki preset
+  is byte-identical to Shiki on new goldens for these themes.
+
 ## [0.4.0] - 2026-12-06
 
 Token colours change for 22 bundled themes and for custom themes that repeat a selector: theme

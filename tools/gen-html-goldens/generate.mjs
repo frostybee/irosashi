@@ -22,6 +22,10 @@ const GRAMMARS = ['json', 'javascript', 'rust', 'html', 'markdown'];
 const DARK = 'github-dark';
 const LIGHT = 'github-light';
 const DUAL = { dark: DARK, light: LIGHT };
+// Themes whose default colors do not come from editor.foreground/editor.background alone:
+// a rule without name or scope (nord, min-light, slack-ochin, ayu-dark, monokai) or no
+// editor.foreground at all (min-dark).
+const DEFAULT_COLOR_THEMES = ['nord', 'min-dark', 'min-light', 'slack-ochin', 'ayu-dark', 'monokai'];
 const ESCAPING_SOURCE =
   'const s = "</script>" + \'&amp;\' + `tick` + "a > b" + \'\\0\';\n' +
   '// <!-- "quotes" & \'apostrophes\' -->';
@@ -49,6 +53,16 @@ function cases() {
   list.push({ name: `json__${DARK}-nomerge`, lang: 'json', source: json, theme: DARK, merge_whitespace: false });
   list.push({ name: `escaping__${DARK}`, lang: 'javascript', source: ESCAPING_SOURCE, theme: DARK });
   list.push({ name: 'escaping__themes', lang: 'javascript', source: ESCAPING_SOURCE, themes: DUAL, default_color: 'light' });
+  for (const t of DEFAULT_COLOR_THEMES) {
+    list.push({ name: `json__${t}`, lang: 'json', source: json, theme: t });
+  }
+  list.push({
+    name: 'json__themes-min-light-nord',
+    lang: 'json',
+    source: json,
+    themes: { dark: 'nord', light: 'min-light' },
+    default_color: 'light',
+  });
   return list;
 }
 
@@ -67,7 +81,7 @@ function allGrammars() {
 
 async function main() {
   const langs = allGrammars();
-  const themes = [DARK, LIGHT].map((t) => readJson(join(themesDir, `${t}.json`)));
+  const themes = [DARK, LIGHT, ...DEFAULT_COLOR_THEMES].map((t) => readJson(join(themesDir, `${t}.json`)));
   const highlighter = await createHighlighterCore({
     langs,
     themes,

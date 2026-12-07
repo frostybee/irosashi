@@ -1,11 +1,11 @@
-const FALLBACK: &str = "#000000";
+/// Shiki's fallback editor colors for a theme with no usable default foreground or
+/// background, chosen by the theme's `type`; anything but `light` counts as dark.
+pub fn fallback_foreground(light: bool) -> &'static str {
+    if light { "#333333" } else { "#bbbbbb" }
+}
 
-/// Applies the default-color fallback: a missing or invalid color becomes `#000000`.
-pub fn default_color(value: Option<&str>) -> String {
-    match value {
-        Some(color) if is_valid_color(color) => color.to_owned(),
-        _ => FALLBACK.to_owned(),
-    }
+pub fn fallback_background(light: bool) -> &'static str {
+    if light { "#fffffe" } else { "#1e1e1e" }
 }
 
 pub fn is_valid_color(value: &str) -> bool {
@@ -32,9 +32,10 @@ mod tests {
     }
 
     #[test]
-    fn fallback() {
-        assert_eq!(default_color(None), "#000000");
-        assert_eq!(default_color(Some("nope")), "#000000");
-        assert_eq!(default_color(Some("#123456")), "#123456");
+    fn fallbacks_follow_shiki() {
+        assert_eq!(fallback_foreground(true), "#333333");
+        assert_eq!(fallback_foreground(false), "#bbbbbb");
+        assert_eq!(fallback_background(true), "#fffffe");
+        assert_eq!(fallback_background(false), "#1e1e1e");
     }
 }

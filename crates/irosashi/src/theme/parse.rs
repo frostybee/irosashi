@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, HashMap};
 use serde::Deserialize;
 
 use crate::Error;
-use crate::theme::normalize::default_color;
+use crate::theme::normalize::{fallback_background, fallback_foreground, is_valid_color};
 use crate::theme::{FontStyle, Theme, TokenColor, TokenSettings};
 
 #[derive(Deserialize)]
@@ -25,6 +25,8 @@ struct RawTheme {
 /// value of the wrong type is ignored instead of failing the theme.
 #[derive(Deserialize)]
 struct RawTokenColor {
+    #[serde(default)]
+    name: Option<serde_json::Value>,
     #[serde(default)]
     scope: Option<serde_json::Value>,
     #[serde(default)]
@@ -61,6 +63,16 @@ impl Theme {
             default_background: super::ColorId(0),
         };
 
+        let (global_fg, global_bg) = global_colors(&raw.token_colors);
+        let default = |global: Option<String>, key: &str, fallback: &str| {
+            global
+                .or_else(|| colors_value(&theme.colors, key))
+                .unwrap_or_else(|| fallback.to_owned())
+        };
+        let light = theme.kind == "light";
+        let fg = default(global_fg, "editor.foreground", fallback_foreground(light));
+        let bg = default(global_bg, "editor.background", fallback_background(light));
+
         for entry in raw.token_colors {
             let Some(serde_json::Value::Object(settings)) = entry.settings else {
                 continue;
@@ -88,12 +100,47 @@ impl Theme {
             });
         }
 
-        let fg = default_color(theme.colors.get("editor.foreground").map(String::as_str));
-        let bg = default_color(theme.colors.get("editor.background").map(String::as_str));
         theme.default_foreground = theme.intern_color(&fg);
         theme.default_background = theme.intern_color(&bg);
         theme.compile_rules()?;
         Ok(theme)
+    }
+}
+
+/// The default colors Shiki's `normalizeTheme` takes from the theme's rules: the first
+/// `tokenColors` entry whose `name` and `scope` are both falsy in JavaScript terms, even
+/// one without settings. An empty `scope` array is truthy, so it does not count.
+fn global_colors(entries: &[RawTokenColor]) -> (Option<String>, Option<String>) {
+    let Some(entry) = entries
+        .iter()
+        .find(|e| !is_truthy(e.name.as_ref()) && !is_truthy(e.scope.as_ref()))
+    else {
+        return (None, None);
+    };
+    let color = |key: &str| {
+        entry
+            .settings
+            .as_ref()
+            .and_then(|s| s.get(key))
+            .and_then(serde_json::Value::as_str)
+            .filter(|c| is_valid_color(c))
+            .map(str::to_owned)
+    };
+    (color("foreground"), color("background"))
+}
+
+fn colors_value(colors: &BTreeMap<String, String>, key: &str) -> Option<String> {
+    colors.get(key).filter(|c| is_valid_color(c)).cloned()
+}
+
+/// JavaScript truthiness of a JSON value; a missing value is falsy.
+fn is_truthy(value: Option<&serde_json::Value>) -> bool {
+    match value {
+        None | Some(serde_json::Value::Null) => false,
+        Some(serde_json::Value::Bool(b)) => *b,
+        Some(serde_json::Value::Number(n)) => n.as_f64().is_some_and(|f| f != 0.0),
+        Some(serde_json::Value::String(s)) => !s.is_empty(),
+        Some(serde_json::Value::Array(_) | serde_json::Value::Object(_)) => true,
     }
 }
 
@@ -210,14 +257,77 @@ mod tests {
         let scopes: Vec<_> = t.token_colors.iter().map(|c| c.scopes.clone()).collect();
         assert_eq!(scopes, [[""], [""], [""]]);
         assert_eq!(t.token_colors[2].settings, TokenSettings::default());
-        assert_eq!(t.default_foreground(), "#abcdef");
-        assert_eq!(t.default_background(), "#000000");
+        // The first entry has no name and no scope, so Shiki takes its foreground over
+        // editor.foreground; the non-string editor.background leaves the dark fallback.
+        assert_eq!(t.default_foreground(), "#111111");
+        assert_eq!(t.default_background(), "#1e1e1e");
     }
 
     #[test]
-    fn invalid_default_color_falls_back_to_black() {
+    fn invalid_default_color_falls_back_to_shiki_defaults() {
         let t = theme(r##"{"colors": {"editor.foreground": "red"}}"##);
-        assert_eq!(t.default_foreground(), "#000000");
+        assert_eq!(t.default_foreground(), "#bbbbbb");
+        assert_eq!(t.default_background(), "#1e1e1e");
+        let t = theme(r##"{"type": "light", "colors": {}}"##);
+        assert_eq!(t.default_foreground(), "#333333");
+        assert_eq!(t.default_background(), "#fffffe");
+    }
+
+    #[test]
+    fn first_global_rule_beats_editor_colors() {
+        let t = theme(
+            r##"{"colors": {"editor.foreground": "#d8dee9", "editor.background": "#2e3440"},
+                "tokenColors": [
+                    {"scope": "a", "settings": {"foreground": "#000001"}},
+                    {"settings": {"foreground": "#d8dee9ff", "background": "#2e3440ff"}},
+                    {"settings": {"foreground": "#000002"}}
+                ]}"##,
+        );
+        assert_eq!(t.default_foreground(), "#d8dee9ff");
+        assert_eq!(t.default_background(), "#2e3440ff");
+    }
+
+    #[test]
+    fn global_rule_sets_only_the_colors_it_has() {
+        let t = theme(
+            r##"{"colors": {"editor.foreground": "#111111", "editor.background": "#222222"},
+                "tokenColors": [{"scope": "", "settings": {"background": "#333333"}}]}"##,
+        );
+        assert_eq!(t.default_foreground(), "#111111");
+        assert_eq!(t.default_background(), "#333333");
+    }
+
+    #[test]
+    fn named_rules_and_empty_scope_arrays_are_not_global() {
+        let t = theme(
+            r##"{"colors": {"editor.foreground": "#111111"},
+                "tokenColors": [
+                    {"name": "Default", "settings": {"foreground": "#000001"}},
+                    {"scope": [], "settings": {"foreground": "#000002"}}
+                ]}"##,
+        );
+        assert_eq!(t.default_foreground(), "#111111");
+    }
+
+    #[test]
+    fn search_stops_at_the_first_global_entry_even_without_colors() {
+        let t = theme(
+            r##"{"colors": {"editor.foreground": "#111111"},
+                "tokenColors": [
+                    {"scope": null, "settings": {"fontStyle": "italic"}},
+                    {"settings": {"foreground": "#000002"}}
+                ]}"##,
+        );
+        assert_eq!(t.default_foreground(), "#111111");
+    }
+
+    #[test]
+    fn invalid_global_color_falls_through() {
+        let t = theme(
+            r##"{"colors": {"editor.foreground": "#111111"},
+                "tokenColors": [{"settings": {"foreground": "red"}}]}"##,
+        );
+        assert_eq!(t.default_foreground(), "#111111");
     }
 
     #[test]

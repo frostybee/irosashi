@@ -4,7 +4,8 @@ use crate::render::merge::{merge_same_metadata, merge_whitespace};
 use crate::render::style::{Props, join_props, slot_props, sort_props, var_name};
 use crate::render::transformer::{SpanContext, Transformer};
 use crate::render::{Node, Renderer, StyleClassMap};
-use crate::token::{LineRange, ThemedToken, TokensResult, in_ranges};
+use crate::scope::ScopeListId;
+use crate::token::{LineRange, ThemedToken, TokenStyle, TokensResult, in_ranges};
 
 /// Which characters are escaped and how.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -202,91 +203,25 @@ impl<'m> HtmlRenderer<'m> {
     }
 
     pub fn tree(&mut self, result: &TokensResult, options: &HtmlOptions) -> Node {
-        let multi = options.multi_theme.unwrap_or(result.themes.len() > 1);
-        let order = variant_order(result, options);
-        let light_dark = options.default_color == DefaultColor::LightDark;
-        let emit_default = options.default_color != DefaultColor::Off;
-        let light_slot = light_dark
-            .then(|| result.themes.iter().position(|s| s.key == "light"))
-            .flatten();
-        let dark_slot = light_dark
-            .then(|| result.themes.iter().position(|s| s.key == "dark"))
-            .flatten();
-        let ctx = Ctx {
-            result,
-            options,
-            multi,
-            order: &order,
-            emit_default,
-            light_dark,
-            light_slot,
-            dark_slot,
-        };
-
-        let mut code = Node::element("code");
-        if let Some(class) = &options.code_class {
-            code = code.attr("class", class);
-        }
-        for (key, value) in &options.code_attrs {
-            code = code.attr(key, value);
-        }
-        let empty_line = Vec::new();
-        let lines: Vec<(&str, &Vec<ThemedToken>)> =
-            if result.lines.is_empty() && options.dialect == Dialect::Shiki {
-                vec![("", &empty_line)]
-            } else {
-                result
-                    .lines
-                    .iter()
-                    .map(|line| (result.line_text(line), &line.tokens))
-                    .collect()
-            };
-        let has_focus = !options.focus_lines.is_empty();
-        let mut types = HashMap::new();
-        let mut by_metadata;
-        let mut by_whitespace;
-        for (index, (text, tokens)) in lines.into_iter().enumerate() {
+        let ctx = Ctx::new(result, options);
+        let mut memo = StyleMemo::default();
+        let mut code = code_node(options);
+        let mut line_class = String::new();
+        for_each_line(&ctx, |index, text, tokens| {
             if index > 0 {
-                code = code.child(Node::text("\n"));
+                code.push_child(Node::text("\n"));
             }
-            let tokens: &[ThemedToken] = if options.merge_same_metadata {
-                by_metadata = merge_same_metadata(result, tokens, &order, &mut types);
-                &by_metadata
-            } else {
-                tokens
-            };
-            let tokens: &[ThemedToken] = if options.merge_whitespace {
-                by_whitespace = merge_whitespace(text, tokens, !multi);
-                &by_whitespace
-            } else {
-                tokens
-            };
             let line_num = index + 1;
-            let mut line = Node::element("span").attr("class", "line");
-            if in_ranges(&options.highlight_lines, line_num) {
-                line.push_class("highlighted");
-            }
-            if has_focus {
-                line.push_class(if in_ranges(&options.focus_lines, line_num) {
-                    "focused"
-                } else {
-                    "dimmed"
-                });
-            }
-            if in_ranges(&options.inserted_lines, line_num) {
-                line.push_class("diff");
-                line.push_class("add");
-            }
-            if in_ranges(&options.deleted_lines, line_num) {
-                line.push_class("diff");
-                line.push_class("remove");
-            }
+            line_classes(options, line_num, &mut line_class);
+            let mut line = Node::element("span").attr("class", &line_class);
             for token in tokens {
-                let props = ctx.token_props(token);
+                let style = memo.get(&ctx, &mut self.class_map, token);
                 let token_text = token.text(text);
-                let mut node = self
-                    .styled(Node::element("span"), &props)
-                    .child(Node::text(token_text));
+                let mut node = Node::element("span");
+                if let Some((name, value)) = &style.attr {
+                    node.set_attr(name, value);
+                }
+                node.push_child(Node::text(token_text));
                 if !self.transformers.is_empty() {
                     let span_ctx = SpanContext {
                         line: line_num,
@@ -304,11 +239,55 @@ impl<'m> HtmlRenderer<'m> {
                 transformer.line(&mut line, line_num);
             }
             code.push_child(line);
-        }
+        });
         for transformer in &mut self.transformers {
             transformer.code(&mut code);
         }
 
+        let mut pre = self.pre_node(&ctx);
+        pre.push_child(code);
+        for transformer in &mut self.transformers {
+            transformer.pre(&mut pre);
+        }
+        for transformer in &mut self.transformers {
+            transformer.root(&mut pre);
+        }
+        pre
+    }
+
+    /// Writes the same markup as serializing `tree`, without building the tree.
+    /// Only valid without transformers, whose hooks need the nodes.
+    fn stream(&mut self, result: &TokensResult, options: &HtmlOptions) -> String {
+        let escape = options.escape;
+        let ctx = Ctx::new(result, options);
+        let mut out = String::with_capacity(result.source.len() * 8 + 256);
+        let pre = self.pre_node(&ctx);
+        write_open(&mut out, &pre, escape);
+        write_open(&mut out, &code_node(options), escape);
+        let mut memo = StyleMemo::default();
+        let mut line_class = String::new();
+        for_each_line(&ctx, |index, text, tokens| {
+            if index > 0 {
+                out.push('\n');
+            }
+            line_classes(options, index + 1, &mut line_class);
+            out.push_str("<span class=\"");
+            escape_attr(&mut out, &line_class, escape);
+            out.push_str("\">");
+            for token in tokens {
+                out.push_str(&memo.get(&ctx, &mut self.class_map, token).open);
+                escape_text(&mut out, token.text(text), escape);
+                out.push_str("</span>");
+            }
+            out.push_str("</span>");
+        });
+        out.push_str("</code></pre>");
+        out
+    }
+
+    /// The `pre` element with its attributes and no children.
+    fn pre_node(&mut self, ctx: &Ctx) -> Node {
+        let options = ctx.options;
         let pre_props = ctx.pre_props();
         let mut classes = ctx.pre_classes();
         let mut pre = Node::element("pre");
@@ -320,7 +299,7 @@ impl<'m> HtmlRenderer<'m> {
         } else if !pre_props.is_empty() {
             style = Some(join_props(&pre_props));
         }
-        if has_focus {
+        if !options.focus_lines.is_empty() {
             classes.push("has-focused".to_owned());
         }
         if let Some(class) = &options.pre_class {
@@ -350,24 +329,7 @@ impl<'m> HtmlRenderer<'m> {
                 }
             }
         }
-        pre.push_child(code);
-        for transformer in &mut self.transformers {
-            transformer.pre(&mut pre);
-        }
-        for transformer in &mut self.transformers {
-            transformer.root(&mut pre);
-        }
         pre
-    }
-
-    fn styled(&mut self, node: Node, props: &Props) -> Node {
-        if props.is_empty() {
-            return node;
-        }
-        match &mut self.class_map {
-            Some(map) => node.attr("class", map.get(props)),
-            None => node.attr("style", &join_props(props)),
-        }
     }
 }
 
@@ -376,9 +338,141 @@ impl Renderer for HtmlRenderer<'_> {
     type Output = String;
 
     fn render(&mut self, result: &TokensResult, options: &HtmlOptions) -> String {
+        if self.transformers.is_empty() {
+            return self.stream(result, options);
+        }
         let mut out = String::new();
         write_node(&mut out, &self.tree(result, options), options.escape);
         out
+    }
+}
+
+/// The `code` element with its attributes and no children.
+fn code_node(options: &HtmlOptions) -> Node {
+    let mut code = Node::element("code");
+    if let Some(class) = &options.code_class {
+        code = code.attr("class", class);
+    }
+    for (key, value) in &options.code_attrs {
+        code = code.attr(key, value);
+    }
+    code
+}
+
+/// Fills `out` with the class list of line `line_num` (one-based), without repeats.
+fn line_classes(options: &HtmlOptions, line_num: usize, out: &mut String) {
+    out.clear();
+    out.push_str("line");
+    let mut push = |class: &str| {
+        if !out.split(' ').any(|c| c == class) {
+            out.push(' ');
+            out.push_str(class);
+        }
+    };
+    if in_ranges(&options.highlight_lines, line_num) {
+        push("highlighted");
+    }
+    if !options.focus_lines.is_empty() {
+        push(if in_ranges(&options.focus_lines, line_num) {
+            "focused"
+        } else {
+            "dimmed"
+        });
+    }
+    if in_ranges(&options.inserted_lines, line_num) {
+        push("diff");
+        push("add");
+    }
+    if in_ranges(&options.deleted_lines, line_num) {
+        push("diff");
+        push("remove");
+    }
+}
+
+/// Calls `f` with each line's index, text and tokens after the merges the options ask
+/// for. Shiki renders an empty result as one empty line.
+fn for_each_line(ctx: &Ctx, mut f: impl FnMut(usize, &str, &[ThemedToken])) {
+    let (result, options) = (ctx.result, ctx.options);
+    let mut types = HashMap::new();
+    let mut emit = |index: usize, text: &str, tokens: &[ThemedToken]| {
+        let by_metadata;
+        let tokens: &[ThemedToken] = if options.merge_same_metadata {
+            by_metadata = merge_same_metadata(result, tokens, &ctx.order, &mut types);
+            &by_metadata
+        } else {
+            tokens
+        };
+        let by_whitespace;
+        let tokens: &[ThemedToken] = if options.merge_whitespace {
+            by_whitespace = merge_whitespace(text, tokens, !ctx.multi);
+            &by_whitespace
+        } else {
+            tokens
+        };
+        f(index, text, tokens);
+    };
+    if result.lines.is_empty() && options.dialect == Dialect::Shiki {
+        emit(0, "", &[]);
+    } else {
+        for (index, line) in result.lines.iter().enumerate() {
+            emit(index, result.line_text(line), &line.tokens);
+        }
+    }
+}
+
+/// A token span's style attribute and its serialized opening tag.
+struct SpanStyle {
+    attr: Option<(&'static str, String)>,
+    open: String,
+}
+
+/// Token styles computed once per distinct style within one render. The declarations
+/// depend only on the token's style in each slot, which is a function of its inline
+/// style and its scope list. Many scope lists share one style, so a miss on the scope
+/// list is looked up again by the styles themselves.
+#[derive(Default)]
+struct StyleMemo {
+    by_token: HashMap<(TokenStyle, ScopeListId), usize>,
+    by_styles: HashMap<Vec<TokenStyle>, usize>,
+    entries: Vec<SpanStyle>,
+}
+
+impl StyleMemo {
+    fn get(
+        &mut self,
+        ctx: &Ctx,
+        class_map: &mut Option<&mut StyleClassMap>,
+        token: &ThemedToken,
+    ) -> &SpanStyle {
+        let slots = ctx.result.themes.len();
+        let scopes = if slots > 1 {
+            token.scopes
+        } else {
+            ScopeListId(0)
+        };
+        if let Some(&index) = self.by_token.get(&(token.style, scopes)) {
+            return &self.entries[index];
+        }
+        let styles: Vec<TokenStyle> = (0..slots)
+            .map(|slot| ctx.result.style_in(token, slot))
+            .collect();
+        let next = self.entries.len();
+        let index = *self.by_styles.entry(styles).or_insert(next);
+        if index == next {
+            let props = ctx.token_props(token);
+            let attr = (!props.is_empty()).then(|| match class_map {
+                Some(map) => ("class", map.get(&props).to_owned()),
+                None => ("style", join_props(&props)),
+            });
+            let mut open = String::from("<span");
+            if let Some((name, value)) = &attr {
+                write_attr(&mut open, name, value, ctx.options.escape);
+            }
+            open.push('>');
+            self.entries.push(SpanStyle { attr, open });
+        }
+        self.by_token.insert((token.style, scopes), index);
+        &self.entries[index]
     }
 }
 
@@ -400,7 +494,7 @@ struct Ctx<'a> {
     result: &'a TokensResult,
     options: &'a HtmlOptions,
     multi: bool,
-    order: &'a [usize],
+    order: Vec<usize>,
     emit_default: bool,
     light_dark: bool,
     light_slot: Option<usize>,
@@ -413,7 +507,26 @@ fn light_dark_value(light: &str, dark: &str) -> String {
 
 const COLOR_KEYS: [&str; 2] = ["color", "background-color"];
 
-impl Ctx<'_> {
+impl<'a> Ctx<'a> {
+    fn new(result: &'a TokensResult, options: &'a HtmlOptions) -> Self {
+        let light_dark = options.default_color == DefaultColor::LightDark;
+        let slot_of = |key: &str| {
+            light_dark
+                .then(|| result.themes.iter().position(|s| s.key == key))
+                .flatten()
+        };
+        Self {
+            result,
+            options,
+            multi: options.multi_theme.unwrap_or(result.themes.len() > 1),
+            order: variant_order(result, options),
+            emit_default: options.default_color != DefaultColor::Off,
+            light_dark,
+            light_slot: slot_of("light"),
+            dark_slot: slot_of("dark"),
+        }
+    }
+
     fn key(&self, slot: usize) -> &str {
         &self.result.themes[slot].key
     }
@@ -660,21 +773,8 @@ impl Ctx<'_> {
 pub fn write_node(out: &mut String, node: &Node, escape: Escape) {
     match node {
         Node::Text(text) => escape_text(out, text, escape),
-        Node::Element {
-            tag,
-            attrs,
-            children,
-        } => {
-            out.push('<');
-            out.push_str(tag);
-            for (key, value) in attrs {
-                out.push(' ');
-                out.push_str(key);
-                out.push_str("=\"");
-                escape_attr(out, value, escape);
-                out.push('"');
-            }
-            out.push('>');
+        Node::Element { tag, children, .. } => {
+            write_open(out, node, escape);
             for child in children {
                 write_node(out, child, escape);
             }
@@ -685,31 +785,71 @@ pub fn write_node(out: &mut String, node: &Node, escape: Escape) {
     }
 }
 
-pub fn escape_text(out: &mut String, text: &str, escape: Escape) {
-    for c in text.chars() {
-        match (escape, c) {
-            (Escape::Named, '<') => out.push_str("&lt;"),
-            (Escape::Named, '>') => out.push_str("&gt;"),
-            (Escape::Named, '&') => out.push_str("&amp;"),
-            (Escape::Hex, '<') => out.push_str("&#x3C;"),
-            (Escape::Hex, '&') => out.push_str("&#x26;"),
-            (_, c) => out.push(c),
+/// The opening tag of an element, attributes in insertion order.
+fn write_open(out: &mut String, node: &Node, escape: Escape) {
+    if let Node::Element { tag, attrs, .. } = node {
+        out.push('<');
+        out.push_str(tag);
+        for (key, value) in attrs {
+            write_attr(out, key, value, escape);
         }
+        out.push('>');
+    }
+}
+
+fn write_attr(out: &mut String, key: &str, value: &str, escape: Escape) {
+    out.push(' ');
+    out.push_str(key);
+    out.push_str("=\"");
+    escape_attr(out, value, escape);
+    out.push('"');
+}
+
+/// Copies `text` into `out`, replacing the ASCII bytes `entity` maps. Runs between
+/// them are copied whole; cutting at an ASCII byte keeps UTF-8 boundaries.
+fn escape_with(out: &mut String, text: &str, entity: impl Fn(u8) -> Option<&'static str>) {
+    let mut run = 0;
+    for (i, byte) in text.bytes().enumerate() {
+        if let Some(replacement) = entity(byte) {
+            out.push_str(&text[run..i]);
+            out.push_str(replacement);
+            run = i + 1;
+        }
+    }
+    out.push_str(&text[run..]);
+}
+
+pub fn escape_text(out: &mut String, text: &str, escape: Escape) {
+    match escape {
+        Escape::Named => escape_with(out, text, |b| match b {
+            b'<' => Some("&lt;"),
+            b'>' => Some("&gt;"),
+            b'&' => Some("&amp;"),
+            _ => None,
+        }),
+        Escape::Hex => escape_with(out, text, |b| match b {
+            b'<' => Some("&#x3C;"),
+            b'&' => Some("&#x26;"),
+            _ => None,
+        }),
     }
 }
 
 pub fn escape_attr(out: &mut String, text: &str, escape: Escape) {
-    for c in text.chars() {
-        match (escape, c) {
-            (Escape::Named, '"') => out.push_str("&quot;"),
-            (Escape::Named, '&') => out.push_str("&amp;"),
-            (Escape::Hex, '\0') => out.push_str("&#x0;"),
-            (Escape::Hex, '"') => out.push_str("&#x22;"),
-            (Escape::Hex, '&') => out.push_str("&#x26;"),
-            (Escape::Hex, '\'') => out.push_str("&#x27;"),
-            (Escape::Hex, '`') => out.push_str("&#x60;"),
-            (_, c) => out.push(c),
-        }
+    match escape {
+        Escape::Named => escape_with(out, text, |b| match b {
+            b'"' => Some("&quot;"),
+            b'&' => Some("&amp;"),
+            _ => None,
+        }),
+        Escape::Hex => escape_with(out, text, |b| match b {
+            0 => Some("&#x0;"),
+            b'"' => Some("&#x22;"),
+            b'&' => Some("&#x26;"),
+            b'\'' => Some("&#x27;"),
+            b'`' => Some("&#x60;"),
+            _ => None,
+        }),
     }
 }
 

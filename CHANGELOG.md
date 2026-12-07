@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Faster HTML rendering** (`irosashi`): `HtmlRenderer` computes each distinct token style
+  once per block and, when no transformer is set, writes the markup directly instead of
+  building a node tree. Rendering alone is 5 to 25 times faster on the benchmark inputs, and a
+  warm two-theme `code_to_html` pass over a 55-block corpus went from about 15 ms to about
+  10 ms. Output is byte-identical. `TokenStyle` now implements `Hash`.
+
 ## [0.4.0] - 2026-12-06
 
 Token colours change for 22 bundled themes and for custom themes that repeat a selector: theme

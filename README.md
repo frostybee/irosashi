@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://frostybee.github.io/irosashi/">Documentation</a> ·
   <a href="https://docs.rs/irosashi">API reference</a> ·
   <a href="https://github.com/frostybee/irosashi/blob/main/FIDELITY.md">Fidelity report</a> ·
   <a href="https://github.com/frostybee/irosashi/blob/main/docs/perf/2026-09-14-bench.md">Benchmarks</a> ·
@@ -750,5 +751,6 @@ themes) under their respective licences (BSD-2-Clause, MIT and others).
 
 ---
 
+Documentation: [frostybee.github.io/irosashi](https://frostybee.github.io/irosashi/) ·
 API documentation: [docs.rs/irosashi](https://docs.rs/irosashi) · Fidelity report:
 [FIDELITY.md](https://github.com/frostybee/irosashi/blob/main/FIDELITY.md) · Benchmarks: [docs/perf](https://github.com/frostybee/irosashi/blob/main/docs/perf/2026-09-14-bench.md)

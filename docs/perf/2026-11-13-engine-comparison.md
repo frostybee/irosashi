@@ -74,7 +74,9 @@ What the table shows:
   one-theme call in this version. Its regex mode (`Off`, `Auto`, `Eager`, `Prepared`) does not
   change that.
 - Irosashi spends about 5.5 ms of its 15 ms HTML pass in the renderer; giallo's renderer
-  takes about 2 ms.
+  takes about 2 ms. Update 2026-12-07: after the renderer rewrite, Irosashi's warm two-theme
+  HTML pass is 9.9 to 10.4 ms with about 1 ms in the renderer, against giallo's 10.3 to
+  10.8 ms in the same session.
 - Loading times are not like for like. Irosashi reads only metadata and parses a grammar when
   it is first used. giallo compiles every grammar when it is added; its `dump` feature exists
   to avoid that and was not used for timing. ferriki restores prepared packages.

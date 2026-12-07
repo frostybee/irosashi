@@ -3,7 +3,10 @@ use std::hint::black_box;
 use std::time::{Duration, Instant};
 
 use criterion::{BatchSize, BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
-use irosashi::{CodeToHtmlOptions, CodeToTokensOptions, Highlighter, TokenizeOptions};
+use irosashi::{
+    CodeToHtmlOptions, CodeToTokensOptions, Highlighter, HtmlOptions, HtmlRenderer, Renderer,
+    StyleClassMap, TokenizeOptions,
+};
 use irosashi_fidelity::alloc::{CountingAlloc, measure};
 use irosashi_fidelity::bench_inputs::{SMALL, large, medium};
 use irosashi_fidelity::highlighter;
@@ -138,6 +141,48 @@ fn warm_html(c: &mut Criterion) {
     group.finish();
 }
 
+/// The renderer alone: tokens are computed once outside the timed loop.
+fn render_html(c: &mut Criterion) {
+    let h = highlighter();
+    let mut group = c.benchmark_group("render/html");
+    group
+        .warm_up_time(Duration::from_millis(500))
+        .measurement_time(Duration::from_secs(2));
+    for (lang, grammar, small) in SMALL {
+        let med = medium(grammar);
+        for (size, code) in [("small", small), ("medium", med.as_str())] {
+            let opts = CodeToTokensOptions::new(lang, "");
+            let dual_result = h.code_to_tokens_multi(code, &dual(), &opts).unwrap();
+            let single_result = h
+                .code_to_tokens(code, &CodeToTokensOptions::new(lang, THEME))
+                .unwrap();
+            let iro = HtmlOptions::default();
+            let shiki = HtmlOptions {
+                merge_same_metadata: false,
+                ..HtmlOptions::shiki()
+            };
+            group.throughput(Throughput::Bytes(code.len() as u64));
+            let id = |case: &str| BenchmarkId::new(case, format!("{lang}/{size}"));
+            group.bench_function(id("iro_dual"), |b| {
+                b.iter(|| black_box(HtmlRenderer::new().render(&dual_result, &iro)))
+            });
+            group.bench_function(id("shiki_dual"), |b| {
+                b.iter(|| black_box(HtmlRenderer::new().render(&dual_result, &shiki)))
+            });
+            group.bench_function(id("iro_single"), |b| {
+                b.iter(|| black_box(HtmlRenderer::new().render(&single_result, &iro)))
+            });
+            group.bench_function(id("iro_dual_classes"), |b| {
+                let mut map = StyleClassMap::new();
+                b.iter(|| {
+                    black_box(HtmlRenderer::with_class_map(&mut map).render(&dual_result, &iro))
+                })
+            });
+        }
+    }
+    group.finish();
+}
+
 fn warm_tokenize_line(c: &mut Criterion) {
     let h = highlighter();
     let mut group = c.benchmark_group("warm/tokenize_line");
@@ -172,6 +217,7 @@ fn benches(c: &mut Criterion) {
     warm_tokens(c);
     warm_multi(c);
     warm_html(c);
+    render_html(c);
     warm_tokenize_line(c);
 }
 

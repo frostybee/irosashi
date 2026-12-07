@@ -307,3 +307,105 @@ fn output_is_deterministic_across_highlighters() {
     }
     assert_eq!(outputs[0], outputs[1]);
 }
+
+/// Forces the node-tree path: the renderer streams only without transformers.
+struct NoOp;
+
+impl irosashi::Transformer for NoOp {
+    fn name(&self) -> &str {
+        "no-op"
+    }
+}
+
+#[test]
+fn streamed_html_matches_the_node_tree() {
+    use irosashi::{CodeToTokensOptions, Dialect, HtmlOptions, LineRange, Renderer};
+
+    let h = highlighter();
+    let inputs = [
+        (
+            "go",
+            "package main\n\nfunc main() {\n\tprintln(\"<a & 'b'>`\x00`\")\n}\n",
+        ),
+        ("html", "<a href=\"x?a=1&b=2\">t\u{0}é</a>\n<!-- c -->"),
+        ("markdown", "# T\n\n*em* **b** ~~s~~ `c < d`\n"),
+        (
+            "typescript",
+            "const s: string = `${a}` && b < c; // 日本語\n",
+        ),
+        ("rust", ""),
+    ];
+    let mut base = HtmlOptions {
+        pre_class: Some("p\"q".to_owned()),
+        code_class: Some("c&d".to_owned()),
+        pre_attrs: BTreeMap::from([("data-x".to_owned(), "'\"`\u{0}&".to_owned())]),
+        code_attrs: BTreeMap::from([("data-lang".to_owned(), "x".to_owned())]),
+        highlight_lines: vec![LineRange::single(1)],
+        inserted_lines: vec![LineRange::new(2, 3)],
+        deleted_lines: vec![LineRange::new(3, 4)],
+        ..HtmlOptions::default()
+    };
+    let mut variants = Vec::new();
+    for dialect in [Dialect::Iro, Dialect::Shiki] {
+        for default_color in [
+            DefaultColor::First,
+            DefaultColor::Key("dark".to_owned()),
+            DefaultColor::Off,
+            DefaultColor::LightDark,
+        ] {
+            for (merge_same_metadata, merge_whitespace) in [(false, false), (true, true)] {
+                for focus in [false, true] {
+                    base.dialect = dialect;
+                    base.escape = match dialect {
+                        Dialect::Iro => irosashi::Escape::Named,
+                        _ => irosashi::Escape::Hex,
+                    };
+                    base.default_color = default_color.clone();
+                    base.merge_same_metadata = merge_same_metadata;
+                    base.merge_whitespace = merge_whitespace;
+                    base.focus_lines = if focus {
+                        vec![LineRange::single(2)]
+                    } else {
+                        Vec::new()
+                    };
+                    variants.push(base.clone());
+                }
+            }
+        }
+    }
+    let mut checked = 0;
+    for (lang, code) in inputs {
+        let mut tokens = CodeToTokensOptions::new(lang, "github-dark");
+        tokens.include_scopes = true;
+        let single = h.code_to_tokens(code, &tokens).unwrap();
+        let multi = h.code_to_tokens_multi(code, &dual(), &tokens).unwrap();
+        for options in &variants {
+            for result in [&single, &multi] {
+                if result.themes.len() == 1 && options.default_color != DefaultColor::First {
+                    continue;
+                }
+                for multi_theme in [None, Some(true)] {
+                    let options = HtmlOptions {
+                        multi_theme,
+                        ..options.clone()
+                    };
+                    let streamed = HtmlRenderer::new().render(result, &options);
+                    let tree = HtmlRenderer::new()
+                        .with_transformers(vec![Box::new(NoOp)])
+                        .render(result, &options);
+                    assert_eq!(streamed, tree, "{lang} {options:?}");
+
+                    let (mut a, mut b) = (StyleClassMap::new(), StyleClassMap::new());
+                    let streamed = HtmlRenderer::with_class_map(&mut a).render(result, &options);
+                    let tree = HtmlRenderer::with_class_map(&mut b)
+                        .with_transformers(vec![Box::new(NoOp)])
+                        .render(result, &options);
+                    assert_eq!(streamed, tree, "{lang} classes {options:?}");
+                    assert_eq!(a.css(), b.css());
+                    checked += 1;
+                }
+            }
+        }
+    }
+    assert!(checked > 300, "{checked}");
+}

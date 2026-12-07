@@ -22,7 +22,7 @@ impl Token {
 /// Style resolved from one theme for one scope stack. Colors are ids into that
 /// theme's color table: resolve a style from theme slot `k` with slot `k`'s theme
 /// (`TokensResult::color_in`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct TokenStyle {
     pub color: Option<ColorId>,
     pub bg: Option<ColorId>,

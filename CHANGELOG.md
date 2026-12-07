@@ -37,8 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   material themes and others; github-dark's regular expression escapes, for example). All
   65 now match. Token colours change for these themes, and for custom themes with repeated
   selectors.
-- **Theme size limits** (`irosashi`): a selector whose last scope has more than 64 dot
-  segments is ignored, and a theme whose rules would resolve to more than 500,000 entries is
+- **Theme size limits** (`irosashi`): a selector with more than 64 space-separated scopes,
+  or whose last scope has more than 64 dot segments, is ignored, and a theme whose rules would resolve to more than 500,000 entries is
   rejected with an error, so a hostile theme file cannot overflow the stack or exhaust memory.
   Bundled themes need at most about 2,100.
 

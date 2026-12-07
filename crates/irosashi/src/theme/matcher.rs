@@ -4,12 +4,14 @@
 
 use std::cmp::Ordering;
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use crate::Error;
 use crate::theme::{Theme, TokenColor, TokenSettings};
 
-/// Selectors deeper than this are skipped: they only match scopes at least as deep, which
-/// no grammar produces, and the trie recurses once per segment.
+/// Selectors with more dot segments in their last scope, or more space-separated scopes,
+/// are skipped: they only match scope stacks at least that deep, the trie recurses once per
+/// dot segment, and matching walks every parent scope.
 const MAX_SELECTOR_SEGMENTS: usize = 64;
 
 /// The most rules the trie may hold. Each new node copies its parent's rules, as in
@@ -20,7 +22,8 @@ const MAX_TRIE_RULES: usize = 500_000;
 struct TrieRule {
     scope_depth: usize,
     /// Deepest parent first, as vscode-textmate stores them. Empty for the main rule.
-    parents: Vec<String>,
+    /// Shared, since every new trie node copies its parent's rules.
+    parents: Arc<[String]>,
     settings: TokenSettings,
 }
 
@@ -58,7 +61,7 @@ impl TrieNode {
         &mut self,
         scope_depth: usize,
         scope: &str,
-        parents: Option<Vec<String>>,
+        parents: Option<Arc<[String]>>,
         settings: TokenSettings,
     ) -> usize {
         if scope.is_empty() {
@@ -87,14 +90,18 @@ impl TrieNode {
     fn insert_here(
         &mut self,
         scope_depth: usize,
-        parents: Option<Vec<String>>,
+        parents: Option<Arc<[String]>>,
         mut settings: TokenSettings,
     ) -> usize {
         let Some(parents) = parents else {
             self.main.accept_overwrite(scope_depth, settings);
             return 0;
         };
-        if let Some(rule) = self.with_parents.iter_mut().find(|r| r.parents == parents) {
+        if let Some(rule) = self
+            .with_parents
+            .iter_mut()
+            .find(|r| *r.parents == *parents)
+        {
             rule.accept_overwrite(scope_depth, settings);
             return 0;
         }
@@ -183,6 +190,9 @@ impl RuleTrie {
         for entry in token_colors {
             for selector in &entry.scopes {
                 let mut segments: Vec<&str> = selector.split(' ').collect();
+                if segments.len() > MAX_SELECTOR_SEGMENTS {
+                    continue;
+                }
                 let scope = segments.pop().unwrap_or("");
                 if scope.split('.').count() > MAX_SELECTOR_SEGMENTS {
                     continue;
@@ -358,6 +368,25 @@ mod tests {
             r##"{{"tokenColors": [{{"scope": "{limit}", "settings": {{"foreground": "#111111"}}}}]}}"##
         ));
         assert_eq!(fg(&t, &[limit.as_str()]).as_deref(), Some("#111111"));
+    }
+
+    #[test]
+    fn selectors_with_too_many_parents_are_skipped() {
+        let long = vec!["p"; 200_000].join(" ");
+        let t = theme(&format!(
+            r##"{{"tokenColors": [
+                {{"scope": "{long} a", "settings": {{"foreground": "#111111"}}}},
+                {{"scope": "a", "settings": {{"foreground": "#222222"}}}}
+            ]}}"##
+        ));
+        assert_eq!(fg(&t, &["p", "a"]).as_deref(), Some("#222222"));
+        let parents = vec!["p"; MAX_SELECTOR_SEGMENTS - 1].join(" ");
+        let t = theme(&format!(
+            r##"{{"tokenColors": [{{"scope": "{parents} a", "settings": {{"foreground": "#111111"}}}}]}}"##
+        ));
+        let mut stack = vec!["p"; MAX_SELECTOR_SEGMENTS - 1];
+        stack.push("a");
+        assert_eq!(fg(&t, &stack).as_deref(), Some("#111111"));
     }
 
     #[test]

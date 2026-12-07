@@ -5,7 +5,16 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
+use crate::Error;
 use crate::theme::{Theme, TokenColor, TokenSettings};
+
+/// Selectors deeper than this are skipped: they only match scopes at least as deep, which
+/// no grammar produces, and the trie recurses once per segment.
+const MAX_SELECTOR_SEGMENTS: usize = 64;
+
+/// The most rules the trie may hold. Each new node copies its parent's rules, as in
+/// vscode-textmate, so a small hostile theme could otherwise need gigabytes.
+const MAX_TRIE_RULES: usize = 500_000;
 
 #[derive(Debug, Clone, Default)]
 struct TrieRule {
@@ -44,16 +53,16 @@ struct TrieNode {
 }
 
 impl TrieNode {
+    /// Inserts one rule and returns how many rules were stored for it, copies included.
     fn insert(
         &mut self,
         scope_depth: usize,
         scope: &str,
         parents: Option<Vec<String>>,
         settings: TokenSettings,
-    ) {
+    ) -> usize {
         if scope.is_empty() {
-            self.insert_here(scope_depth, parents, settings);
-            return;
+            return self.insert_here(scope_depth, parents, settings);
         }
         let (head, tail) = scope.split_once('.').unwrap_or((scope, ""));
         let TrieNode {
@@ -62,13 +71,17 @@ impl TrieNode {
             children,
             ..
         } = self;
+        let mut stored = 0;
         // A new child starts as a copy of its parent at the time it is created.
-        let child = children.entry(head.to_owned()).or_insert_with(|| TrieNode {
-            main: main.clone(),
-            with_parents: with_parents.clone(),
-            ..TrieNode::default()
+        let child = children.entry(head.to_owned()).or_insert_with(|| {
+            stored = with_parents.len() + 1;
+            TrieNode {
+                main: main.clone(),
+                with_parents: with_parents.clone(),
+                ..TrieNode::default()
+            }
         });
-        child.insert(scope_depth + 1, tail, parents, settings);
+        stored + child.insert(scope_depth + 1, tail, parents, settings)
     }
 
     fn insert_here(
@@ -76,14 +89,14 @@ impl TrieNode {
         scope_depth: usize,
         parents: Option<Vec<String>>,
         mut settings: TokenSettings,
-    ) {
+    ) -> usize {
         let Some(parents) = parents else {
             self.main.accept_overwrite(scope_depth, settings);
-            return;
+            return 0;
         };
         if let Some(rule) = self.with_parents.iter_mut().find(|r| r.parents == parents) {
             rule.accept_overwrite(scope_depth, settings);
-            return;
+            return 0;
         }
         let main = self.main.settings;
         settings.font_style = settings.font_style.or(main.font_style);
@@ -94,11 +107,13 @@ impl TrieNode {
             parents,
             settings,
         });
+        1
     }
 
+    /// Moves each node's rules into `sorted`; nothing else is read after the build.
     fn finish(&mut self) {
-        let mut sorted = self.with_parents.clone();
-        sorted.push(self.main.clone());
+        let mut sorted = std::mem::take(&mut self.with_parents);
+        sorted.push(std::mem::take(&mut self.main));
         sorted.sort_by(cmp_by_specificity);
         self.sorted = sorted;
         for child in self.children.values_mut() {
@@ -154,10 +169,11 @@ fn cmp_by_specificity(a: &TrieRule, b: &TrieRule) -> Ordering {
 pub(crate) struct RuleTrie {
     root: TrieNode,
     defaults: TokenSettings,
+    stored: usize,
 }
 
 impl RuleTrie {
-    pub(crate) fn build(token_colors: &[TokenColor]) -> RuleTrie {
+    pub(crate) fn build(token_colors: &[TokenColor]) -> Result<RuleTrie, Error> {
         struct Parsed<'a> {
             scope: &'a str,
             parents: Option<Vec<&'a str>>,
@@ -168,6 +184,9 @@ impl RuleTrie {
             for selector in &entry.scopes {
                 let mut segments: Vec<&str> = selector.split(' ').collect();
                 let scope = segments.pop().unwrap_or("");
+                if scope.split('.').count() > MAX_SELECTOR_SEGMENTS {
+                    continue;
+                }
                 let parents = (!segments.is_empty()).then(|| {
                     segments.reverse();
                     segments
@@ -188,6 +207,7 @@ impl RuleTrie {
         });
 
         let mut trie = RuleTrie::default();
+        let mut stored = 0;
         for rule in rules {
             if rule.scope.is_empty() && rule.parents.is_none() {
                 overwrite(&mut trie.defaults, rule.settings);
@@ -196,10 +216,16 @@ impl RuleTrie {
             let parents = rule
                 .parents
                 .map(|p| p.into_iter().map(str::to_owned).collect());
-            trie.root.insert(0, rule.scope, parents, rule.settings);
+            stored += trie.root.insert(0, rule.scope, parents, rule.settings);
+            if stored > MAX_TRIE_RULES {
+                return Err(Error::ThemeParse(format!(
+                    "theme rules too complex: more than {MAX_TRIE_RULES} resolved rules"
+                )));
+            }
         }
         trie.root.finish();
-        trie
+        trie.stored = stored;
+        Ok(trie)
     }
 
     /// The settings of the most specific rule matching `scopes[index]` in the context of
@@ -295,6 +321,57 @@ mod tests {
             .resolve(scopes)
             .foreground
             .map(|id| theme.color(id).to_owned())
+    }
+
+    fn rules(theme: &Theme) -> usize {
+        theme.rules.stored
+    }
+
+    #[test]
+    fn bundled_themes_stay_far_below_the_rule_limit() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/themes");
+        let mut largest = (0, String::new());
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            let t = Theme::parse(&std::fs::read(&path).unwrap()).unwrap();
+            if rules(&t) > largest.0 {
+                largest = (rules(&t), path.display().to_string());
+            }
+        }
+        println!("largest rule trie: {} rules in {}", largest.0, largest.1);
+        assert!(largest.0 * 10 < MAX_TRIE_RULES, "{largest:?}");
+    }
+
+    #[test]
+    fn very_deep_selectors_are_skipped_without_overflowing() {
+        let deep = vec!["a"; 200_000].join(".");
+        let t = theme(&format!(
+            r##"{{"tokenColors": [
+                {{"scope": "{deep}", "settings": {{"foreground": "#111111"}}}},
+                {{"scope": "keyword", "settings": {{"foreground": "#222222"}}}}
+            ]}}"##
+        ));
+        assert_eq!(fg(&t, &["keyword"]).as_deref(), Some("#222222"));
+        assert_eq!(fg(&t, &[deep.as_str()]), None);
+        let limit = vec!["a"; MAX_SELECTOR_SEGMENTS].join(".");
+        let t = theme(&format!(
+            r##"{{"tokenColors": [{{"scope": "{limit}", "settings": {{"foreground": "#111111"}}}}]}}"##
+        ));
+        assert_eq!(fg(&t, &[limit.as_str()]).as_deref(), Some("#111111"));
+    }
+
+    #[test]
+    fn rule_copies_are_capped() {
+        // Many parent-scoped rules on one scope, then many child scopes that each copy them.
+        let mut entries: Vec<String> = (0..2_000)
+            .map(|i| format!(r##"{{"scope": "p{i} a", "settings": {{"foreground": "#111111"}}}}"##))
+            .collect();
+        entries.extend((0..2_000).map(|i| {
+            format!(r##"{{"scope": "a.c{i}", "settings": {{"foreground": "#222222"}}}}"##)
+        }));
+        let json = format!(r#"{{"tokenColors": [{}]}}"#, entries.join(","));
+        let err = Theme::parse(json.as_bytes()).unwrap_err();
+        assert!(err.to_string().contains("too complex"), "{err}");
     }
 
     #[test]

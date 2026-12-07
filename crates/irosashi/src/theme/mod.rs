@@ -120,8 +120,9 @@ impl Theme {
     }
 
     /// Rebuilds the resolution trie from `token_colors`.
-    pub(crate) fn compile_rules(&mut self) {
-        self.rules = matcher::RuleTrie::build(&self.token_colors);
+    pub(crate) fn compile_rules(&mut self) -> Result<(), crate::Error> {
+        self.rules = matcher::RuleTrie::build(&self.token_colors)?;
+        Ok(())
     }
 
     pub fn token_color_count(&self) -> usize {

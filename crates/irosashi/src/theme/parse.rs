@@ -92,7 +92,7 @@ impl Theme {
         let bg = default_color(theme.colors.get("editor.background").map(String::as_str));
         theme.default_foreground = theme.intern_color(&fg);
         theme.default_background = theme.intern_color(&bg);
-        theme.compile_rules();
+        theme.compile_rules()?;
         Ok(theme)
     }
 }

@@ -126,7 +126,7 @@ impl Theme {
             kind: self.kind.clone(),
             colors: self.colors.clone(),
             token_colors: self.token_colors.clone(),
-            rules: Default::default(),
+            rules: self.rules.clone(),
             color_table: self.color_table.clone(),
             color_ids: self.color_ids.clone(),
             default_foreground: self.default_foreground,
@@ -142,7 +142,9 @@ impl Theme {
                 theme.token_colors[index].settings.foreground = Some(id);
             }
         }
-        theme.compile_rules();
+        // The selectors are unchanged, so the rebuild fits the limits the original met;
+        // should it not, the copy keeps the original rules and colours.
+        let _ = theme.compile_rules();
         theme
     }
 }

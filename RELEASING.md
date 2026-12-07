@@ -101,7 +101,10 @@ git push origin v<version>
 ```
 
 The tag starts `.github/workflows/release.yml`, which builds `kazari` and creates the
-GitHub release.
+GitHub release. The archives use the `dist` profile (fat LTO, one codegen unit, stripped);
+`cargo build --profile dist -p kazari-cli` reproduces one locally in `target/dist/`. To check
+the archive builds without releasing, start the workflow by hand from the Actions tab: it
+uploads the five archives as workflow artifacts and skips the release job.
 
 ## 6. Check the GitHub release
 

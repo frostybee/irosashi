@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   building a node tree. Rendering alone is 5 to 25 times faster on the benchmark inputs, and a
   warm two-theme `code_to_html` pass over a 55-block corpus went from about 15 ms to about
   10 ms. Output is byte-identical. `TokenStyle` now implements `Hash`.
+- **Smaller release archives** (`kazari-cli`): the `kazari` binaries on the GitHub release are
+  built with a new `dist` profile (fat LTO, one codegen unit, stripped). The Linux x86_64
+  binary is about 26 percent smaller (11.0 to 8.2 MB) and the Windows one about 6 percent,
+  and both run 4 to 10 percent faster. `cargo install kazari-cli` is unchanged.
 
 ## [0.4.0] - 2026-12-06
 

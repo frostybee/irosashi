@@ -67,6 +67,18 @@ fn main() -> Result<(), Box<dyn Error>> {
         &nuri_root.join("internal/tokenizer/testdata/mini"),
         &iro_root.join("crates/irosashi/testdata/mini"),
     )?;
+    let mini_local = iro_root.join("crates/irosashi/testdata/mini-local");
+    if mini_local.is_dir() {
+        for path in sorted_entries(&mini_local, ".json")? {
+            let name = file_name(&path);
+            if mini.contains_key(name) {
+                return Err(format!(
+                    "{name} is in both testdata/mini (synced) and testdata/mini-local; rename the local one"
+                )
+                .into());
+            }
+        }
+    }
     let golden = sync_copy(
         &nuri_root.join("internal/fidelity/testdata/golden"),
         &iro_root.join("crates/irosashi-fidelity/testdata/golden"),

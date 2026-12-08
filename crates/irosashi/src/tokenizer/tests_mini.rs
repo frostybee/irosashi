@@ -9,10 +9,16 @@ use crate::grammar::Grammar;
 use crate::token::Token;
 use crate::tokenizer::{Session, TokenizeOptions, split_lines};
 
+// `mini/` is overwritten by `tools/sync-assets`; grammars that exist only in this crate
+// live in `mini-local/`, which the sync never touches.
 fn session(name: &str) -> Session {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("testdata/mini")
-        .join(name);
+    let testdata = Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata");
+    let synced = testdata.join("mini").join(name);
+    let path = if synced.is_file() {
+        synced
+    } else {
+        testdata.join("mini-local").join(name)
+    };
     let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let grammar = Arc::new(Grammar::parse(&bytes).expect("mini grammar parses"));
     Session::new(grammar, Arc::new(()))

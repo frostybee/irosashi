@@ -130,8 +130,8 @@ code blocks already come from syntect; it is not a speed option (on `fancy-regex
 times slower than Irosashi). See
 `examples/backends.rs`.
 
-Any type implementing `kazari_rs::Highlighter` (two methods: `tokenize` and `theme_info`) can be
-passed to `Kazari::builder`.
+Any type implementing `kazari_rs::Highlighter` (two required methods, `tokenize` and
+`theme_info`, plus an optional `has_language`) can be passed to `Kazari::builder`.
 
 ## Quick start
 

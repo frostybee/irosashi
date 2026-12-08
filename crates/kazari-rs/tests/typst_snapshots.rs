@@ -158,6 +158,24 @@ fn string_tokens_option() {
     );
 }
 
+#[test]
+fn unknown_language_as_raw_calls() {
+    let hl = irosashi::Highlighter::new().unwrap();
+    let kz = Kazari::builder(hl)
+        .themes("github-light", None)
+        .typst_unknown_languages("raw")
+        .unwrap()
+        .build()
+        .unwrap();
+    insta::assert_snapshot!(
+        kz.render_with_meta_typst(
+            "fn main() {\n    say \"hi\"\n\n}",
+            "kzdemo showLineNumbers {1} \"hi\""
+        )
+        .unwrap()
+    );
+}
+
 /// Inverse of Kazari's Typst string escaping, for checking string-form tokens.
 fn unescape_typst_string(s: &str) -> String {
     let mut out = String::new();

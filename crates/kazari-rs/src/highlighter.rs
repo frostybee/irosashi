@@ -90,6 +90,14 @@ pub trait Highlighter: Send + Sync {
 
     /// The editor colours of a theme, used for the block's CSS variables.
     fn theme_info(&self, theme: &str) -> Result<ThemeInfo, Error>;
+
+    /// Whether `lang` names a language this backend highlights, counting plain-text
+    /// names such as `text`. The Typst renderer can hand blocks in other languages
+    /// to Typst's own highlighter. The default claims every language.
+    fn has_language(&self, lang: &str) -> bool {
+        let _ = lang;
+        true
+    }
 }
 
 impl<T: Highlighter + ?Sized> Highlighter for Box<T> {
@@ -106,6 +114,19 @@ impl<T: Highlighter + ?Sized> Highlighter for Box<T> {
     fn theme_info(&self, theme: &str) -> Result<ThemeInfo, Error> {
         (**self).theme_info(theme)
     }
+
+    fn has_language(&self, lang: &str) -> bool {
+        (**self).has_language(lang)
+    }
+}
+
+/// Fence languages every backend renders as plain text without treating them as
+/// unknown.
+#[cfg_attr(not(any(feature = "irosashi", feature = "syntect")), allow(dead_code))]
+pub(crate) fn is_plaintext_name(lang: &str) -> bool {
+    ["text", "plaintext", "txt", "plain"]
+        .iter()
+        .any(|name| name.eq_ignore_ascii_case(lang))
 }
 
 #[cfg(test)]

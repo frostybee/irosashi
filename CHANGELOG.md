@@ -13,6 +13,15 @@ Token output changes for the grammars and themes that changed upstream (see Chan
 
 - **Three languages** (`irosashi`): `nsis`, `rbs` and `smithy`, from the refreshed upstream
   grammars, for 260 bundled languages. All three are byte-identical to `vscode-textmate`.
+- **Typst highlighting for unknown languages** (`kazari-rs`, `kazari-cli`): with
+  `typst.unknownLanguages: raw`, `Kazari::typst_unknown_languages("raw")` or
+  `kazari typst --unknown-languages raw`, a block whose language the backend does not highlight
+  is written as one `#raw(lang: ...)` call per line, so Typst's own highlighter colours it,
+  including syntaxes registered with `#set raw(syntaxes: ...)`. The default, `plain`, keeps
+  the current output.
+- **`Highlighter::has_language`** (`kazari-rs`): a provided trait method that reports whether a
+  backend highlights a language. The default returns `true`, so existing implementations keep
+  working; both bundled backends implement it.
 
 ### Changed
 

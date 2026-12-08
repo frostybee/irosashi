@@ -6,7 +6,9 @@ use std::collections::BTreeMap;
 use irosashi::{CodeToTokensOptions, TokensResult};
 
 use crate::error::Error;
-use crate::highlighter::{FontStyle, Highlighted, Highlighter, Line, Style, ThemeDefaults, Token};
+use crate::highlighter::{
+    FontStyle, Highlighted, Highlighter, Line, Style, ThemeDefaults, Token, is_plaintext_name,
+};
 use crate::types::ThemeInfo;
 
 impl From<irosashi::Error> for Error {
@@ -64,6 +66,13 @@ impl Highlighter for irosashi::Highlighter {
 
     fn theme_info(&self, theme: &str) -> Result<ThemeInfo, Error> {
         Ok(ThemeInfo::from_irosashi(&self.theme_colors(theme)?))
+    }
+
+    fn has_language(&self, lang: &str) -> bool {
+        let lang = lang.to_ascii_lowercase();
+        is_plaintext_name(&lang)
+            || lang == "ansi"
+            || self.registry().resolve_language(&lang).is_some()
     }
 }
 
@@ -169,6 +178,32 @@ mod tests {
         assert_eq!(out.lines.len(), 2);
         assert_eq!(out.lines[0].text, "a b");
         assert_eq!(out.lines[1].text, "c");
+    }
+
+    #[test]
+    fn has_language_agrees_with_the_unknown_language_diagnostic() {
+        let hl = irosashi::Highlighter::new().unwrap();
+        for lang in [
+            "rust",
+            "Rust",
+            "js",
+            "text",
+            "TXT",
+            "plaintext",
+            "plain",
+            "ansi",
+            "kzdemo",
+            "",
+        ] {
+            let result = hl
+                .code_to_tokens("x", &CodeToTokensOptions::new(lang, "github-light"))
+                .unwrap();
+            assert_eq!(
+                Highlighter::has_language(&hl, lang),
+                result.diagnostics.is_empty(),
+                "{lang:?}"
+            );
+        }
     }
 
     #[test]

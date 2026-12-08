@@ -30,6 +30,11 @@ pub struct TypstArgs {
     #[arg(long, value_name = "FORM")]
     pub tokens: Option<String>,
 
+    /// Languages the highlighter does not know: plain (the default) or raw, which hands
+    /// each line to Typst's own highlighter (overrides config)
+    #[arg(long, value_name = "MODE")]
+    pub unknown_languages: Option<String>,
+
     /// Omit the code-block template preamble (for appending to a document that has it)
     #[arg(long)]
     pub no_preamble: bool,
@@ -57,7 +62,11 @@ pub fn run(args: TypstArgs) -> Result<u8, Fail> {
     if let Some(tokens) = &args.tokens {
         overrides.set_tokens(tokens)?;
     }
+    if let Some(mode) = &args.unknown_languages {
+        overrides.set_unknown_languages(mode)?;
+    }
     let tokens = args.tokens.clone();
+    let unknown_languages = args.unknown_languages.clone();
     let engine = args.engine.build_with(Path::new("."), backend, |config| {
         // Every value was validated above, so the setters cannot fail here.
         if let Some(font) = overrides.font() {
@@ -68,6 +77,9 @@ pub fn run(args: TypstArgs) -> Result<u8, Fail> {
         }
         if let Some(tokens) = &tokens {
             let _ = config.typst.set_tokens(tokens);
+        }
+        if let Some(mode) = &unknown_languages {
+            let _ = config.typst.set_unknown_languages(mode);
         }
     })?;
     let block = engine.kazari.render_with_meta_typst(&code, &meta)?;

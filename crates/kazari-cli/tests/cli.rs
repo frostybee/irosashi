@@ -433,6 +433,29 @@ fn markdown_typst_css_js() {
     assert_ne!(o.code, 0);
     assert!(o.stderr.contains("typst.tokens"), "{}", o.stderr);
 
+    let unknown = ["typst", "-", "--no-preamble", "--lang", "kzdemo"];
+    let o = run(&unknown, Some("a \"b\"\n"));
+    assert!(o.stdout.contains("#code-line[`a \"b\"`]"), "{}", o.stdout);
+    let o = run(
+        &[&unknown[..], &["--unknown-languages", "raw"]].concat(),
+        Some("a \"b\"\n"),
+    );
+    assert_eq!(o.code, 0, "{}", o.stderr);
+    assert!(
+        o.stdout
+            .contains("#code-line[#raw(lang: \"kzdemo\", \"a \\\"b\\\"\")]"),
+        "{}",
+        o.stdout
+    );
+    let o = run(
+        &["typst", "-", "--lang", "rust", "--unknown-languages", "raw"],
+        Some("fn x() {}\n"),
+    );
+    assert!(!o.stdout.contains("#raw(lang:"), "{}", o.stdout);
+    let o = run(&["typst", "-", "--unknown-languages", "yes"], Some("x\n"));
+    assert_ne!(o.code, 0);
+    assert!(o.stderr.contains("typst.unknownLanguages"), "{}", o.stderr);
+
     let css = run(&["css"], None);
     assert_eq!(css.code, 0);
     assert!(css.stdout.contains("--kz-"));

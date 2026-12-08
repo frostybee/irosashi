@@ -39,5 +39,5 @@ pub use render_typst::{TypstBlock, TypstToken, preamble as typst_preamble};
 pub use types::{
     AdjustTargets, AssetFile, Assets, BlockInfo, DarkMode, Frame, InlineMarker, LineMarker,
     LineRange, LinkAnnotation, MarkerType, TerminalDotStyle, ThemeAdjustments, ThemeInfo, Themes,
-    TypstTokens,
+    TypstTokens, TypstUnknownLanguages,
 };

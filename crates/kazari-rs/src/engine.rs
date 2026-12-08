@@ -20,7 +20,7 @@ use crate::theme_css;
 use crate::tokenize::{self, Tokens, expand_tabs};
 use crate::types::{
     AdjustTargets, AssetFile, Assets, BlockInfo, Frame, InlineMarker, LineMarker, LineRange,
-    ThemeAdjustments, ThemeInfo, Themes,
+    ThemeAdjustments, ThemeInfo, Themes, TypstUnknownLanguages,
 };
 
 /// Gets the final say on the colours extracted from a theme, after any
@@ -152,6 +152,7 @@ impl Kazari {
             &tokens,
             &resolved,
             &self.config.typst,
+            self.typst_raw_lang(&resolved),
         ))
     }
 
@@ -163,7 +164,17 @@ impl Kazari {
             &tokens,
             &resolved,
             &self.config.typst,
+            self.typst_raw_lang(&resolved),
         ))
+    }
+
+    /// The language to hand to Typst's highlighter, when the block's language is one
+    /// the backend does not know and the config asks for that.
+    fn typst_raw_lang<'a>(&self, resolved: &'a ResolvedBlock) -> Option<&'a str> {
+        (self.config.typst.unknown_languages() == TypstUnknownLanguages::Raw
+            && !resolved.lang.is_empty()
+            && !self.highlighter.has_language(&resolved.lang))
+        .then_some(resolved.lang.as_str())
     }
 
     fn is_mermaid(&self, resolved: &ResolvedBlock) -> bool {
@@ -815,6 +826,13 @@ impl KazariBuilder {
     /// How Typst tokens are written: `raw` (the default) or `string`.
     pub fn typst_tokens(mut self, tokens: &str) -> Result<Self, Error> {
         self.config.typst.set_tokens(tokens)?;
+        Ok(self)
+    }
+
+    /// What Typst output does with a language the backend does not know: `plain`
+    /// (the default) or `raw`, which hands each line to Typst's own highlighter.
+    pub fn typst_unknown_languages(mut self, mode: &str) -> Result<Self, Error> {
+        self.config.typst.set_unknown_languages(mode)?;
         Ok(self)
     }
 
@@ -1791,6 +1809,38 @@ mod tests {
             .render_with_meta_typst("x", r#"rust title="app.rs""#)
             .unwrap();
         assert!(out.contains("title: \"app.rs\", "), "{out}");
+    }
+
+    #[test]
+    fn typst_unknown_languages_raw_hands_only_unknown_languages_to_typst() {
+        let kz = Kazari::builder(irosashi::Highlighter::new().unwrap())
+            .themes("github-light", None)
+            .typst_unknown_languages("raw")
+            .unwrap()
+            .build()
+            .unwrap();
+        let out = kz.render_with_meta_typst("a b", "kzdemo {1}").unwrap();
+        assert!(out.starts_with("#code-block(lang: \"kzdemo\", "), "{out}");
+        assert!(
+            out.contains("#code-line(mark: \"mark\")[#raw(lang: \"kzdemo\", \"a b\")]"),
+            "{out}"
+        );
+        for meta in ["rust", "text", "", "diff lang=\"rust\""] {
+            let out = kz.render_with_meta_typst("+ let x = 1;", meta).unwrap();
+            assert!(!out.contains("#raw("), "{meta}: {out}");
+        }
+        let out = kz
+            .render_with_meta_typst("+a b", "diff lang=\"kzdemo\"")
+            .unwrap();
+        assert!(out.contains("#raw(lang: \"kzdemo\", \"a b\")"), "{out}");
+
+        let plain = test_engine()
+            .render_with_meta_typst("a b", "kzdemo")
+            .unwrap();
+        assert!(plain.contains("#code-line[`a b`]"), "{plain}");
+        let bad =
+            Kazari::builder(irosashi::Highlighter::new().unwrap()).typst_unknown_languages("on");
+        assert!(bad.is_err());
     }
 
     #[test]

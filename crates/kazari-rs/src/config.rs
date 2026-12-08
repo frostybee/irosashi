@@ -6,7 +6,7 @@ use crate::error::Error;
 use crate::meta::BlockOptions;
 use crate::types::{
     DarkMode, Frame, InlineMarker, LineMarker, LineRange, LinkAnnotation, MarkerType,
-    TerminalDotStyle, ThemeInfo, TypstTokens,
+    TerminalDotStyle, ThemeInfo, TypstTokens, TypstUnknownLanguages,
 };
 
 #[derive(Debug, Clone)]
@@ -220,6 +220,7 @@ pub struct TypstConfig {
     size: Option<String>,
     marker_colors: BTreeMap<MarkerType, String>,
     tokens: TypstTokens,
+    unknown_languages: TypstUnknownLanguages,
 }
 
 impl TypstConfig {
@@ -247,6 +248,24 @@ impl TypstConfig {
             other => {
                 return Err(Error::Config(format!(
                     "typst.tokens must be raw or string, got {other:?}"
+                )));
+            }
+        };
+        Ok(())
+    }
+
+    pub fn unknown_languages(&self) -> TypstUnknownLanguages {
+        self.unknown_languages
+    }
+
+    /// `plain` or `raw`.
+    pub fn set_unknown_languages(&mut self, mode: &str) -> Result<(), Error> {
+        self.unknown_languages = match mode.trim() {
+            "plain" => TypstUnknownLanguages::Plain,
+            "raw" => TypstUnknownLanguages::Raw,
+            other => {
+                return Err(Error::Config(format!(
+                    "typst.unknownLanguages must be plain or raw, got {other:?}"
                 )));
             }
         };
@@ -643,6 +662,7 @@ pub struct TypstFile {
     pub size: Option<String>,
     pub marker_colors: Option<BTreeMap<String, String>>,
     pub tokens: Option<String>,
+    pub unknown_languages: Option<String>,
 }
 
 /// The `process` section of a config file. It configures the `kazari process` command
@@ -881,6 +901,9 @@ impl FileConfig {
             }
             if let Some(v) = typst.tokens {
                 cfg.typst.set_tokens(&v)?;
+            }
+            if let Some(v) = typst.unknown_languages {
+                cfg.typst.set_unknown_languages(&v)?;
             }
         }
         if let Some(v) = self.locale.filter(|s| !s.is_empty()) {
@@ -1496,6 +1519,20 @@ styleOverrides:
         assert_eq!(cfg.typst.marker_color(MarkerType::Ins), None);
         assert_eq!(cfg.typst.tokens(), TypstTokens::String);
         assert_eq!(Config::default().typst.tokens(), TypstTokens::Raw);
+        assert_eq!(
+            Config::default().typst.unknown_languages(),
+            TypstUnknownLanguages::Plain
+        );
+        let mut cfg = Config::default();
+        FileConfig::from_yaml(
+            "typst:
+  unknownLanguages: raw
+",
+        )
+        .unwrap()
+        .apply(&mut cfg)
+        .unwrap();
+        assert_eq!(cfg.typst.unknown_languages(), TypstUnknownLanguages::Raw);
 
         for bad in [
             "typst:\n  size: 10\n",
@@ -1506,6 +1543,7 @@ styleOverrides:
             "typst:\n  markerColors:\n    mark: abcdef\n",
             "typst:\n  markerColors:\n    focus: \"#abcdef\"\n",
             "typst:\n  tokens: markup\n",
+            "typst:\n  unknownLanguages: typst\n",
         ] {
             let applied =
                 FileConfig::from_yaml(bad).and_then(|fc| fc.apply(&mut Config::default()));

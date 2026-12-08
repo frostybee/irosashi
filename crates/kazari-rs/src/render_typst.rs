@@ -56,6 +56,7 @@ struct LineCtx<'a> {
     markers: Option<HashMap<usize, ResolvedLine>>,
     focus_set: Option<HashSet<usize>>,
     has_focus: bool,
+    raw_lang: Option<&'a str>,
 }
 
 struct Out {
@@ -70,7 +71,14 @@ struct Origin {
     column: usize,
 }
 
-pub fn render_block(tokens: &Tokens, resolved: &ResolvedBlock, typst: &TypstConfig) -> TypstBlock {
+/// `raw_lang` names a language the highlighter does not know; each token's text is
+/// then written as `#raw(lang: ...)` so Typst can highlight it.
+pub fn render_block(
+    tokens: &Tokens,
+    resolved: &ResolvedBlock,
+    typst: &TypstConfig,
+    raw_lang: Option<&str>,
+) -> TypstBlock {
     let mut out = Out {
         sb: String::with_capacity(4096),
         table: Vec::new(),
@@ -123,6 +131,7 @@ pub fn render_block(tokens: &Tokens, resolved: &ResolvedBlock, typst: &TypstConf
         markers: marker::resolve_line_markers(&resolved.line_markers),
         focus_set: marker::resolve_focus_set(&resolved.focus_lines),
         has_focus: !resolved.focus_lines.is_empty(),
+        raw_lang,
     };
 
     for i in 0..line_count {
@@ -375,8 +384,22 @@ fn write_token(
         wrappers += 1;
     }
 
-    let exact = lctx.typst.tokens() == TypstTokens::Raw && fits_raw(text);
-    let body = if exact {
+    let exact =
+        lctx.raw_lang.is_none() && lctx.typst.tokens() == TypstTokens::Raw && fits_raw(text);
+    let body = if let Some(lang) = lctx.raw_lang {
+        if !args.is_empty() {
+            write!(sb, "#text({})[", args.join(", ")).unwrap();
+        }
+        write!(sb, "#raw(lang: \"{}\", \"", escape_typst_string(lang)).unwrap();
+        let start = sb.len();
+        sb.push_str(&escape_typst_string(text));
+        let body = start..sb.len();
+        sb.push_str("\")");
+        if !args.is_empty() {
+            sb.push(']');
+        }
+        body
+    } else if exact {
         if !args.is_empty() {
             write!(sb, "#text({})[", args.join(", ")).unwrap();
         }
@@ -447,14 +470,14 @@ mod tests {
     fn render(code: &str, lang: &str, resolved: ResolvedBlock) -> String {
         let hl = highlighter();
         let tokens = tokenize::tokenize(&hl, code, lang, &Themes::single("github-light")).unwrap();
-        render_block(&tokens, &resolved, &TypstConfig::default()).typst
+        render_block(&tokens, &resolved, &TypstConfig::default(), None).typst
     }
 
     fn render_with(code: &str, resolved: ResolvedBlock, typst: &TypstConfig) -> String {
         let hl = highlighter();
         let tokens =
             tokenize::tokenize(&hl, code, "text", &Themes::single("github-light")).unwrap();
-        render_block(&tokens, &resolved, typst).typst
+        render_block(&tokens, &resolved, typst, None).typst
     }
 
     #[test]
@@ -667,7 +690,7 @@ mod tests {
         let hl = highlighter();
         let tokens =
             tokenize::tokenize(&hl, "a `b` c", "text", &Themes::single("github-light")).unwrap();
-        let block = render_block(&tokens, &resolved("text"), &TypstConfig::default());
+        let block = render_block(&tokens, &resolved("text"), &TypstConfig::default(), None);
         assert!(
             block.typst.contains("#text(\"a `b` c\")"),
             "{}",
@@ -678,12 +701,75 @@ mod tests {
         assert!(!fits_raw("a\u{7}b"));
     }
 
+    fn render_raw_lang(code: &str, r: ResolvedBlock) -> TypstBlock {
+        let hl = highlighter();
+        let tokens =
+            tokenize::tokenize(&hl, code, "kzdemo", &Themes::single("github-light")).unwrap();
+        render_block(&tokens, &r, &TypstConfig::default(), Some("kz\"demo"))
+    }
+
+    #[test]
+    fn raw_lang_writes_each_line_as_a_raw_call() {
+        let mut r = resolved("kzdemo");
+        r.line_numbers = true;
+        r.line_markers = vec![LineMarker {
+            marker_type: MarkerType::Mark,
+            lines: vec![LineRange::single(2)],
+            label: String::new(),
+        }];
+        let code = "let a = 1;\ns = \"a\\b\" `x`\n\nend";
+        let block = render_raw_lang(code, r);
+        let out = &block.typst;
+        assert!(
+            out.contains("#code-line(num: 1)[#raw(lang: \"kz\\\"demo\", \"let a = 1;\")]"),
+            "{out}"
+        );
+        assert!(
+            out.contains(
+                "#code-line(num: 2, mark: \"mark\")[#raw(lang: \"kz\\\"demo\", \"s = \\\"a\\\\b\\\" `x`\")]"
+            ),
+            "{out}"
+        );
+        assert!(out.contains("#code-line(num: 3)[#text(\" \")]"), "{out}");
+        assert_eq!(block.tokens.len(), 3);
+        for token in &block.tokens {
+            assert!(!token.exact);
+            let line = code.lines().nth(token.line).unwrap();
+            assert_eq!(
+                &out[token.output.clone()],
+                escape_typst_string(&line[token.column.clone()])
+            );
+        }
+    }
+
+    #[test]
+    fn raw_lang_keeps_focus_and_inline_markers() {
+        let mut r = resolved("kzdemo");
+        r.focus_lines = vec![LineRange::single(1)];
+        r.inline_markers = vec![InlineMarker {
+            marker_type: MarkerType::Ins,
+            text: "b".into(),
+            is_regex: false,
+        }];
+        let out = render_raw_lang("a b\nc", r).typst;
+        assert!(
+            out.contains(
+                "#raw(lang: \"kz\\\"demo\", \"a \")#kz-inline-mark(\"ins\")[#raw(lang: \"kz\\\"demo\", \"b\")]"
+            ),
+            "{out}"
+        );
+        assert!(
+            out.contains(".transparentize(60%))[#raw(lang: \"kz\\\"demo\", \"c\")]"),
+            "{out}"
+        );
+    }
+
     #[test]
     fn mode_follows_the_theme_background() {
         let hl = highlighter();
         for (theme, mode) in [("github-light", "light"), ("github-dark", "dark")] {
             let tokens = tokenize::tokenize(&hl, "x", "text", &Themes::single(theme)).unwrap();
-            let out = render_block(&tokens, &resolved("text"), &TypstConfig::default()).typst;
+            let out = render_block(&tokens, &resolved("text"), &TypstConfig::default(), None).typst;
             assert!(out.contains(&format!("mode: \"{mode}\"")), "{out}");
         }
     }

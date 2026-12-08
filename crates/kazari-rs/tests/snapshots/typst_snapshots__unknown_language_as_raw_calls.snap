@@ -1,0 +1,10 @@
+---
+source: crates/kazari-rs/tests/typst_snapshots.rs
+expression: "kz.render_with_meta_typst(\"fn main() {\\n    say \\\"hi\\\"\\n\\n}\",\n\"kzdemo showLineNumbers {1} \\\"hi\\\"\").unwrap()"
+---
+#code-block(lang: "kzdemo", fg: rgb("#24292e"), bg: rgb("#fff"), mode: "light", numbers: true, gutter-width: 1 * 0.65em, lines: 4)[
+#code-line(num: 1, mark: "mark")[#raw(lang: "kzdemo", "fn main() {")]
+#code-line(num: 2, indent: 4 * 0.6em)[#raw(lang: "kzdemo", "    say \"")#kz-inline-mark("mark")[#raw(lang: "kzdemo", "hi")]#raw(lang: "kzdemo", "\"")]
+#code-line(num: 3)[#text(" ")]
+#code-line(num: 4)[#raw(lang: "kzdemo", "}")]
+]

@@ -12,7 +12,9 @@ use syntect::highlighting::{
 use syntect::parsing::{ParseState, ScopeStack, SyntaxReference, SyntaxSet};
 
 use crate::error::Error;
-use crate::highlighter::{FontStyle, Highlighted, Highlighter, Line, Style, ThemeDefaults, Token};
+use crate::highlighter::{
+    FontStyle, Highlighted, Highlighter, Line, Style, ThemeDefaults, Token, is_plaintext_name,
+};
 use crate::types::ThemeInfo;
 
 /// VS Code theme names mapped to the closest of syntect's bundled themes. Names
@@ -118,10 +120,14 @@ impl SyntectHighlighter {
             .map(|_| ext.to_ascii_lowercase())
     }
 
-    fn syntax(&self, lang: &str) -> &SyntaxReference {
+    fn find_syntax(&self, lang: &str) -> Option<&SyntaxReference> {
         self.syntaxes
             .find_syntax_by_token(lang)
             .or_else(|| self.syntaxes.find_syntax_by_extension(lang))
+    }
+
+    fn syntax(&self, lang: &str) -> &SyntaxReference {
+        self.find_syntax(lang)
             .unwrap_or_else(|| self.syntaxes.find_syntax_plain_text())
     }
 
@@ -236,6 +242,12 @@ impl Highlighter for SyntectHighlighter {
             light: defaults_of(&light_theme),
             dark: dark_theme.as_ref().map(|t| defaults_of(t)),
         })
+    }
+
+    fn has_language(&self, lang: &str) -> bool {
+        is_plaintext_name(lang)
+            || lang.eq_ignore_ascii_case("ansi")
+            || self.find_syntax(lang).is_some()
     }
 
     fn theme_info(&self, theme: &str) -> Result<ThemeInfo, Error> {
@@ -479,6 +491,17 @@ mod tests {
         let texts: Vec<&str> = out.lines.iter().map(|l| l.text.as_str()).collect();
         assert_eq!(texts, ["a b", "", "c"]);
         assert_eq!(out.lines[1].tokens.len(), 1);
+    }
+
+    #[test]
+    fn has_language_by_token_extension_or_plain_text_name() {
+        let hl = hl();
+        for lang in ["rust", "rs", "Python", "py", "text", "Plaintext", "ansi"] {
+            assert!(hl.has_language(lang), "{lang}");
+        }
+        for lang in ["kzdemo", ""] {
+            assert!(!hl.has_language(lang), "{lang}");
+        }
     }
 
     #[test]

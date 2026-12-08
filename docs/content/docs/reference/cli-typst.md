@@ -24,6 +24,7 @@ kazari typst <input> [flags]
 | `--font <NAME>` | `typst.font` from the config, else `DejaVu Sans Mono` | Font family of the code block. The font must be installed where the document is compiled. |
 | `--font-size <LENGTH>` | `typst.size` from the config, else `9pt` | Text size as a Typst length, for example `10pt` or `0.9em`. |
 | `--tokens <FORM>` | `typst.tokens` from the config, else `raw` | How token text is written: `raw` (raw literals) or `string` (string arguments). See [token forms](#token-forms). |
+| `--unknown-languages <MODE>` | `typst.unknownLanguages` from the config, else `plain` | What to do with a language the backend does not highlight: `plain` (unstyled text) or `raw` (Typst's own highlighter). See [unknown languages](#unknown-languages). |
 | `--no-preamble` | off | Omit the `#code-block` template from the output. Use this when appending blocks to a document that already includes the template. |
 | `--config <PATH>` | auto-discover | Path to a config file. Without it, the tool probes `kazari.config.yaml`, `.yml`, and `.json` in the working directory. |
 | `--engine <NAME>` | `engine` from the config, else `irosashi` | Highlighting backend, `irosashi` or `syntect`. See [backends](/docs/getting-started/cli#backends). |
@@ -83,6 +84,23 @@ Each block is a `#code-block(...)` call containing `#code-line(...)` calls, one 
 By default each token's text is a raw literal: ``#text(fill: rgb("#d73a49"))[`let`]``, or a bare `` `x` `` when the token has no arguments. Raw literals keep the text verbatim, so markup characters (`//`, `--`, `~`, quotes, URLs) are safe. Every glyph also keeps a source position on the literal. In a Typst preview, clicking a glyph jumps to the exact character in the generated file, and a caller can map it back to the code with [`render_with_meta_typst_block`](/docs/getting-started/kazari#typst-output). A token containing a backtick or a control character cannot be a single-backtick raw literal, so it is written as a string instead.
 
 With `--tokens string` (or `typst.tokens: string`), every token is a string argument: `#text(fill: rgb("#d73a49"), "let")`. Strings render the same, but glyphs map at best to the start of their token, and tokens without arguments get no source position at all.
+
+### Unknown languages
+
+When the backend has no grammar for a block's language, the block is written as unstyled text in the theme's foreground colour. With `--unknown-languages raw` (or `typst.unknownLanguages: raw`), the text of each line is written as `#raw(lang: "zig", "...")` instead, so Typst highlights it if it knows the language. Typst knows the languages bundled with its compiler and any you register in the document:
+
+```typst title="document.typ"
+#set raw(syntaxes: "zig.sublime-syntax")
+```
+
+Line numbers, line markers, focus, inline markers and links work as for other blocks. The plain-text names (`text`, `txt`, `plaintext`, `plain`) and `ansi` are never handed to Typst.
+
+Typst highlights each `#raw` call on its own, which has two consequences:
+
+- A construct that spans lines, such as a block comment or a multi-line string, is coloured on its first line only.
+- An inline marker or link splits a line into several `#raw` calls, so a string or comment that crosses the marker's edge loses its colour.
+
+Typst colours the code with its default theme, which is designed for light backgrounds. For a dark Kazari theme, set a matching one with `#set raw(theme: "dark.tmTheme")`. These tokens are written as strings, so glyphs map back only to the start of their token (see [token forms](#token-forms)).
 
 ### Custom templates
 

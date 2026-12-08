@@ -53,6 +53,18 @@ pub enum TypstTokens {
     String,
 }
 
+/// What the Typst renderer does with a block whose language the backend does not know.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum TypstUnknownLanguages {
+    /// Unstyled text in the theme's foreground colour.
+    #[default]
+    Plain,
+    /// Each line's text becomes `#raw(lang: "x", "...")`, so Typst's own highlighter
+    /// colours it if it knows the language, for example through
+    /// `#set raw(syntaxes: ...)`. Typst highlights each line on its own.
+    Raw,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct LineRange {
     pub start: usize,

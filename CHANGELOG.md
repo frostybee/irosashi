@@ -52,6 +52,13 @@ Token output changes for the grammars and themes that changed upstream (see Chan
   Min Dark, Min Light, Slack Ochin, the three Ayu themes and Monokai (letter case), and for
   plain-text tokens of Aurora X, Horizon, Horizon Bright and Synthwave '84. The Shiki preset
   is byte-identical to Shiki on new goldens for these themes.
+- **Injection selectors match as in vscode-textmate** (`irosashi`): a parenthesized group in an
+  injection selector was checked against one scope at a time, ignoring negations inside it.
+  Selectors are now parsed and matched as vscode-textmate's `matcher.ts` does. Blade and Edge
+  no longer highlight `{{ }}` echoes and directives inside comments and embedded blocks, Jison
+  no longer highlights `$$` inside strings and comments of an action, and Glimmer
+  (`glimmer-js`, `glimmer-ts`) now highlights a `<template>` inside a template-literal
+  substitution. New regression fixtures from vscode-textmate cover these cases.
 
 ## [0.4.0] - 2026-12-06
 

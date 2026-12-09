@@ -1,0 +1,1091 @@
+{
+  "vsctmVersion": "9.3.2",
+  "grammar": "jison",
+  "grammarSourceHash": "sha256:5a31d5a12f8243847b148f3114e2d023b7e3f7275a0c15d4a123cbc05b412b79",
+  "injections": true,
+  "source": "%%\nexpr\n    : expr '+' expr\n        { $$ = $1 + $3; s = \"$$ and @$\"; /* $$ c */ }\n    ;\n",
+  "themes": {
+    "github-dark": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 2,
+            "text": "%%",
+            "scopes": [
+              "source.jison",
+              "meta.separator.section.jison"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 2
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "expr",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "entity.name.constant.rule-result.jison"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": ":",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "keyword.operator.rule-components.assignment.jison"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 19,
+            "text": " expr '+' expr",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 8,
+            "text": "        ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": "{",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "punctuation.definition.action.begin.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 12,
+            "text": "$$",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "variable.language.semantic-value.jison"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "=",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "keyword.operator.assignment.js"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 17,
+            "text": "$1",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "support.variable.token-value.jison"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": "+",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "keyword.operator.arithmetic.js"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "$3",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "support.variable.token-value.jison"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": ";",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "punctuation.terminator.statement.js"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "s",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "variable.other.readwrite.js"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 27,
+            "text": "=",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "keyword.operator.assignment.js"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": "\"",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "string.quoted.double.js",
+              "punctuation.definition.string.begin.js"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 38,
+            "text": "$$ and @$",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "string.quoted.double.js"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 38,
+            "end": 39,
+            "text": "\"",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "string.quoted.double.js",
+              "punctuation.definition.string.end.js"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 39,
+            "end": 40,
+            "text": ";",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "punctuation.terminator.statement.js"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 43,
+            "text": "/*",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "comment.block.js",
+              "punctuation.definition.comment.js"
+            ],
+            "color": "#6A737D",
+            "fontStyle": 0
+          },
+          {
+            "start": 43,
+            "end": 49,
+            "text": " $$ c ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "comment.block.js"
+            ],
+            "color": "#6A737D",
+            "fontStyle": 0
+          },
+          {
+            "start": 49,
+            "end": 51,
+            "text": "*/",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "comment.block.js",
+              "punctuation.definition.comment.js"
+            ],
+            "color": "#6A737D",
+            "fontStyle": 0
+          },
+          {
+            "start": 51,
+            "end": 52,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 52,
+            "end": 53,
+            "text": "}",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "punctuation.definition.action.end.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": ";",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "punctuation.terminator.rule.jison"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    },
+    "github-light": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 2,
+            "text": "%%",
+            "scopes": [
+              "source.jison",
+              "meta.separator.section.jison"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 2
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "expr",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "entity.name.constant.rule-result.jison"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": ":",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "keyword.operator.rule-components.assignment.jison"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 19,
+            "text": " expr '+' expr",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 8,
+            "text": "        ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": "{",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "punctuation.definition.action.begin.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 12,
+            "text": "$$",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "variable.language.semantic-value.jison"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "=",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "keyword.operator.assignment.js"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 17,
+            "text": "$1",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "support.variable.token-value.jison"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": "+",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "keyword.operator.arithmetic.js"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "$3",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "support.variable.token-value.jison"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": ";",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "punctuation.terminator.statement.js"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "s",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "variable.other.readwrite.js"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 27,
+            "text": "=",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "keyword.operator.assignment.js"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": "\"",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "string.quoted.double.js",
+              "punctuation.definition.string.begin.js"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 38,
+            "text": "$$ and @$",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "string.quoted.double.js"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 38,
+            "end": 39,
+            "text": "\"",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "string.quoted.double.js",
+              "punctuation.definition.string.end.js"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 39,
+            "end": 40,
+            "text": ";",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "punctuation.terminator.statement.js"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 43,
+            "text": "/*",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "comment.block.js",
+              "punctuation.definition.comment.js"
+            ],
+            "color": "#6A737D",
+            "fontStyle": 0
+          },
+          {
+            "start": 43,
+            "end": 49,
+            "text": " $$ c ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "comment.block.js"
+            ],
+            "color": "#6A737D",
+            "fontStyle": 0
+          },
+          {
+            "start": 49,
+            "end": 51,
+            "text": "*/",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison",
+              "comment.block.js",
+              "punctuation.definition.comment.js"
+            ],
+            "color": "#6A737D",
+            "fontStyle": 0
+          },
+          {
+            "start": 51,
+            "end": 52,
+            "text": " ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "source.js.embedded.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 52,
+            "end": 53,
+            "text": "}",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison",
+              "meta.action.jison",
+              "punctuation.definition.action.end.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "meta.rule-components.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": ";",
+            "scopes": [
+              "source.jison",
+              "meta.section.rules.jison",
+              "meta.rule.jison",
+              "punctuation.terminator.rule.jison"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    }
+  }
+}

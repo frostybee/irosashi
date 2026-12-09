@@ -1,0 +1,16 @@
+{
+  "injections": true,
+  "themes": [
+    "github-light",
+    "github-dark"
+  ],
+  "grammars": [
+    "blade",
+    "edge",
+    "glimmer-js",
+    "glimmer-ts",
+    "jison"
+  ],
+  "samplesDir": "../../../iro/crates/irosashi-fidelity/testdata/regressions/samples",
+  "outputDir": "../../../iro/crates/irosashi-fidelity/testdata/regressions"
+}

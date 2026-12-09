@@ -11,39 +11,47 @@ pub enum Priority {
     Right,
 }
 
-/// A parsed injection selector.
+/// A parsed injection selector, read and evaluated as vscode-textmate's `createMatchers`
+/// does with `nameMatcher`.
 ///
-/// Grammar: `selector = composite (',' composite)*`,
-/// `composite = ('L:' | 'R:')? expression+`, `expression = '-'? (group | scopePath)`,
-/// `group = '(' composite ('|' composite)* ')'`.
+/// Grammar: `selector = composite (',' composite)*`, `composite = priority? operand*`,
+/// `operand = '-' operand? | '(' conjunction (('|' | ',')+ conjunction)* ')'? | name+`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Selector {
     pub composites: Vec<Composite>,
 }
 
+/// One comma-separated part of a selector: every operand must match.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Composite {
     pub priority: Priority,
-    pub expressions: Vec<Expression>,
+    pub operands: Vec<Operand>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Expression {
-    pub negate: bool,
-    pub term: Term,
+pub enum Operand {
+    /// Consecutive scope names, matched as an ordered subsequence of the stack.
+    Names(Vec<String>),
+    /// `-` and the operand after it, if any.
+    Not(Option<Box<Operand>>),
+    /// A parenthesized group: one of its conjunctions must match.
+    Or(Vec<Vec<Operand>>),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Term {
-    Group(Vec<Composite>),
-    Path(String),
-}
+/// Group and negation nesting deeper than this parses as a missing operand, so a hostile
+/// selector cannot overflow the stack.
+const MAX_DEPTH: usize = 64;
 
 impl Selector {
-    /// Lenient and infallible: unterminated groups are tolerated, unknown characters
-    /// are skipped.
+    /// Lenient and infallible: bytes outside the token set are skipped and unterminated
+    /// groups are tolerated.
     pub fn parse(input: &str) -> Self {
-        Parser { input, pos: 0 }.parse_selector()
+        let mut parser = Parser {
+            tokens: tokenize(input),
+            pos: 0,
+            depth: 0,
+        };
+        parser.parse_selector()
     }
 
     /// The best (lowest) priority among the composites matching `scopes` (outermost
@@ -52,130 +60,118 @@ impl Selector {
     pub fn matches(&self, scopes: &[&str]) -> Option<Priority> {
         self.composites
             .iter()
-            .filter(|composite| composite.matches(scopes))
+            .filter(|composite| all_match(&composite.operands, scopes))
             .map(|composite| composite.priority)
             .min()
     }
 }
 
-impl Composite {
+impl Operand {
     fn matches(&self, scopes: &[&str]) -> bool {
-        // vscode-textmate evaluates a conjunction with `every`, so one without
-        // operands (`L:*`, where `*` is not a token) matches every stack.
-        if self.expressions.is_empty() {
-            return true;
-        }
-        // A `-` with nothing to negate never matches there.
-        if self
-            .expressions
-            .iter()
-            .any(Expression::is_dangling_negation)
-        {
-            return false;
-        }
-        let (negative, positive): (Vec<_>, Vec<_>) =
-            self.expressions.iter().partition(|e| e.negate);
-        if negative.iter().any(|e| e.matches_stack(scopes)) {
-            return false;
-        }
-        if positive.is_empty() {
-            return true;
-        }
-        let mut remaining = positive.len();
-        for scope in scopes.iter().rev() {
-            if positive[remaining - 1].matches_single(scope) {
-                remaining -= 1;
-                if remaining == 0 {
-                    return true;
-                }
-            }
-        }
-        false
-    }
-
-    /// All positive paths in order as a subsequence of the stack, outermost first.
-    fn matches_as_subsequence(&self, scopes: &[&str]) -> bool {
-        let paths: Vec<&str> = self
-            .expressions
-            .iter()
-            .filter_map(|e| match (&e.term, e.negate) {
-                (Term::Path(path), false) => Some(path.as_str()),
-                _ => None,
-            })
-            .collect();
-        if paths.is_empty() {
-            return true;
-        }
-        let mut next = 0;
-        for scope in scopes {
-            if scope_matches(paths[next], scope) {
-                next += 1;
-                if next == paths.len() {
-                    return true;
-                }
-            }
-        }
-        false
-    }
-}
-
-impl Expression {
-    fn is_dangling_negation(&self) -> bool {
-        self.negate && matches!(&self.term, Term::Path(path) if path.is_empty())
-    }
-
-    fn matches_single(&self, scope: &str) -> bool {
-        match &self.term {
-            Term::Path(path) => scope_matches(path, scope),
-            Term::Group(alternatives) => alternatives.iter().any(|alt| {
-                alt.expressions.is_empty()
-                    || alt
-                        .expressions
-                        .iter()
-                        .any(|e| !e.negate && e.matches_single(scope))
-            }),
-        }
-    }
-
-    fn matches_stack(&self, scopes: &[&str]) -> bool {
-        match &self.term {
-            Term::Path(path) => scopes.iter().any(|scope| scope_matches(path, scope)),
-            Term::Group(alternatives) => alternatives
+        match self {
+            Operand::Names(names) => names_match(names, scopes),
+            // A `-` with nothing after it never matches.
+            Operand::Not(None) => false,
+            Operand::Not(Some(operand)) => !operand.matches(scopes),
+            Operand::Or(conjunctions) => conjunctions
                 .iter()
-                .any(|alt| alt.matches_as_subsequence(scopes)),
+                .any(|conjunction| all_match(conjunction, scopes)),
         }
     }
 }
 
-fn is_token_start(b: u8) -> bool {
-    is_path_start(b) || matches!(b, b',' | b'|' | b'-' | b'(' | b')')
+/// vscode-textmate evaluates a conjunction with `every`, so one without operands (`L:*`,
+/// where `*` is not a token) matches every stack.
+fn all_match(operands: &[Operand], scopes: &[&str]) -> bool {
+    operands.iter().all(|operand| operand.matches(scopes))
 }
 
-fn is_path_start(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || matches!(b, b'.' | b':' | b'_')
+/// `names` in order as a subsequence of `scopes`, outermost first.
+fn names_match(names: &[String], scopes: &[&str]) -> bool {
+    let mut rest = scopes.iter();
+    names
+        .iter()
+        .all(|name| rest.any(|scope| scope_matches(name, scope)))
 }
 
-/// `selector` is a prefix of `scope` ending at a dot boundary.
+/// `selector` is `scope` or a prefix of it ending at a dot boundary.
 fn scope_matches(selector: &str, scope: &str) -> bool {
     match scope.strip_prefix(selector) {
-        Some(rest) => rest.is_empty() || rest.starts_with('.'),
+        Some(rest) => !scope.is_empty() && (rest.is_empty() || rest.starts_with('.')),
         None => false,
     }
 }
 
-struct Parser<'a> {
-    input: &'a str,
-    pos: usize,
+fn is_name_byte(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b':')
 }
 
-impl Parser<'_> {
-    /// vscode-textmate starts a composite only while a token is left, so an input
-    /// without tokens has none and a trailing comma adds none.
+/// The tokens of `/([LR]:|[\w\.:][\w\.:\-]*|[\,\|\-\(\)])/g`, with JavaScript's
+/// ASCII `\w`. Bytes no alternative matches at are skipped.
+fn tokenize(input: &str) -> Vec<&str> {
+    let bytes = input.as_bytes();
+    let mut tokens = Vec::new();
+    let mut pos = 0;
+    while pos < bytes.len() {
+        let b = bytes[pos];
+        let len = if matches!(b, b'L' | b'R') && bytes.get(pos + 1) == Some(&b':') {
+            2
+        } else if is_name_byte(b) {
+            1 + bytes[pos + 1..]
+                .iter()
+                .take_while(|&&b| is_name_byte(b) || b == b'-')
+                .count()
+        } else if matches!(b, b',' | b'|' | b'-' | b'(' | b')') {
+            1
+        } else {
+            pos += 1;
+            continue;
+        };
+        tokens.push(&input[pos..pos + len]);
+        pos += len;
+    }
+    tokens
+}
+
+/// `isIdentifier`: any token with a word character, dot or colon, which includes `L:`
+/// and `R:` when they are not at the start of a composite.
+fn is_name(token: &str) -> bool {
+    token.bytes().any(is_name_byte)
+}
+
+struct Parser<'a> {
+    tokens: Vec<&'a str>,
+    pos: usize,
+    depth: usize,
+}
+
+impl<'a> Parser<'a> {
+    fn token(&self) -> Option<&'a str> {
+        self.tokens.get(self.pos).copied()
+    }
+
+    fn advance(&mut self) {
+        self.pos += 1;
+    }
+
     fn parse_selector(&mut self) -> Selector {
         let mut composites = Vec::new();
-        while self.has_token() {
-            composites.push(self.parse_composite());
-            if self.peek() != Some(b',') {
+        while let Some(token) = self.token() {
+            // Any two-byte token ending in `:` is a priority; letters other than L and
+            // R give none.
+            let priority = if token.len() == 2 && token.ends_with(':') {
+                self.advance();
+                match token {
+                    "L:" => Priority::Left,
+                    "R:" => Priority::Right,
+                    _ => Priority::None,
+                }
+            } else {
+                Priority::None
+            };
+            let operands = self.parse_conjunction();
+            composites.push(Composite { priority, operands });
+            if self.token() != Some(",") {
                 break;
             }
             self.advance();
@@ -183,98 +179,56 @@ impl Parser<'_> {
         Selector { composites }
     }
 
-    fn has_token(&self) -> bool {
-        self.rest().bytes().any(is_token_start)
+    fn parse_conjunction(&mut self) -> Vec<Operand> {
+        let mut operands = Vec::new();
+        while let Some(operand) = self.parse_operand() {
+            operands.push(operand);
+        }
+        operands
     }
 
-    fn parse_composite(&mut self) -> Composite {
-        self.skip_spaces();
-        let priority = if self.rest().starts_with("L:") {
-            self.pos += 2;
-            Priority::Left
-        } else if self.rest().starts_with("R:") {
-            self.pos += 2;
-            Priority::Right
-        } else {
-            Priority::None
-        };
-        let mut expressions = Vec::new();
-        while let Some(c) = self.peek()
-            && !matches!(c, b',' | b')' | b'|')
-        {
-            if c == b'-' || c == b'(' || is_path_start(c) {
-                expressions.push(self.parse_expression());
-            } else {
+    fn parse_operand(&mut self) -> Option<Operand> {
+        let token = self.token()?;
+        if (token == "-" || token == "(") && self.depth >= MAX_DEPTH {
+            return None;
+        }
+        if token == "-" {
+            self.advance();
+            self.depth += 1;
+            let negated = self.parse_operand().map(Box::new);
+            self.depth -= 1;
+            return Some(Operand::Not(negated));
+        }
+        if token == "(" {
+            self.advance();
+            self.depth += 1;
+            let group = self.parse_inner_expression();
+            self.depth -= 1;
+            if self.token() == Some(")") {
                 self.advance();
             }
+            return Some(group);
         }
-        Composite {
-            priority,
-            expressions,
-        }
-    }
-
-    fn parse_expression(&mut self) -> Expression {
-        let mut negate = false;
-        if self.peek() == Some(b'-') {
-            negate = true;
-            self.advance();
-        }
-        let term = if self.peek() == Some(b'(') {
-            Term::Group(self.parse_group())
-        } else {
-            Term::Path(self.parse_scope_path())
-        };
-        Expression { negate, term }
-    }
-
-    fn parse_group(&mut self) -> Vec<Composite> {
-        self.advance();
-        let mut alternatives = vec![self.parse_composite()];
-        while matches!(self.peek(), Some(b'|' | b',')) {
-            self.advance();
-            alternatives.push(self.parse_composite());
-        }
-        if self.peek() == Some(b')') {
-            self.advance();
-        }
-        alternatives
-    }
-
-    /// A path token as vscode-textmate's selector tokenizer reads it: `[\w.:]` then
-    /// `[\w.:-]*`. Any other character between tokens is skipped, so
-    /// `source.ts#meta.decorator.ts` reads as two paths.
-    fn parse_scope_path(&mut self) -> String {
-        let start = self.pos;
-        let mut bytes = self.rest().bytes();
-        let len = match bytes.next() {
-            Some(first) if is_path_start(first) => {
-                1 + bytes.take_while(|&b| is_path_start(b) || b == b'-').count()
+        if is_name(token) {
+            let mut names = Vec::new();
+            while let Some(token) = self.token().filter(|t| is_name(t)) {
+                names.push(token.to_owned());
+                self.advance();
             }
-            _ => 0,
-        };
-        self.pos += len;
-        self.input[start..self.pos].to_owned()
-    }
-
-    fn rest(&self) -> &str {
-        &self.input[self.pos..]
-    }
-
-    fn peek(&mut self) -> Option<u8> {
-        self.skip_spaces();
-        self.rest().bytes().next()
-    }
-
-    fn advance(&mut self) {
-        if let Some(c) = self.rest().chars().next() {
-            self.pos += c.len_utf8();
+            return Some(Operand::Names(names));
         }
+        None
     }
 
-    fn skip_spaces(&mut self) {
-        let spaces = self.rest().len() - self.rest().trim_start().len();
-        self.pos += spaces;
+    fn parse_inner_expression(&mut self) -> Operand {
+        let mut conjunctions = vec![self.parse_conjunction()];
+        while matches!(self.token(), Some("|" | ",")) {
+            while matches!(self.token(), Some("|" | ",")) {
+                self.advance();
+            }
+            conjunctions.push(self.parse_conjunction());
+        }
+        Operand::Or(conjunctions)
     }
 }
 
@@ -282,20 +236,39 @@ impl Parser<'_> {
 mod tests {
     use super::*;
 
-    fn path(expression: &Expression) -> &str {
-        match &expression.term {
-            Term::Path(path) => path,
-            Term::Group(_) => panic!("expected a path"),
-        }
+    fn names(list: &[&str]) -> Operand {
+        Operand::Names(list.iter().map(|s| (*s).to_owned()).collect())
+    }
+
+    fn not(operand: Operand) -> Operand {
+        Operand::Not(Some(Box::new(operand)))
+    }
+
+    #[test]
+    fn tokenizer_mirrors_the_vscode_textmate_regex() {
+        assert_eq!(
+            tokenize("L:source.ts#meta.decorator.ts -comment"),
+            ["L:", "source.ts", "meta.decorator.ts", "-", "comment"]
+        );
+        assert_eq!(
+            tokenize("meta.tag-name -a_b.c"),
+            ["meta.tag-name", "-", "a_b.c"]
+        );
+        assert_eq!(tokenize("xL:a R:b"), ["xL:a", "R:", "b"]);
+        assert_eq!(tokenize("é.ü -(x*"), [".", "-", "(", "x"]);
+        assert!(tokenize("* !").is_empty());
     }
 
     #[test]
     fn parses_priority_prefixes() {
         let selector = Selector::parse("L:source.js");
-        assert_eq!(selector.composites.len(), 1);
-        assert_eq!(selector.composites[0].priority, Priority::Left);
-        assert_eq!(selector.composites[0].expressions.len(), 1);
-        assert_eq!(path(&selector.composites[0].expressions[0]), "source.js");
+        assert_eq!(
+            selector.composites,
+            [Composite {
+                priority: Priority::Left,
+                operands: vec![names(&["source.js"])],
+            }]
+        );
         assert_eq!(
             Selector::parse("R:source.python").composites[0].priority,
             Priority::Right
@@ -304,53 +277,83 @@ mod tests {
             Selector::parse("source.python").composites[0].priority,
             Priority::None
         );
+        // Any two-byte token ending in `:` is taken as a priority, unknown ones as none.
+        let unknown = Selector::parse("x: a");
+        assert_eq!(unknown.composites[0].priority, Priority::None);
+        assert_eq!(unknown.composites[0].operands, [names(&["a"])]);
     }
 
     #[test]
-    fn skips_characters_outside_the_token_set() {
+    fn consecutive_names_are_one_operand() {
         let selector = Selector::parse("L:source.ts#meta.decorator.ts -comment");
-        let expressions = &selector.composites[0].expressions;
-        assert_eq!(expressions.len(), 3);
-        assert_eq!(path(&expressions[0]), "source.ts");
-        assert_eq!(path(&expressions[1]), "meta.decorator.ts");
-        assert!(expressions[2].negate);
+        assert_eq!(
+            selector.composites[0].operands,
+            [
+                names(&["source.ts", "meta.decorator.ts"]),
+                not(names(&["comment"]))
+            ]
+        );
         assert_eq!(
             selector.matches(&["source.ts.ng", "meta.decorator.ts", "meta.objectliteral.ts"]),
             Some(Priority::Left)
         );
         assert!(
             selector
-                .matches(&["source.ts.ng", "comment.line"])
+                .matches(&["source.ts.ng", "meta.decorator.ts", "comment.line"])
                 .is_none()
         );
-        let dashed = Selector::parse("meta.tag-name -a_b.c");
-        assert_eq!(path(&dashed.composites[0].expressions[0]), "meta.tag-name");
-        assert_eq!(path(&dashed.composites[0].expressions[1]), "a_b.c");
+        // `L:` after the first token is a name like any other.
+        let selector = Selector::parse("a L: b");
+        assert_eq!(selector.composites[0].operands, [names(&["a", "L:", "b"])]);
+        assert!(selector.matches(&["a", "L:", "b"]).is_some());
+        assert!(selector.matches(&["a", "b"]).is_none());
     }
 
     #[test]
     fn parses_negation_commas_and_groups() {
-        let selector = Selector::parse("L:text.html -comment.block");
-        let expressions = &selector.composites[0].expressions;
-        assert_eq!(expressions.len(), 2);
-        assert!(!expressions[0].negate);
-        assert!(expressions[1].negate);
-        assert_eq!(path(&expressions[1]), "comment.block");
-
         assert_eq!(
             Selector::parse("L:source.ts, L:source.js, L:source.coffee")
                 .composites
                 .len(),
             3
         );
-
         let selector = Selector::parse(
             "L:(meta.script.svelte | meta.style.svelte) (meta.lang.ts | meta.lang.typescript) - (meta source)",
         );
-        let expressions = &selector.composites[0].expressions;
-        assert_eq!(expressions.len(), 3);
-        assert!(matches!(&expressions[0].term, Term::Group(alts) if alts.len() == 2));
-        assert!(expressions[2].negate);
+        assert_eq!(
+            selector.composites[0].operands,
+            [
+                Operand::Or(vec![
+                    vec![names(&["meta.script.svelte"])],
+                    vec![names(&["meta.style.svelte"])]
+                ]),
+                Operand::Or(vec![
+                    vec![names(&["meta.lang.ts"])],
+                    vec![names(&["meta.lang.typescript"])]
+                ]),
+                not(Operand::Or(vec![vec![names(&["meta", "source"])]])),
+            ]
+        );
+        // Inside a group, runs of `|` and `,` separate alternatives.
+        assert_eq!(
+            Selector::parse("(a, | b)").composites[0].operands,
+            [Operand::Or(vec![vec![names(&["a"])], vec![names(&["b"])]])]
+        );
+    }
+
+    #[test]
+    fn negation_takes_the_whole_next_operand() {
+        // `-a b` negates the run `a b`, not just `a`.
+        let selector = Selector::parse("x -a b");
+        assert_eq!(
+            selector.composites[0].operands,
+            [names(&["x"]), not(names(&["a", "b"]))]
+        );
+        assert!(selector.matches(&["x", "a"]).is_some());
+        assert!(selector.matches(&["x", "b"]).is_some());
+        assert!(selector.matches(&["x", "a", "b"]).is_none());
+        assert!(Selector::parse("x - - a").matches(&["x", "a"]).is_some());
+        assert!(Selector::parse("x - - a").matches(&["x"]).is_none());
     }
 
     #[test]
@@ -360,6 +363,22 @@ mod tests {
         assert!(Selector::parse("").composites.is_empty());
         assert_eq!(Selector::parse("").matches(&["source.js"]), None);
         Selector::parse("é.ü -(x");
+    }
+
+    #[test]
+    fn deep_nesting_is_capped_without_overflow() {
+        for input in [
+            "(".repeat(10_000),
+            "-".repeat(10_000),
+            format!("{}a{}", "(".repeat(10_000), ")".repeat(10_000)),
+            format!("{}a", "-(".repeat(10_000)),
+        ] {
+            let selector = Selector::parse(&input);
+            let _ = selector.matches(&["a", "b"]);
+        }
+        let nested = format!("{}a{}", "(".repeat(60), ")".repeat(60));
+        assert!(Selector::parse(&nested).matches(&["a"]).is_some());
+        assert!(Selector::parse(&nested).matches(&["b"]).is_none());
     }
 
     #[test]
@@ -376,6 +395,7 @@ mod tests {
             Some(Priority::Left)
         );
         assert_eq!(selector.matches(&["source.jsx"]), None);
+        assert_eq!(selector.matches(&[""]), None);
         assert_eq!(
             Selector::parse("R:a").matches(&["a"]),
             Some(Priority::Right)
@@ -401,7 +421,7 @@ mod tests {
     }
 
     #[test]
-    fn matches_groups_and_ordered_subsequences() {
+    fn groups_are_evaluated_against_the_whole_stack() {
         let selector = Selector::parse("L:(source.ts | source.js)");
         assert!(selector.matches(&["source.ts"]).is_some());
         assert!(selector.matches(&["source.js"]).is_some());
@@ -429,10 +449,53 @@ mod tests {
                 .is_none()
         );
 
+        // The Blade form: a positive group with a negation inside.
+        let blade = Selector::parse(
+            "L:(text.html.php.blade meta.tag - (comment.block.blade | meta.embedded.block.blade))",
+        );
+        assert!(
+            blade
+                .matches(&["text.html.php.blade", "meta.tag.x"])
+                .is_some()
+        );
+        assert!(blade.matches(&["text.html.php.blade"]).is_none());
+        assert!(blade.matches(&["meta.tag.x"]).is_none());
+        assert!(
+            blade
+                .matches(&["text.html.php.blade", "meta.tag.x", "comment.block.blade"])
+                .is_none()
+        );
+
+        // The Glimmer form: a negated group with a negation inside.
+        let glimmer = Selector::parse("L:source.gjs -comment -(string -meta.embedded)");
+        assert!(glimmer.matches(&["source.gjs"]).is_some());
+        assert!(glimmer.matches(&["source.gjs", "string.quoted"]).is_none());
+        assert!(
+            glimmer
+                .matches(&["source.gjs", "string.template", "meta.embedded.x"])
+                .is_some()
+        );
+        assert!(
+            glimmer
+                .matches(&["source.gjs", "meta.embedded.x", "comment.line"])
+                .is_none()
+        );
+
+        // Operands are matched independently, in any order.
+        let selector = Selector::parse("(a) (b)");
+        assert!(selector.matches(&["a", "b"]).is_some());
+        assert!(selector.matches(&["b", "a"]).is_some());
+        assert!(selector.matches(&["a"]).is_none());
+    }
+
+    #[test]
+    fn names_match_as_an_ordered_subsequence() {
         let selector = Selector::parse("a b");
         assert!(selector.matches(&["a", "x", "b"]).is_some());
         assert!(selector.matches(&["b", "a"]).is_none());
         assert!(selector.matches(&["a"]).is_none());
+        assert!(Selector::parse("a a").matches(&["a"]).is_none());
+        assert!(Selector::parse("a a").matches(&["a.b", "a"]).is_some());
     }
 
     #[test]
@@ -459,6 +522,13 @@ mod tests {
 
         assert!(Selector::parse("(a | )").matches(&["b"]).is_some());
         assert!(Selector::parse("(a | c)").matches(&["b"]).is_none());
+    }
+
+    #[test]
+    fn a_stray_closing_parenthesis_ends_the_selector() {
+        let selector = Selector::parse("a ) , b");
+        assert_eq!(selector.composites.len(), 1);
+        assert!(selector.matches(&["b"]).is_none());
     }
 
     #[test]

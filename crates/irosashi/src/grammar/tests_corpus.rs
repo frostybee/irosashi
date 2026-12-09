@@ -144,7 +144,7 @@ fn all_injection_selectors_parse() {
         for injection in &grammar.injections {
             let composite = &injection.selector.composites[0];
             assert!(
-                !composite.expressions.is_empty(),
+                !composite.operands.is_empty(),
                 "{name}: {:?}",
                 injection.raw_selector
             );

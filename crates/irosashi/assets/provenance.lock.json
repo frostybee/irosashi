@@ -2,7 +2,7 @@
   "version": 1,
   "nuri": {
     "module": "github.com/frostybee/nuri",
-    "commit": "bf3205dbefab37df89cf32bd294aa966000614fc"
+    "commit": "a8862d551805d1cb2391a11145b63e78e4da778f"
   },
   "submodules": {
     "grammars-themes": {
@@ -354,9 +354,11 @@
     "g_anchor.json": "sha256:b4e29e955e255a437476e3b20502dc906ec6f39db810da9eb36bc96fd757f0a2",
     "injection_begin_end.json": "sha256:7af1a013d005992aaadbd957b2df6eb8918bc554dccb00d475d0fa2d902ac957",
     "injection_negation.json": "sha256:3c8e45ee69079d258d38d803b02e0728e2eca968898dcc8b75a5e04f4bfbb31f",
+    "injection_order_right_before_plain.json": "sha256:336a4eba361175c545798b1f2a138e7ecb15527d4f188da8128e7b383ebb1b27",
     "injection_priority_left.json": "sha256:9b17b92508b69f452cfe1c849a9722e53904a510228794ce35b39a54fe7354b3",
     "injection_priority_right.json": "sha256:9acf576004b69a3c2dcc71bdb156457d7c604443f3e93b1e28004c7a1d3330b8",
     "injection_self.json": "sha256:f764e99d0da9ec1a4e834d7db67984c66ed885a404fa17cc14fb8137a93f2ffa",
+    "injection_star_selector.json": "sha256:f63fdea58af40a9397931bc12df14bceb4c48a8b56ba8e0d4f3d6828b6660747",
     "match_only.json": "sha256:99850a6f51c13cadbc66301cdc3e566e1fc3a46a25d36490d9ae64637c76da19",
     "overlapping_captures.json": "sha256:4b543fb8e8b7e746f970b62de988a2804ad89202b3cb3adf40ec662820f0e4a6"
   },

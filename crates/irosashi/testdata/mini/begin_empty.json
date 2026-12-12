@@ -1,0 +1,21 @@
+{
+  "scopeName": "source.test-begin-empty",
+  "patterns": [
+    {
+      "begin": "\\b(if)\\s",
+      "beginCaptures": {"1": {"name": "keyword.test"}},
+      "end": "$",
+      "name": "meta.flow.test",
+      "patterns": [
+        {
+          "begin": "",
+          "end": "$",
+          "name": "embedded.test",
+          "patterns": [
+            {"match": "\\b[a-z]+\\b", "name": "word.test"}
+          ]
+        }
+      ]
+    }
+  ]
+}

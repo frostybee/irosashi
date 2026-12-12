@@ -1,0 +1,13 @@
+{
+  "scopeName": "source.test-z-anchor",
+  "patterns": [
+    {
+      "begin": "^open",
+      "end": "\\z",
+      "name": "block.test",
+      "patterns": [
+        {"match": "\\b[a-z]+\\b", "name": "word.test"}
+      ]
+    }
+  ]
+}

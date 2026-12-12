@@ -333,6 +333,33 @@ fn injection_star_selector_matches_every_stack() {
 }
 
 #[test]
+fn empty_begin_pattern_opens_a_rule() {
+    let mut s = session("begin_empty.json");
+    let lines = tokenize(&mut s, "if abc");
+    assert_eq!(
+        scopes_of(&s, &lines[0], "abc"),
+        [
+            "source.test-begin-empty",
+            "meta.flow.test",
+            "embedded.test",
+            "word.test"
+        ]
+    );
+}
+
+#[test]
+fn z_anchor_never_ends_a_rule_on_a_line_with_a_newline() {
+    let mut s = session("z_anchor.json");
+    let lines = tokenize(&mut s, "open\nabc\nxyz");
+    for (line, word) in [(1, "abc"), (2, "xyz")] {
+        assert_eq!(
+            scopes_of(&s, &lines[line], word),
+            ["source.test-z-anchor", "block.test", "word.test"]
+        );
+    }
+}
+
+#[test]
 fn overlapping_captures_split_around_sub_captures() {
     let mut s = session("overlapping_captures.json");
     let lines = tokenize(&mut s, "fn main(a, b)");

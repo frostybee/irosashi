@@ -699,6 +699,26 @@ cargo +nightly fuzz run parse_grammar -- -max_total_time=120
 cargo +nightly fuzz run tokenize -- -max_total_time=120
 ```
 
+On Windows the fuzz binary needs the AddressSanitizer runtime that ships with the Visual
+Studio C++ tools. If a run stops with `STATUS_DLL_NOT_FOUND` (exit code `0xc0000135`), put the
+folder of `clang_rt.asan_dynamic-x86_64.dll` on `PATH` for the session and run again:
+
+```powershell
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+$asan = & $vswhere -latest -products * -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\clang_rt.asan_dynamic-x86_64.dll' | Select-Object -Last 1
+$env:PATH = "$(Split-Path $asan);$env:PATH"
+```
+
+The targets also run in WSL. Keep the build output on the Linux file system there, because
+building under `/mnt` is slow:
+
+```bash
+cargo +nightly fuzz run tokenize --target-dir ~/.cache/irosashi-fuzz -- -max_total_time=120
+```
+
+`fuzz/` is a workspace of its own with its own `Cargo.lock`. CI checks that the lockfile is
+current. When the check fails, run `cargo +nightly fuzz build` and commit the updated file.
+
 ### Lint
 
 ```bash

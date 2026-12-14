@@ -30,3 +30,5 @@ jobs:
       - run: cargo clippy -p kazari-rs --no-default-features --features syntect,markdown --all-targets -- -D warnings
       - run: cargo run -p kazari-rs --features markdown,syntect --example showcase -- --out target/showcase
       - run: cargo fmt --all --check
+      # fuzz/ is its own workspace, so nothing else notices when its lockfile goes stale.
+      - run: cargo metadata --locked --format-version 1 --manifest-path fuzz/Cargo.toml > /dev/null

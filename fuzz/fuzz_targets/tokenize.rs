@@ -9,16 +9,20 @@ use libfuzzer_sys::fuzz_target;
 const GRAMMARS: &[&[u8]] = &[
     include_bytes!("../../crates/irosashi/testdata/mini/begin_end.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/begin_end_backref.json"),
+    include_bytes!("../../crates/irosashi/testdata/mini/begin_empty.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/begin_while_eol.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/begin_while_no_eol.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/g_anchor.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/injection_begin_end.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/injection_negation.json"),
+    include_bytes!("../../crates/irosashi/testdata/mini/injection_order_right_before_plain.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/injection_priority_left.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/injection_priority_right.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/injection_self.json"),
+    include_bytes!("../../crates/irosashi/testdata/mini/injection_star_selector.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/match_only.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/overlapping_captures.json"),
+    include_bytes!("../../crates/irosashi/testdata/mini/z_anchor.json"),
     include_bytes!("../../crates/irosashi/assets/grammars/json.json"),
 ];
 

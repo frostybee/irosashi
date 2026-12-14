@@ -67,6 +67,8 @@ IRO_WRITE_REPORT=1 cargo test -p irosashi-fidelity
 - Update the dependency versions that point at a bumped crate: `irosashi` in
   `crates/kazari-rs/Cargo.toml`, and `irosashi` and `kazari-rs` in
   `crates/kazari-cli/Cargo.toml`.
+- Refresh `fuzz/Cargo.lock`, which records the `irosashi` version: run
+  `cargo +nightly fuzz build`. CI fails on a stale file.
 - In `CHANGELOG.md`, rename `[Unreleased]` to the new version with the date, add an empty
   `[Unreleased]` above it, and update the link references at the bottom of the file.
 - Commit.

@@ -1,0 +1,41 @@
+{
+  "scopeName": "source.test-empty-rules",
+  "patterns": [
+    {
+      "begin": "a\\(",
+      "end": "\\)",
+      "name": "kept.empty-object.test",
+      "patterns": [{}, {"include": "#missing"}]
+    },
+    {
+      "begin": "b\\(",
+      "end": "\\)",
+      "name": "kept.empty-repository-entry.test",
+      "patterns": [{"include": "#placeholder"}]
+    },
+    {
+      "begin": "c\\(",
+      "end": "\\)",
+      "name": "dropped.only-missing.test",
+      "patterns": [{"include": "#missing"}]
+    },
+    {
+      "begin": "d\\(",
+      "end": "\\)",
+      "name": "kept.empty-match.test",
+      "patterns": [{"match": ""}, {"include": "#missing"}]
+    },
+    {
+      "begin": "e\\(",
+      "end": "\\)",
+      "name": "kept.name-only.test",
+      "patterns": [{"name": "unused.test"}, {"include": "#missing"}]
+    },
+    {"include": "", "match": "f+", "name": "match.beside-empty-include.test"},
+    {"match": "", "begin": "g\\(", "end": "\\)", "name": "begin.beside-empty-match.test"},
+    {"begin": "h\\(", "end": "\\)", "while": "", "name": "begin-end.beside-empty-while.test"}
+  ],
+  "repository": {
+    "placeholder": {"patterns": []}
+  }
+}

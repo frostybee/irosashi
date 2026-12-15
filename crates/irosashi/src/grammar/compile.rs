@@ -435,6 +435,25 @@ mod tests {
         assert_eq!(patterns(&g, kept, &g, &()), ["m"]);
     }
 
+    #[test]
+    fn an_empty_rule_is_a_present_child() {
+        let g = grammar(
+            r##"{"scopeName": "source.t", "patterns": [
+                {"begin": "object", "end": "x", "patterns": [{}, {"include": "#missing"}]},
+                {"begin": "entry", "end": "x", "patterns": [{"include": "#placeholder"}]},
+                {"begin": "nomatch", "end": "x", "patterns": [{"match": ""}, {"include": "#missing"}]},
+                {"begin": "viacoll", "end": "x", "patterns": [{"include": "#group"}]},
+                {"begin": "dropped", "end": "x", "patterns": [{"include": "#missing"}]}
+            ], "repository": {
+                "placeholder": {"patterns": []},
+                "group": {"patterns": [{"include": "#missing"}, {"name": "only"}]}
+            }}"##,
+        );
+        assert_eq!(root(&g), ["object", "entry", "nomatch", "viacoll"]);
+        let object = g.root_patterns()[0];
+        assert!(patterns(&g, object, &g, &()).is_empty());
+    }
+
     fn root(grammar: &Arc<Grammar>) -> Vec<String> {
         patterns(grammar, ROOT_RULE_ID, grammar, &())
     }

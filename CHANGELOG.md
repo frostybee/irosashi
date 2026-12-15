@@ -44,6 +44,20 @@ Token output changes for the grammars and themes that changed upstream (see Chan
 
 ### Fixed
 
+- **A `begin` rule without `end` closes at once** (`irosashi`): a rule with `begin` and no
+  `end` was given an end pattern that never matches, so it stayed open to the end of the
+  input. vscode-textmate uses the empty pattern, which closes the rule right after `begin`.
+  XML is the visible case: a `--` inside a comment (`<!-- a -- b -->`) or a `<%--` turned
+  the rest of the file into a comment. The AutoHotkey v2 and Blade grammars have such rules
+  too. A new regression fixture covers XML.
+- **Empty rules count as present** (`irosashi`): a rule with no usable `match`, no `begin` and
+  no patterns (`{}`, `{"patterns": []}`, `{"match": ""}`) was dropped while parsing, from
+  pattern lists and from the repository. vscode-textmate keeps it as a rule that matches
+  nothing, and a `begin` rule is only removed when all of its patterns are missing. A `begin`
+  rule whose patterns were an empty rule next to a missing include, or one include of an
+  empty repository entry, was therefore removed by mistake. No bundled grammar was affected.
+  An empty `match`, `include` or `while` next to other keys is also treated as absent now, so
+  the other keys decide the kind of rule.
 - **Theme default colors follow Shiki** (`irosashi`): the default foreground and background,
   used for the `<pre>` element, plain text and the JSON, ANSI and SVG output, now come from
   the theme's first rule without name or scope, then `editor.foreground` /

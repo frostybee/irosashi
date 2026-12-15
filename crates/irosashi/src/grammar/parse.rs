@@ -9,9 +9,6 @@ use crate::grammar::selector::Priority;
 use crate::grammar::selector::Selector;
 use crate::regex::LazyRegex;
 
-/// vscode-textmate's end pattern for a `begin` rule without `end`: never matches.
-const DEFAULT_END: &str = "\u{FFFF}";
-
 impl Grammar {
     pub fn parse(json: &[u8]) -> Result<Grammar, Error> {
         let raw: RawGrammar =
@@ -40,7 +37,9 @@ impl Grammar {
             .0
             .iter()
             .filter_map(|(selector, rule)| {
-                parser.parse_rule(rule, false).map(|rule| Injection {
+                let rule = parser.parse_rule(rule, false);
+                // An injection without patterns can never match; skip its selector.
+                (!matches!(parser.rules.get(rule.index()), Some(Rule::Noop))).then(|| Injection {
                     raw_selector: selector.clone(),
                     selector: Selector::parse(selector),
                     rule,
@@ -85,45 +84,40 @@ impl Parser {
     }
 
     fn parse_list(&mut self, raws: &[RawRule]) -> Vec<RuleId> {
-        raws.iter()
-            .filter_map(|raw| self.parse_rule(raw, true))
-            .collect()
+        raws.iter().map(|raw| self.parse_rule(raw, true)).collect()
     }
 
     fn parse_repository(&mut self, raw: &RawRepository) -> Repository {
         let mut repository = Repository::default();
         for (key, rule) in &raw.0 {
-            if let Some(id) = self.parse_rule(rule, false) {
-                repository.0.insert(key.clone(), id);
-            }
+            let id = self.parse_rule(rule, false);
+            repository.0.insert(key.clone(), id);
         }
         repository
     }
 
-    /// Returns `None` for rules that contribute nothing, so parents drop them.
+    /// Every rule gets an id, as in vscode-textmate. One with no usable `match`, no
+    /// `begin` and no patterns is a no-op: it adds nothing to a scanner but still
+    /// counts as a present child, which keeps its parent from being dropped as hollow.
     ///
     /// Dispatch follows vscode-textmate: inside a `patterns` list an `include` overrides
     /// every sibling key; elsewhere `match`, then `begin`, then `patterns` win over it.
-    fn parse_rule(&mut self, raw: &RawRule, in_pattern_list: bool) -> Option<RuleId> {
-        let match_ = raw.match_.as_deref();
+    /// An empty `match`, `include` or `while` is treated as absent.
+    fn parse_rule(&mut self, raw: &RawRule, in_pattern_list: bool) -> RuleId {
+        let match_ = non_empty(&raw.match_);
+        let include = non_empty(&raw.include);
         let begin = raw.begin.as_deref();
         let has_patterns = !raw.patterns.is_empty();
 
-        if let Some(include) = raw.include.as_deref()
+        if let Some(include) = include
             && (in_pattern_list || (match_.is_none() && begin.is_none() && !has_patterns))
         {
-            if include.is_empty() {
-                return None;
-            }
             let id = self.reserve();
             self.rules[id.index()] = Rule::Include(Include::parse(include));
-            return Some(id);
+            return id;
         }
 
         if let Some(pattern) = match_ {
-            if pattern.is_empty() {
-                return None;
-            }
             let id = self.reserve();
             let captures = self.parse_captures(&raw.captures);
             self.rules[id.index()] = Rule::Match {
@@ -131,7 +125,7 @@ impl Parser {
                 regex: LazyRegex::new(pattern),
                 captures,
             };
-            return Some(id);
+            return id;
         }
 
         if let Some(begin) = begin {
@@ -140,7 +134,7 @@ impl Parser {
             let patterns = self.parse_list(&raw.patterns);
             let scope_backrefs =
                 has_scope_backref(&raw.name) || has_scope_backref(&raw.content_name);
-            self.rules[id.index()] = if let Some(while_) = raw.while_.as_deref() {
+            self.rules[id.index()] = if let Some(while_) = non_empty(&raw.while_) {
                 let while_captures = self.parse_captures(pick(&raw.while_captures, &raw.captures));
                 Rule::BeginWhile {
                     name: raw.name.clone(),
@@ -154,7 +148,8 @@ impl Parser {
                     needs_begin_capture_texts: has_backref_marker(while_) || scope_backrefs,
                 }
             } else {
-                let end = raw.end.as_deref().unwrap_or(DEFAULT_END);
+                // A missing `end` is the empty pattern, which closes the rule at once.
+                let end = raw.end.as_deref().unwrap_or_default();
                 let end_captures = self.parse_captures(pick(&raw.end_captures, &raw.captures));
                 Rule::BeginEnd {
                     name: raw.name.clone(),
@@ -169,14 +164,14 @@ impl Parser {
                     needs_begin_capture_texts: has_backref_marker(end) || scope_backrefs,
                 }
             };
-            return Some(id);
+            return id;
         }
 
         if has_patterns || !raw.repository.0.is_empty() {
-            return Some(self.parse_collection(&raw.patterns, &raw.repository));
+            return self.parse_collection(&raw.patterns, &raw.repository);
         }
 
-        None
+        self.reserve()
     }
 
     /// A collection with its own repository scopes every rule parsed under it, its
@@ -227,6 +222,10 @@ fn pick<'a>(specific: &'a RawCaptures, shared: &'a RawCaptures) -> &'a RawCaptur
     } else {
         specific
     }
+}
+
+fn non_empty(value: &Option<String>) -> Option<&str> {
+    value.as_deref().filter(|value| !value.is_empty())
 }
 
 fn has_scope_backref(name: &Option<String>) -> bool {
@@ -356,12 +355,16 @@ mod tests {
     }
 
     #[test]
-    fn repository_values_may_be_arrays_and_drop_empty_rules() {
+    fn repository_values_may_be_arrays_and_keep_empty_rules() {
         let g = grammar(
             r##"{"scopeName": "source.t", "patterns": [{"include": "#list"}, {}, {"name": "only"}],
-                "repository": {"list": [{"match": "a"}, {}, {"match": "b"}], "junk": 3, "empty": [{}]}}"##,
+                "repository": {"list": [{"match": "a"}, {}, {"match": "b"}], "junk": 3,
+                    "empty": [{}], "placeholder": {"patterns": []}}}"##,
         );
-        assert_eq!(g.root_patterns().len(), 1);
+        let root = g.root_patterns();
+        assert_eq!(root.len(), 3);
+        assert!(matches!(g.rule(root[1]), Rule::Noop));
+        assert!(matches!(g.rule(root[2]), Rule::Noop));
         let list = g.repository.get("list").unwrap();
         let Rule::Collection {
             patterns,
@@ -370,16 +373,40 @@ mod tests {
         else {
             panic!()
         };
-        assert_eq!(patterns.len(), 2);
+        assert_eq!(patterns.len(), 3);
+        assert!(matches!(g.rule(patterns[1]), Rule::Noop));
         assert!(g.repository.get("junk").is_none());
         let empty = g.repository.get("empty").unwrap();
-        assert!(matches!(g.rule(empty), Rule::Collection { patterns, .. } if patterns.is_empty()));
+        assert!(matches!(g.rule(empty), Rule::Collection { patterns, .. } if patterns.len() == 1));
+        let placeholder = g.repository.get("placeholder").unwrap();
+        assert!(matches!(g.rule(placeholder), Rule::Noop));
     }
 
     #[test]
-    fn empty_match_and_empty_include_are_dropped() {
+    fn empty_match_and_empty_include_leave_a_no_op_rule() {
         let g = with_patterns(r#"[{"match": "", "name": "x"}, {"include": ""}, {"match": "ok"}]"#);
-        assert_eq!(g.root_patterns().len(), 1);
+        let root = g.root_patterns();
+        assert_eq!(root.len(), 3);
+        assert!(matches!(g.rule(root[0]), Rule::Noop));
+        assert!(matches!(g.rule(root[1]), Rule::Noop));
+        assert!(matches!(g.rule(root[2]), Rule::Match { .. }));
+    }
+
+    #[test]
+    fn empty_keys_fall_through_to_the_other_keys() {
+        let g = with_patterns(
+            r#"[{"include": "", "match": "m"},
+                {"match": "", "begin": "b", "end": "e"},
+                {"match": "", "patterns": [{"match": "p"}]},
+                {"begin": "b", "end": "e", "while": ""}]"#,
+        );
+        let root = g.root_patterns();
+        assert!(matches!(g.rule(root[0]), Rule::Match { .. }));
+        assert!(matches!(g.rule(root[1]), Rule::BeginEnd { .. }));
+        assert!(
+            matches!(g.rule(root[2]), Rule::Collection { patterns, .. } if patterns.len() == 1)
+        );
+        assert!(matches!(g.rule(root[3]), Rule::BeginEnd { .. }));
     }
 
     #[test]
@@ -442,7 +469,7 @@ mod tests {
         else {
             panic!()
         };
-        assert_eq!(end.source(), "\u{FFFF}");
+        assert_eq!(end.source(), "");
         assert_eq!(names(begin_captures), [Some("shared")]);
         assert_eq!(names(end_captures), [None, Some("end-only")]);
 

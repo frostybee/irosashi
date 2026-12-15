@@ -347,6 +347,40 @@ fn empty_begin_pattern_opens_a_rule() {
     );
 }
 
+// Expected scopes are vscode-textmate's own output for this grammar and input.
+#[test]
+fn empty_rules_count_as_present_children() {
+    let mut s = session("empty_rules.json");
+    let code = "a( x ) y\nb( x ) y\nc( x ) y\nd( x ) y\ne( x ) y\nfff y\ng( x ) y\nh( x ) y\nz";
+    let lines = tokenize(&mut s, code);
+    let root = "source.test-empty-rules";
+    for (line, open, scope) in [
+        (0, "a(", "kept.empty-object.test"),
+        (1, "b(", "kept.empty-repository-entry.test"),
+        (3, "d(", "kept.empty-match.test"),
+        (4, "e(", "kept.name-only.test"),
+        (6, "g(", "begin.beside-empty-match.test"),
+        (7, "h(", "begin-end.beside-empty-while.test"),
+    ] {
+        let l = &lines[line];
+        let texts: Vec<&str> = l.tokens.iter().map(|t| t.text(l.text)).collect();
+        assert_eq!(texts, [open, " x ", ")", " y"], "line {line}");
+        for inside in [open, " x ", ")"] {
+            assert_eq!(scopes_of(&s, l, inside), [root, scope], "line {line}");
+        }
+        assert_eq!(scopes_of(&s, l, " y"), [root], "line {line}");
+    }
+    // A begin rule whose only child is a missing include is still removed.
+    assert_eq!(lines[2].tokens.len(), 1);
+    assert_eq!(scopes_of(&s, &lines[2], "c( x ) y"), [root]);
+    assert_eq!(
+        scopes_of(&s, &lines[5], "fff"),
+        [root, "match.beside-empty-include.test"]
+    );
+    // An empty `while` leaves a begin/end rule, which is closed by the last line.
+    assert_eq!(scopes_of(&s, &lines[8], "z"), [root]);
+}
+
 #[test]
 fn z_anchor_never_ends_a_rule_on_a_line_with_a_newline() {
     let mut s = session("z_anchor.json");

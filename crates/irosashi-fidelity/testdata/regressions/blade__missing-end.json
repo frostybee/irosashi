@@ -1,0 +1,1463 @@
+{
+  "vsctmVersion": "9.3.2",
+  "grammar": "blade",
+  "grammarSourceHash": "sha256:50380262f10d4fcbcb3dac1056903c0e1a7232ed5fe06d0f30c9eaed846893c1",
+  "injections": true,
+  "source": "@if(isset($user))\n  <p>{{ $user->name }}</p>\n@endif\n<?php if (empty($list)) { unset($list); } ?>\n<div>after</div>\n",
+  "themes": {
+    "github-dark": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 3,
+            "text": "@if",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "keyword.blade"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": "(",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "begin.bracket.round.blade.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 9,
+            "text": "isset",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "source.php",
+              "meta.function-call.php",
+              "support.function.construct.php"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "(",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "source.php",
+              "meta.function-call.php",
+              "punctuation.definition.arguments.begin.bracket.round.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "$",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "source.php",
+              "meta.function-call.php",
+              "variable.other.php",
+              "punctuation.definition.variable.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 15,
+            "text": "user",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "source.php",
+              "meta.function-call.php",
+              "variable.other.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": ")",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "source.php",
+              "meta.function-call.php",
+              "punctuation.definition.arguments.end.bracket.round.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": ")",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "end.bracket.round.blade.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 2,
+            "text": "  ",
+            "scopes": [
+              "text.html.php.blade"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "<",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.p.start.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": "p",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.p.start.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": ">",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.p.start.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 7,
+            "text": "{{",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "support.function.construct.begin.blade"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "source.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": "$",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "source.php",
+              "variable.other.php",
+              "punctuation.definition.variable.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 13,
+            "text": "user",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "source.php",
+              "variable.other.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 15,
+            "text": "->",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "source.php",
+              "keyword.operator.class.php"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 19,
+            "text": "name",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "source.php",
+              "variable.other.property.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "source.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "}}",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "support.function.construct.end.blade"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 24,
+            "text": "</",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.p.end.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "p",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.p.end.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": ">",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.p.end.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 6,
+            "text": "@endif",
+            "scopes": [
+              "text.html.php.blade",
+              "keyword.blade"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "<?php",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "punctuation.section.embedded.begin.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 8,
+            "text": "if",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "keyword.control.if.php"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "(",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "punctuation.definition.begin.bracket.round.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 15,
+            "text": "empty",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "support.function.construct.php"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": "(",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "punctuation.definition.arguments.begin.bracket.round.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "$",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "variable.other.php",
+              "punctuation.definition.variable.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 21,
+            "text": "list",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "variable.other.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": ")",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "punctuation.definition.arguments.end.bracket.round.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": ")",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "punctuation.definition.end.bracket.round.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "{",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "punctuation.definition.begin.bracket.curly.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 31,
+            "text": "unset",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "support.function.construct.php"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 31,
+            "end": 32,
+            "text": "(",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "punctuation.definition.arguments.begin.bracket.round.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 32,
+            "end": 33,
+            "text": "$",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "variable.other.php",
+              "punctuation.definition.variable.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 33,
+            "end": 37,
+            "text": "list",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "variable.other.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 37,
+            "end": 38,
+            "text": ")",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "punctuation.definition.arguments.end.bracket.round.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 38,
+            "end": 39,
+            "text": ";",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "punctuation.terminator.expression.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 39,
+            "end": 40,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": "}",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "punctuation.definition.end.bracket.curly.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 42,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 42,
+            "end": 43,
+            "text": "?",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "punctuation.section.embedded.end.php",
+              "source.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 43,
+            "end": 44,
+            "text": ">",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "punctuation.section.embedded.end.php"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "<",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.div.start.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": "div",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.div.start.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": ">",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.div.start.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 10,
+            "text": "after",
+            "scopes": [
+              "text.html.php.blade"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 12,
+            "text": "</",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.div.end.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 15,
+            "text": "div",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.div.end.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": ">",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.div.end.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    },
+    "github-light": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 3,
+            "text": "@if",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "keyword.blade"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": "(",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "begin.bracket.round.blade.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 9,
+            "text": "isset",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "source.php",
+              "meta.function-call.php",
+              "support.function.construct.php"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "(",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "source.php",
+              "meta.function-call.php",
+              "punctuation.definition.arguments.begin.bracket.round.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "$",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "source.php",
+              "meta.function-call.php",
+              "variable.other.php",
+              "punctuation.definition.variable.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 15,
+            "text": "user",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "source.php",
+              "meta.function-call.php",
+              "variable.other.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": ")",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "source.php",
+              "meta.function-call.php",
+              "punctuation.definition.arguments.end.bracket.round.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": ")",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.directive.blade",
+              "end.bracket.round.blade.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 2,
+            "text": "  ",
+            "scopes": [
+              "text.html.php.blade"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "<",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.p.start.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": "p",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.p.start.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": ">",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.p.start.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 7,
+            "text": "{{",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "support.function.construct.begin.blade"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "source.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": "$",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "source.php",
+              "variable.other.php",
+              "punctuation.definition.variable.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 13,
+            "text": "user",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "source.php",
+              "variable.other.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 15,
+            "text": "->",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "source.php",
+              "keyword.operator.class.php"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 19,
+            "text": "name",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "source.php",
+              "variable.other.property.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "source.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "}}",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.function.echo.blade",
+              "support.function.construct.end.blade"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 24,
+            "text": "</",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.p.end.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "p",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.p.end.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": ">",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.p.end.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 6,
+            "text": "@endif",
+            "scopes": [
+              "text.html.php.blade",
+              "keyword.blade"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "<?php",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "punctuation.section.embedded.begin.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 8,
+            "text": "if",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "keyword.control.if.php"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "(",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "punctuation.definition.begin.bracket.round.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 15,
+            "text": "empty",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "support.function.construct.php"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": "(",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "punctuation.definition.arguments.begin.bracket.round.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "$",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "variable.other.php",
+              "punctuation.definition.variable.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 21,
+            "text": "list",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "variable.other.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": ")",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "punctuation.definition.arguments.end.bracket.round.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": ")",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "punctuation.definition.end.bracket.round.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "{",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "punctuation.definition.begin.bracket.curly.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 31,
+            "text": "unset",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "support.function.construct.php"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 31,
+            "end": 32,
+            "text": "(",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "punctuation.definition.arguments.begin.bracket.round.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 32,
+            "end": 33,
+            "text": "$",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "variable.other.php",
+              "punctuation.definition.variable.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 33,
+            "end": 37,
+            "text": "list",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "variable.other.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 37,
+            "end": 38,
+            "text": ")",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "meta.function-call.php",
+              "punctuation.definition.arguments.end.bracket.round.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 38,
+            "end": 39,
+            "text": ";",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "punctuation.terminator.expression.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 39,
+            "end": 40,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": "}",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php",
+              "punctuation.definition.end.bracket.curly.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 42,
+            "text": " ",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "source.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 42,
+            "end": 43,
+            "text": "?",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "punctuation.section.embedded.end.php",
+              "source.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 43,
+            "end": 44,
+            "text": ">",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.embedded.line.php",
+              "punctuation.section.embedded.end.php"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "<",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.div.start.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": "div",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.div.start.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": ">",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.div.start.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 10,
+            "text": "after",
+            "scopes": [
+              "text.html.php.blade"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 12,
+            "text": "</",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.div.end.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 15,
+            "text": "div",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.div.end.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": ">",
+            "scopes": [
+              "text.html.php.blade",
+              "meta.tag.structure.div.end.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    }
+  }
+}

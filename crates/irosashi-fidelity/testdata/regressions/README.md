@@ -8,6 +8,7 @@ and `iro` checkouts are siblings, from `nuri/tools/genfixtures`:
 node generate.mjs --config ../../../iro/crates/irosashi-fidelity/testdata/regressions/samples/genfixtures.config.json
 node generate.mjs --config ../../../iro/crates/irosashi-fidelity/testdata/regressions/samples/theme-rules.config.json
 node generate.mjs --config ../../../iro/crates/irosashi-fidelity/testdata/regressions/samples/injection-selectors.config.json
+node generate.mjs --config ../../../iro/crates/irosashi-fidelity/testdata/regressions/samples/empty-rules.config.json
 ```
 
 Each config lists the themes for its own grammars: `genfixtures.config.json` the AutoHotkey
@@ -16,6 +17,9 @@ themes whose rules repeat a selector with different colours, where the later rul
 `injection-selectors.config.json` Blade, Edge, Jison and Glimmer inputs that reach an
 injection selector with a negation inside a group (Blade and Edge comments and embedded
 blocks, Jison strings and comments in actions, a Glimmer `<template>` inside a template-literal
-substitution).
+substitution), and `empty-rules.config.json`, with its samples under `samples/empty-rules/`,
+an XML sample with `begin` rules that have no `end` (a `--` inside a comment and a `<%--`),
+a Blade sample with the same kind of rule (`isset`, `empty`, `unset`) and a Markdown `vue`
+fence whose capture has an empty `patterns` list.
 
 Every fixture here must be byte-identical (`cargo test -p irosashi-fidelity regressions`).

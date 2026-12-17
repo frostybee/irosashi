@@ -1,0 +1,1865 @@
+{
+  "vsctmVersion": "9.3.2",
+  "grammar": "angular-html",
+  "grammarSourceHash": "sha256:f0871d159cb8f74190dd9eb508526caafc4b51c043f86f4b0dd6324e7bbfead7",
+  "injections": true,
+  "source": "<foo class=\"a\" [title]=\"b\" id=\"c\">x</foo>\n@if (a) { <bar class=\"c\" lang=\"en\"></bar> }\n<div class=\"d\">{{ value }}</div>\n",
+  "themes": {
+    "github-dark": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "<",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": "foo",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "entity.name.tag.html"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 10,
+            "text": "class",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "=",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "a",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 22,
+            "text": "[title]",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.unrecognized.[title].html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "=",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.unrecognized.[title].html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.unrecognized.[title].html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "b",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.unrecognized.[title].html",
+              "string.quoted.double.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.unrecognized.[title].html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 27,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 29,
+            "text": "id",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.id.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": "=",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.id.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 31,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.id.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 31,
+            "end": 32,
+            "text": "c",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.id.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 32,
+            "end": 33,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.id.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 33,
+            "end": 34,
+            "text": ">",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
+            "end": 35,
+            "text": "x",
+            "scopes": [
+              "text.html.derivative.ng"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 35,
+            "end": 37,
+            "text": "</",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 37,
+            "end": 40,
+            "text": "foo",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "entity.name.tag.html"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": ">",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "@",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "keyword.control.block.transition.ng"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 3,
+            "text": "if",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "keyword.control.block.kind.ng"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "(",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "meta.brace.round.ts"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": "a",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.expression.ng",
+              "variable.other.readwrite.ts"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 7,
+            "text": ")",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "meta.brace.round.ts"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": "{",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "punctuation.definition.block.ts"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "<",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 14,
+            "text": "bar",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "entity.name.tag.html"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 20,
+            "text": "class",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": "=",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "c",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 29,
+            "text": "lang",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.lang.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": "=",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.lang.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 31,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.lang.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 31,
+            "end": 33,
+            "text": "en",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.lang.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 33,
+            "end": 34,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.lang.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
+            "end": 35,
+            "text": ">",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 35,
+            "end": 37,
+            "text": "</",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 37,
+            "end": 40,
+            "text": "bar",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "entity.name.tag.html"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": ">",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 42,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 42,
+            "end": 43,
+            "text": "}",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "punctuation.definition.block.ts"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "<",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": "div",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 10,
+            "text": "class",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "=",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "d",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": ">",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 17,
+            "text": "{{",
+            "scopes": [
+              "text.html.derivative.ng",
+              "punctuation.definition.block.ts"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "expression.ng"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 23,
+            "text": "value",
+            "scopes": [
+              "text.html.derivative.ng",
+              "expression.ng",
+              "variable.other.readwrite.ts"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "expression.ng"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 26,
+            "text": "}}",
+            "scopes": [
+              "text.html.derivative.ng",
+              "punctuation.definition.block.ts"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 28,
+            "text": "</",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.end.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 31,
+            "text": "div",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.end.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 31,
+            "end": 32,
+            "text": ">",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.end.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    },
+    "github-light": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "<",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": "foo",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "entity.name.tag.html"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 10,
+            "text": "class",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "=",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "a",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 22,
+            "text": "[title]",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.unrecognized.[title].html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "=",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.unrecognized.[title].html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.unrecognized.[title].html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "b",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.unrecognized.[title].html",
+              "string.quoted.double.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.unrecognized.[title].html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 27,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 29,
+            "text": "id",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.id.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": "=",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.id.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 31,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.id.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 31,
+            "end": 32,
+            "text": "c",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.id.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 32,
+            "end": 33,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.id.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 33,
+            "end": 34,
+            "text": ">",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
+            "end": 35,
+            "text": "x",
+            "scopes": [
+              "text.html.derivative.ng"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 35,
+            "end": 37,
+            "text": "</",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 37,
+            "end": 40,
+            "text": "foo",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "entity.name.tag.html"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": ">",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "@",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "keyword.control.block.transition.ng"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 3,
+            "text": "if",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "keyword.control.block.kind.ng"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "(",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "meta.brace.round.ts"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": "a",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.expression.ng",
+              "variable.other.readwrite.ts"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 7,
+            "text": ")",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "meta.brace.round.ts"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": "{",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "punctuation.definition.block.ts"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "<",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 14,
+            "text": "bar",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "entity.name.tag.html"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 20,
+            "text": "class",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": "=",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "c",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 29,
+            "text": "lang",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.lang.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": "=",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.lang.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 31,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.lang.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 31,
+            "end": 33,
+            "text": "en",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.lang.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 33,
+            "end": 34,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "meta.attribute.lang.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
+            "end": 35,
+            "text": ">",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 35,
+            "end": 37,
+            "text": "</",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 37,
+            "end": 40,
+            "text": "bar",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "entity.name.tag.html"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": ">",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng",
+              "meta.tag.other.unrecognized.html.derivative",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 42,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "control.block.body.ng"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 42,
+            "end": 43,
+            "text": "}",
+            "scopes": [
+              "text.html.derivative.ng",
+              "control.block.ng",
+              "punctuation.definition.block.ts"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "<",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": "div",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 10,
+            "text": "class",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "=",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "d",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "\"",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": ">",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.start.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 17,
+            "text": "{{",
+            "scopes": [
+              "text.html.derivative.ng",
+              "punctuation.definition.block.ts"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "expression.ng"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 23,
+            "text": "value",
+            "scopes": [
+              "text.html.derivative.ng",
+              "expression.ng",
+              "variable.other.readwrite.ts"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": " ",
+            "scopes": [
+              "text.html.derivative.ng",
+              "expression.ng"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 26,
+            "text": "}}",
+            "scopes": [
+              "text.html.derivative.ng",
+              "punctuation.definition.block.ts"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 28,
+            "text": "</",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.end.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 31,
+            "text": "div",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.end.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 31,
+            "end": 32,
+            "text": ">",
+            "scopes": [
+              "text.html.derivative.ng",
+              "meta.tag.structure.div.end.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    }
+  }
+}

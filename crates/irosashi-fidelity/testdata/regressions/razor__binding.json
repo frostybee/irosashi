@@ -1,0 +1,1553 @@
+{
+  "vsctmVersion": "9.3.2",
+  "grammar": "razor",
+  "grammarSourceHash": "sha256:3781a7040546a373c5e0d72fc4e09d9e713825fb0f163eed3064573e603823c1",
+  "injections": true,
+  "source": "<foo class=\"a\" title=\"b\" id=\"c\">@Model.Name</foo>\n<div class=\"d\"><bar lang=\"en\" href=\"e\">@x</bar></div>\n",
+  "themes": {
+    "github-dark": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "<",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": "foo",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "entity.name.tag.html",
+              "invalid.illegal.unrecognized-tag.html"
+            ],
+            "color": "#FDAEB7",
+            "fontStyle": 1
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": " ",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 10,
+            "text": "class",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.class.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "=",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.class.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "a",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.class.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 20,
+            "text": "title",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.title.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": "=",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.title.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.title.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "b",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.title.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.title.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": " ",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 27,
+            "text": "id",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.id.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": "=",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.id.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.id.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": "c",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.id.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 31,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.id.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 31,
+            "end": 32,
+            "text": ">",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 32,
+            "end": 33,
+            "text": "@",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.expression.implicit.cshtml",
+              "keyword.control.cshtml.transition"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 33,
+            "end": 38,
+            "text": "Model",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.expression.implicit.cshtml",
+              "source.cs",
+              "variable.other.object.cs"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 38,
+            "end": 39,
+            "text": ".",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.expression.implicit.cshtml",
+              "source.cs"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 39,
+            "end": 43,
+            "text": "Name",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.expression.implicit.cshtml",
+              "source.cs",
+              "variable.other.object.property.cs"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 43,
+            "end": 45,
+            "text": "</",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 45,
+            "end": 48,
+            "text": "foo",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "entity.name.tag.html",
+              "invalid.illegal.unrecognized-tag.html"
+            ],
+            "color": "#FDAEB7",
+            "fontStyle": 1
+          },
+          {
+            "start": 48,
+            "end": 49,
+            "text": ">",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "<",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": "div",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": " ",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 10,
+            "text": "class",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "=",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "d",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": ">",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": "<",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 19,
+            "text": "bar",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "entity.name.tag.html",
+              "invalid.illegal.unrecognized-tag.html"
+            ],
+            "color": "#FDAEB7",
+            "fontStyle": 1
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": " ",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 24,
+            "text": "lang",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.unrecognized.lang.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "=",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.unrecognized.lang.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.unrecognized.lang.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 28,
+            "text": "en",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.unrecognized.lang.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.unrecognized.lang.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": " ",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 34,
+            "text": "href",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.href.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
+            "end": 35,
+            "text": "=",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.href.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 35,
+            "end": 36,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.href.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 36,
+            "end": 37,
+            "text": "e",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.href.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 37,
+            "end": 38,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.href.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 38,
+            "end": 39,
+            "text": ">",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 39,
+            "end": 40,
+            "text": "@",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.expression.implicit.cshtml",
+              "keyword.control.cshtml.transition"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": "x",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.expression.implicit.cshtml",
+              "source.cs",
+              "variable.other.object.cs"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 43,
+            "text": "</",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 43,
+            "end": 46,
+            "text": "bar",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "entity.name.tag.html",
+              "invalid.illegal.unrecognized-tag.html"
+            ],
+            "color": "#FDAEB7",
+            "fontStyle": 1
+          },
+          {
+            "start": 46,
+            "end": 47,
+            "text": ">",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 47,
+            "end": 49,
+            "text": "</",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.end.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 49,
+            "end": 52,
+            "text": "div",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.end.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 52,
+            "end": 53,
+            "text": ">",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.end.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    },
+    "github-light": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "<",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": "foo",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "entity.name.tag.html",
+              "invalid.illegal.unrecognized-tag.html"
+            ],
+            "color": "#B31D28",
+            "fontStyle": 1
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": " ",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 10,
+            "text": "class",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.class.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "=",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.class.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "a",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.class.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 20,
+            "text": "title",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.title.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": "=",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.title.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.title.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "b",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.title.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.unrecognized.title.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": " ",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 27,
+            "text": "id",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.id.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": "=",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.id.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.id.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": "c",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.id.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 31,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "meta.attribute.id.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 31,
+            "end": 32,
+            "text": ">",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 32,
+            "end": 33,
+            "text": "@",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.expression.implicit.cshtml",
+              "keyword.control.cshtml.transition"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 33,
+            "end": 38,
+            "text": "Model",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.expression.implicit.cshtml",
+              "source.cs",
+              "variable.other.object.cs"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 38,
+            "end": 39,
+            "text": ".",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.expression.implicit.cshtml",
+              "source.cs"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 39,
+            "end": 43,
+            "text": "Name",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.expression.implicit.cshtml",
+              "source.cs",
+              "variable.other.object.property.cs"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 43,
+            "end": 45,
+            "text": "</",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 45,
+            "end": 48,
+            "text": "foo",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "entity.name.tag.html",
+              "invalid.illegal.unrecognized-tag.html"
+            ],
+            "color": "#B31D28",
+            "fontStyle": 1
+          },
+          {
+            "start": 48,
+            "end": 49,
+            "text": ">",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.foo.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "<",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": "div",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": " ",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 10,
+            "text": "class",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "=",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "d",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "meta.attribute.class.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": ">",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.start.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": "<",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 19,
+            "text": "bar",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "entity.name.tag.html",
+              "invalid.illegal.unrecognized-tag.html"
+            ],
+            "color": "#B31D28",
+            "fontStyle": 1
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": " ",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 24,
+            "text": "lang",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.unrecognized.lang.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "=",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.unrecognized.lang.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.unrecognized.lang.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 28,
+            "text": "en",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.unrecognized.lang.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.unrecognized.lang.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": " ",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 34,
+            "text": "href",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.href.html",
+              "entity.other.attribute-name.html"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
+            "end": 35,
+            "text": "=",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.href.html",
+              "punctuation.separator.key-value.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 35,
+            "end": 36,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.href.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.begin.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 36,
+            "end": 37,
+            "text": "e",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.href.html",
+              "string.quoted.double.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 37,
+            "end": 38,
+            "text": "\"",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "meta.attribute.href.html",
+              "string.quoted.double.html",
+              "punctuation.definition.string.end.html"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 38,
+            "end": 39,
+            "text": ">",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 39,
+            "end": 40,
+            "text": "@",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.expression.implicit.cshtml",
+              "keyword.control.cshtml.transition"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": "x",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.expression.implicit.cshtml",
+              "source.cs",
+              "variable.other.object.cs"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 43,
+            "text": "</",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 43,
+            "end": 46,
+            "text": "bar",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "entity.name.tag.html",
+              "invalid.illegal.unrecognized-tag.html"
+            ],
+            "color": "#B31D28",
+            "fontStyle": 1
+          },
+          {
+            "start": 46,
+            "end": 47,
+            "text": ">",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.other.bar.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 47,
+            "end": 49,
+            "text": "</",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.end.html",
+              "punctuation.definition.tag.begin.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 49,
+            "end": 52,
+            "text": "div",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.end.html",
+              "entity.name.tag.html"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 52,
+            "end": 53,
+            "text": ">",
+            "scopes": [
+              "text.aspnetcorerazor",
+              "meta.tag.structure.div.end.html",
+              "punctuation.definition.tag.end.html"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    }
+  }
+}

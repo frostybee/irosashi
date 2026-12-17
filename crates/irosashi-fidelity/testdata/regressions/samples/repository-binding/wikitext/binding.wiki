@@ -1,0 +1,3 @@
+<foo class="a" title="b">text</foo>
+'''bold''' <div class="b" id="c">x</div>
+<bar lang="en" href="d">y</bar>

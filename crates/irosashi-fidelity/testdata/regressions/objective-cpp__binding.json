@@ -1,0 +1,3705 @@
+{
+  "vsctmVersion": "9.3.2",
+  "grammar": "objective-cpp",
+  "grammarSourceHash": "sha256:6bc7ee9bb430993058c93dbd76024bccbe493033e95d4813a78d8491fc636637",
+  "injections": true,
+  "source": "#pragma mark - Section\n#if 0\nint disabled = 1;\n#endif\nNSString *s = @\"a\\n%@ %d\";\nconst char *c = \"b\\t%s\";\n@implementation Foo\n- (void)bar { NSLog(@\"x\\n%d\", 1); printf(\"y\\t%s\", \"z\"); }\n#pragma mark Inner\n#if 0\ndead();\n#endif\n@end\nstd::string t = \"q\\n%d\";\nclass K { void f() { printf(\"w\\t%s\", \"v\"); } };\n",
+  "themes": {
+    "github-dark": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "#",
+            "scopes": [
+              "source.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp",
+              "keyword.control.directive.pragma.pragma-mark.objcpp",
+              "punctuation.definition.directive.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 12,
+            "text": "pragma mark",
+            "scopes": [
+              "source.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp",
+              "keyword.control.directive.pragma.pragma-mark.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 22,
+            "text": "- Section",
+            "scopes": [
+              "source.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp",
+              "entity.name.tag.pragma-mark.objcpp"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "#",
+            "scopes": [
+              "source.objcpp",
+              "meta.preprocessor.objcpp",
+              "keyword.control.directive.conditional.objcpp",
+              "punctuation.definition.directive.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 3,
+            "text": "if",
+            "scopes": [
+              "source.objcpp",
+              "meta.preprocessor.objcpp",
+              "keyword.control.directive.conditional.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.preprocessor.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "0",
+            "scopes": [
+              "source.objcpp",
+              "meta.preprocessor.objcpp",
+              "constant.numeric.decimal.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 17,
+            "text": "int disabled = 1;",
+            "scopes": [
+              "source.objcpp",
+              "comment.block.preprocessor.if-branch.objcpp"
+            ],
+            "color": "#6A737D",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "#",
+            "scopes": [
+              "source.objcpp",
+              "meta.preprocessor.objcpp",
+              "keyword.control.directive.conditional.objcpp",
+              "punctuation.definition.directive.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 6,
+            "text": "endif",
+            "scopes": [
+              "source.objcpp",
+              "meta.preprocessor.objcpp",
+              "keyword.control.directive.conditional.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 8,
+            "text": "NSString",
+            "scopes": [
+              "source.objcpp",
+              "support.class.cocoa.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": " ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "*",
+            "scopes": [
+              "source.objcpp",
+              "keyword.operator.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 12,
+            "text": "s ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "=",
+            "scopes": [
+              "source.objcpp",
+              "keyword.operator.assignment.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": " ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 16,
+            "text": "@\"",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "a",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 19,
+            "text": "\\n",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.character.escape.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 21,
+            "text": "%@",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 24,
+            "text": "%d",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "const",
+            "scopes": [
+              "source.objcpp",
+              "storage.modifier.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 10,
+            "text": "char",
+            "scopes": [
+              "source.objcpp",
+              "storage.type.built-in.primitive.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": " ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "*",
+            "scopes": [
+              "source.objcpp",
+              "keyword.operator.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 14,
+            "text": "c ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": "=",
+            "scopes": [
+              "source.objcpp",
+              "keyword.operator.assignment.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": " ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": "b",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 20,
+            "text": "\\t",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.character.escape.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "%s",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "@",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "storage.type.objcpp",
+              "punctuation.definition.storage.type.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 15,
+            "text": "implementation",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "storage.type.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 19,
+            "text": "Foo",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "entity.name.type.objcpp"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 2,
+            "text": "- ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.function.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "(",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.function.objcpp",
+              "meta.return-type.objcpp",
+              "punctuation.definition.type.begin.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 7,
+            "text": "void",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.function.objcpp",
+              "meta.return-type.objcpp",
+              "storage.type.built-in.primitive.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": ")",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.function.objcpp",
+              "meta.return-type.objcpp",
+              "punctuation.definition.type.end.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 11,
+            "text": "bar",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.function.objcpp",
+              "meta.return-type.objcpp",
+              "entity.name.function.objcpp"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.function.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "{",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "punctuation.section.block.begin.bracket.curly.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "punctuation.whitespace.support.function.leading.cocoa.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 19,
+            "text": "NSLog",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "support.function.cocoa.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": "(",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "punctuation.section.parens.begin.bracket.round.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "@\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "x",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 25,
+            "text": "\\n",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.character.escape.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 27,
+            "text": "%d",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": ",",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "punctuation.separator.delimiter.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 31,
+            "text": "1",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "constant.numeric.decimal.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 31,
+            "end": 32,
+            "text": ")",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "punctuation.section.parens.end.bracket.round.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 32,
+            "end": 33,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 33,
+            "end": 34,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
+            "end": 40,
+            "text": "printf",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "entity.name.function.objcpp"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": "(",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "punctuation.section.arguments.begin.bracket.round.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 42,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 42,
+            "end": 43,
+            "text": "y",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 43,
+            "end": 45,
+            "text": "\\t",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.character.escape.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 45,
+            "end": 47,
+            "text": "%s",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 47,
+            "end": 48,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 48,
+            "end": 49,
+            "text": ",",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "punctuation.separator.delimiter.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 49,
+            "end": 50,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 50,
+            "end": 51,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 51,
+            "end": 52,
+            "text": "z",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 52,
+            "end": 53,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 53,
+            "end": 54,
+            "text": ")",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "punctuation.section.arguments.end.bracket.round.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 54,
+            "end": 55,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 55,
+            "end": 56,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 56,
+            "end": 57,
+            "text": "}",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "punctuation.section.block.end.bracket.curly.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "#",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp",
+              "keyword.control.directive.pragma.pragma-mark.objcpp",
+              "punctuation.definition.directive.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 12,
+            "text": "pragma mark",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp",
+              "keyword.control.directive.pragma.pragma-mark.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 18,
+            "text": "Inner",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp",
+              "entity.name.tag.pragma-mark.objcpp"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "#",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.preprocessor.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 3,
+            "text": "if",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.preprocessor.objcpp",
+              "keyword.control.import.if.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.preprocessor.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "0",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.preprocessor.objcpp",
+              "constant.numeric.preprocessor.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 7,
+            "text": "dead();",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "comment.block.preprocessor.if-branch.objcpp"
+            ],
+            "color": "#6A737D",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "#",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.preprocessor.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 6,
+            "text": "endif",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.preprocessor.objcpp",
+              "keyword.control.import.if.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "@",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "storage.type.objcpp",
+              "punctuation.definition.storage.type.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": "end",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "storage.type.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 3,
+            "text": "std",
+            "scopes": [
+              "source.objcpp",
+              "punctuation.separator.namespace.access.objcpp",
+              "entity.scope.name.objcpp"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 5,
+            "text": "::",
+            "scopes": [
+              "source.objcpp",
+              "punctuation.separator.namespace.access.objcpp",
+              "punctuation.separator.namespace.access.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 14,
+            "text": "string t ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": "=",
+            "scopes": [
+              "source.objcpp",
+              "keyword.operator.assignment.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": " ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": "q",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 20,
+            "text": "\\n",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.character.escape.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "%d",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "class",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "storage.type.class.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 7,
+            "text": "K",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "entity.name.type.objcpp"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": "{",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "punctuation.section.block.begin.bracket.curly.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 14,
+            "text": "void",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "storage.type.built-in.primitive.objcpp"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": "f",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.function.objcpp",
+              "meta.function.definition.parameters.objcpp",
+              "entity.name.function.objcpp"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "(",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.function.objcpp",
+              "meta.function.definition.parameters.objcpp",
+              "punctuation.section.parameters.begin.bracket.round.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": ")",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.function.objcpp",
+              "meta.function.definition.parameters.objcpp",
+              "punctuation.section.parameters.end.bracket.round.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": "{",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "punctuation.section.block.begin.bracket.curly.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 27,
+            "text": "printf",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "entity.name.function.objcpp"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": "(",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "punctuation.section.arguments.begin.bracket.round.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": "w",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 32,
+            "text": "\\t",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.character.escape.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 32,
+            "end": 34,
+            "text": "%s",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
+            "end": 35,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 35,
+            "end": 36,
+            "text": ",",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "punctuation.separator.delimiter.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 36,
+            "end": 37,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 37,
+            "end": 38,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 38,
+            "end": 39,
+            "text": "v",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 39,
+            "end": 40,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": ")",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "punctuation.section.arguments.end.bracket.round.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 42,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 42,
+            "end": 43,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 43,
+            "end": 44,
+            "text": "}",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "punctuation.section.block.end.bracket.curly.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 44,
+            "end": 45,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 45,
+            "end": 46,
+            "text": "}",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "punctuation.section.block.end.bracket.curly.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 46,
+            "end": 47,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    },
+    "github-light": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "#",
+            "scopes": [
+              "source.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp",
+              "keyword.control.directive.pragma.pragma-mark.objcpp",
+              "punctuation.definition.directive.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 12,
+            "text": "pragma mark",
+            "scopes": [
+              "source.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp",
+              "keyword.control.directive.pragma.pragma-mark.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 22,
+            "text": "- Section",
+            "scopes": [
+              "source.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp",
+              "entity.name.tag.pragma-mark.objcpp"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "#",
+            "scopes": [
+              "source.objcpp",
+              "meta.preprocessor.objcpp",
+              "keyword.control.directive.conditional.objcpp",
+              "punctuation.definition.directive.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 3,
+            "text": "if",
+            "scopes": [
+              "source.objcpp",
+              "meta.preprocessor.objcpp",
+              "keyword.control.directive.conditional.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.preprocessor.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "0",
+            "scopes": [
+              "source.objcpp",
+              "meta.preprocessor.objcpp",
+              "constant.numeric.decimal.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 17,
+            "text": "int disabled = 1;",
+            "scopes": [
+              "source.objcpp",
+              "comment.block.preprocessor.if-branch.objcpp"
+            ],
+            "color": "#6A737D",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "#",
+            "scopes": [
+              "source.objcpp",
+              "meta.preprocessor.objcpp",
+              "keyword.control.directive.conditional.objcpp",
+              "punctuation.definition.directive.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 6,
+            "text": "endif",
+            "scopes": [
+              "source.objcpp",
+              "meta.preprocessor.objcpp",
+              "keyword.control.directive.conditional.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 8,
+            "text": "NSString",
+            "scopes": [
+              "source.objcpp",
+              "support.class.cocoa.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": " ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "*",
+            "scopes": [
+              "source.objcpp",
+              "keyword.operator.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 12,
+            "text": "s ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "=",
+            "scopes": [
+              "source.objcpp",
+              "keyword.operator.assignment.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": " ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 16,
+            "text": "@\"",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "a",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 19,
+            "text": "\\n",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.character.escape.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 21,
+            "text": "%@",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 24,
+            "text": "%d",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "const",
+            "scopes": [
+              "source.objcpp",
+              "storage.modifier.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 10,
+            "text": "char",
+            "scopes": [
+              "source.objcpp",
+              "storage.type.built-in.primitive.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": " ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "*",
+            "scopes": [
+              "source.objcpp",
+              "keyword.operator.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 14,
+            "text": "c ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": "=",
+            "scopes": [
+              "source.objcpp",
+              "keyword.operator.assignment.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": " ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": "b",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 20,
+            "text": "\\t",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.character.escape.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "%s",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "@",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "storage.type.objcpp",
+              "punctuation.definition.storage.type.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 15,
+            "text": "implementation",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "storage.type.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 19,
+            "text": "Foo",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "entity.name.type.objcpp"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 2,
+            "text": "- ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.function.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "(",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.function.objcpp",
+              "meta.return-type.objcpp",
+              "punctuation.definition.type.begin.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 7,
+            "text": "void",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.function.objcpp",
+              "meta.return-type.objcpp",
+              "storage.type.built-in.primitive.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": ")",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.function.objcpp",
+              "meta.return-type.objcpp",
+              "punctuation.definition.type.end.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 11,
+            "text": "bar",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.function.objcpp",
+              "meta.return-type.objcpp",
+              "entity.name.function.objcpp"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.function.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "{",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "punctuation.section.block.begin.bracket.curly.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "punctuation.whitespace.support.function.leading.cocoa.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 19,
+            "text": "NSLog",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "support.function.cocoa.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": "(",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "punctuation.section.parens.begin.bracket.round.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "@\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "x",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 25,
+            "text": "\\n",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.character.escape.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 27,
+            "text": "%d",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": ",",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "punctuation.separator.delimiter.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 31,
+            "text": "1",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "constant.numeric.decimal.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 31,
+            "end": 32,
+            "text": ")",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.parens.block.objcpp",
+              "punctuation.section.parens.end.bracket.round.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 32,
+            "end": 33,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 33,
+            "end": 34,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
+            "end": 40,
+            "text": "printf",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "entity.name.function.objcpp"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": "(",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "punctuation.section.arguments.begin.bracket.round.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 42,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 42,
+            "end": 43,
+            "text": "y",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 43,
+            "end": 45,
+            "text": "\\t",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.character.escape.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 45,
+            "end": 47,
+            "text": "%s",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 47,
+            "end": 48,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 48,
+            "end": 49,
+            "text": ",",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "punctuation.separator.delimiter.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 49,
+            "end": 50,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 50,
+            "end": 51,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 51,
+            "end": 52,
+            "text": "z",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 52,
+            "end": 53,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 53,
+            "end": 54,
+            "text": ")",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "punctuation.section.arguments.end.bracket.round.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 54,
+            "end": 55,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 55,
+            "end": 56,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 56,
+            "end": 57,
+            "text": "}",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.function-with-body.objcpp",
+              "meta.block.objcpp",
+              "punctuation.section.block.end.bracket.curly.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "#",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp",
+              "keyword.control.directive.pragma.pragma-mark.objcpp",
+              "punctuation.definition.directive.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 12,
+            "text": "pragma mark",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp",
+              "keyword.control.directive.pragma.pragma-mark.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 18,
+            "text": "Inner",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.section.objcpp",
+              "meta.preprocessor.pragma.objcpp",
+              "entity.name.tag.pragma-mark.objcpp"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "#",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.preprocessor.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 3,
+            "text": "if",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.preprocessor.objcpp",
+              "keyword.control.import.if.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.preprocessor.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "0",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.preprocessor.objcpp",
+              "constant.numeric.preprocessor.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 7,
+            "text": "dead();",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "comment.block.preprocessor.if-branch.objcpp"
+            ],
+            "color": "#6A737D",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "#",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.preprocessor.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 6,
+            "text": "endif",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "meta.scope.implementation.objcpp",
+              "meta.preprocessor.objcpp",
+              "keyword.control.import.if.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "@",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "storage.type.objcpp",
+              "punctuation.definition.storage.type.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": "end",
+            "scopes": [
+              "source.objcpp",
+              "meta.implementation.objcpp",
+              "storage.type.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 3,
+            "text": "std",
+            "scopes": [
+              "source.objcpp",
+              "punctuation.separator.namespace.access.objcpp",
+              "entity.scope.name.objcpp"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 5,
+            "text": "::",
+            "scopes": [
+              "source.objcpp",
+              "punctuation.separator.namespace.access.objcpp",
+              "punctuation.separator.namespace.access.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 14,
+            "text": "string t ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": "=",
+            "scopes": [
+              "source.objcpp",
+              "keyword.operator.assignment.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": " ",
+            "scopes": [
+              "source.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": "q",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 20,
+            "text": "\\n",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.character.escape.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "%d",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "class",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "storage.type.class.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 7,
+            "text": "K",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "entity.name.type.objcpp"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": "{",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "punctuation.section.block.begin.bracket.curly.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 14,
+            "text": "void",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "storage.type.built-in.primitive.objcpp"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": "f",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.function.objcpp",
+              "meta.function.definition.parameters.objcpp",
+              "entity.name.function.objcpp"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "(",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.function.objcpp",
+              "meta.function.definition.parameters.objcpp",
+              "punctuation.section.parameters.begin.bracket.round.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": ")",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.function.objcpp",
+              "meta.function.definition.parameters.objcpp",
+              "punctuation.section.parameters.end.bracket.round.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": "{",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "punctuation.section.block.begin.bracket.curly.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 27,
+            "text": "printf",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "entity.name.function.objcpp"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": "(",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "punctuation.section.arguments.begin.bracket.round.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": "w",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 32,
+            "text": "\\t",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.character.escape.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 32,
+            "end": 34,
+            "text": "%s",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "constant.other.placeholder.objcpp"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
+            "end": 35,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 35,
+            "end": 36,
+            "text": ",",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "punctuation.separator.delimiter.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 36,
+            "end": 37,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 37,
+            "end": 38,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.begin.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 38,
+            "end": 39,
+            "text": "v",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 39,
+            "end": 40,
+            "text": "\"",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "string.quoted.double.objcpp",
+              "punctuation.definition.string.end.objcpp"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": ")",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "meta.function-call.objcpp",
+              "punctuation.section.arguments.end.bracket.round.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 42,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 42,
+            "end": 43,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 43,
+            "end": 44,
+            "text": "}",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "meta.block.objcpp",
+              "punctuation.section.block.end.bracket.curly.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 44,
+            "end": 45,
+            "text": " ",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 45,
+            "end": 46,
+            "text": "}",
+            "scopes": [
+              "source.objcpp",
+              "meta.class-struct-block.objcpp",
+              "punctuation.section.block.end.bracket.curly.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 46,
+            "end": 47,
+            "text": ";",
+            "scopes": [
+              "source.objcpp",
+              "punctuation.terminator.statement.objcpp"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    }
+  }
+}

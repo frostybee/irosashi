@@ -349,6 +349,37 @@ fn empty_begin_pattern_opens_a_rule() {
 
 // Expected scopes are vscode-textmate's own output for this grammar and input.
 #[test]
+fn includes_resolve_in_the_repository_chain_of_the_first_visit() {
+    let mut s = session("repository_binding.json");
+    let code = "s( x )\nu( q )\nr( x )\nl( x )\nb( x )\nc[xx]\nd[xx]\ni( x )";
+    let lines = tokenize(&mut s, code);
+    let root = "source.test-binding";
+    for (line, text, scopes) in [
+        // Written at the top level, first reached through a collection whose
+        // repository shadows `word`.
+        (0, "x", vec!["shared.test", "nested.word.test"]),
+        // The key exists only in that collection's repository.
+        (1, "q", vec!["user.test", "nested.only.test"]),
+        // First reached from the root, so a later include from a collection with
+        // its own `word` does not rebind it.
+        (2, "x", vec!["rootfirst.test", "top.word.test"]),
+        (3, "x", vec!["late.test", "late.word.test"]),
+        // A `repository` on a begin rule is ignored.
+        (4, "x", vec!["beginrepo.test", "top.word.test"]),
+        // Capture patterns follow the chain of the rule they belong to.
+        (5, "x", vec!["nestedcapture.test", "nested.word.test"]),
+        (6, "x", vec!["rootcapture.test", "top.word.test"]),
+        // Injections are compiled against the top-level repository.
+        (7, "x", vec!["meta.injected.test", "top.word.test"]),
+    ] {
+        let mut want = vec![root];
+        want.extend(scopes);
+        assert_eq!(scopes_of(&s, &lines[line], text), want, "line {line}");
+    }
+}
+
+// Expected scopes are vscode-textmate's own output for this grammar and input.
+#[test]
 fn empty_rules_count_as_present_children() {
     let mut s = session("empty_rules.json");
     let code = "a( x ) y\nb( x ) y\nc( x ) y\nd( x ) y\ne( x ) y\nfff y\ng( x ) y\nh( x ) y\nz";

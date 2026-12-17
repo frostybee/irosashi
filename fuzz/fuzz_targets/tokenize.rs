@@ -23,7 +23,8 @@ const GRAMMARS: &[&[u8]] = &[
     include_bytes!("../../crates/irosashi/testdata/mini/match_only.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/overlapping_captures.json"),
     include_bytes!("../../crates/irosashi/testdata/mini/z_anchor.json"),
-    include_bytes!("../../crates/irosashi/testdata/mini-local/empty_rules.json"),
+    include_bytes!("../../crates/irosashi/testdata/mini-local/repository_binding.json"),
+    include_bytes!("../../crates/irosashi/testdata/mini/empty_rules.json"),
     include_bytes!("../../crates/irosashi/assets/grammars/json.json"),
 ];
 

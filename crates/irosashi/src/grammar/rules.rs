@@ -161,9 +161,9 @@ pub struct Grammar {
     pub name: Option<String>,
     /// `rules[0]` is the root `Collection` holding the top-level patterns.
     pub rules: Vec<Rule>,
-    /// Per rule, the nearest enclosing collection that carries a local repository,
-    /// so includes inside it resolve through that repository even when the rule is
-    /// compiled on its own later.
+    /// Per rule, the innermost collection with a local repository in force when
+    /// vscode-textmate would first compile the rule (see `bind_repositories`), so
+    /// includes inside it resolve through that chain whenever the rule is compiled.
     pub enclosing: Vec<Option<RuleId>>,
     pub repository: Repository,
     /// In source order; vscode-textmate stable-sorts injections by priority.

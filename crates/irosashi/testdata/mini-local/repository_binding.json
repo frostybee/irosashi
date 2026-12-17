@@ -1,0 +1,62 @@
+{
+  "scopeName": "source.test-binding",
+  "patterns": [
+    {"include": "#first"},
+    {"include": "#rootfirst"},
+    {"include": "#late"},
+    {"include": "#beginrepo"},
+    {"include": "#rootcapture"},
+    {"begin": "i\\(", "end": "\\)", "name": "meta.injected.test"}
+  ],
+  "repository": {
+    "first": {
+      "patterns": [
+        {"include": "#shared"},
+        {"include": "#user"},
+        {"include": "#nestedcapture"}
+      ],
+      "repository": {
+        "word": {"match": "x", "name": "nested.word.test"},
+        "inner-only": {"match": "q", "name": "nested.only.test"}
+      }
+    },
+    "shared": {
+      "begin": "s\\(", "end": "\\)", "name": "shared.test",
+      "patterns": [{"include": "#word"}]
+    },
+    "user": {
+      "begin": "u\\(", "end": "\\)", "name": "user.test",
+      "patterns": [{"include": "#inner-only"}]
+    },
+    "nestedcapture": {
+      "match": "c\\[(x+)\\]", "name": "nestedcapture.test",
+      "captures": {"1": {"patterns": [{"include": "#word"}]}}
+    },
+    "rootfirst": {
+      "begin": "r\\(", "end": "\\)", "name": "rootfirst.test",
+      "patterns": [{"include": "#word"}]
+    },
+    "late": {
+      "patterns": [
+        {"include": "#rootfirst"},
+        {"begin": "l\\(", "end": "\\)", "name": "late.test", "patterns": [{"include": "#word"}]}
+      ],
+      "repository": {
+        "word": {"match": "x", "name": "late.word.test"}
+      }
+    },
+    "beginrepo": {
+      "begin": "b\\(", "end": "\\)", "name": "beginrepo.test",
+      "repository": {"word": {"match": "x", "name": "ignored.word.test"}},
+      "patterns": [{"include": "#word"}]
+    },
+    "rootcapture": {
+      "match": "d\\[(x+)\\]", "name": "rootcapture.test",
+      "captures": {"1": {"patterns": [{"include": "#word"}]}}
+    },
+    "word": {"match": "x", "name": "top.word.test"}
+  },
+  "injections": {
+    "L:meta.injected.test": {"patterns": [{"include": "#word"}]}
+  }
+}

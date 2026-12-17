@@ -1,0 +1,1345 @@
+{
+  "vsctmVersion": "9.3.2",
+  "grammar": "crystal",
+  "grammarSourceHash": "sha256:8b08a13459d7faa7d52a128d75c4fdd3d9e9d41d501e7291f1c7edb0d0224a20",
+  "injections": true,
+  "source": "a = %w{a {b} c}\nb = %q{d {e} f}\nc = \"g #{h} i\"\nd = { \"k\" => [1, {2 => 3}] }\n",
+  "themes": {
+    "github-dark": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "a",
+            "scopes": [
+              "source.crystal",
+              "variable.other.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "=",
+            "scopes": [
+              "source.crystal",
+              "keyword.operator.assignment.crystal"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 7,
+            "text": "%w{",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.definition.string.begin.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 9,
+            "text": "a ",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "{",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "b",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 14,
+            "text": " c",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.definition.string.end.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "b",
+            "scopes": [
+              "source.crystal",
+              "variable.other.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "=",
+            "scopes": [
+              "source.crystal",
+              "keyword.operator.assignment.crystal"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 7,
+            "text": "%q{",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.definition.string.begin.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 9,
+            "text": "d ",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "{",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "e",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 14,
+            "text": " f",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.definition.string.end.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "c",
+            "scopes": [
+              "source.crystal",
+              "variable.other.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "=",
+            "scopes": [
+              "source.crystal",
+              "keyword.operator.assignment.crystal"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "\"",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "punctuation.definition.string.begin.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 7,
+            "text": "g ",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 9,
+            "text": "#{",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "meta.embedded.line.crystal",
+              "punctuation.section.embedded.begin.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "h",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "meta.embedded.line.crystal",
+              "source.crystal",
+              "variable.other.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "meta.embedded.line.crystal",
+              "punctuation.section.embedded.end.crystal",
+              "source.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 13,
+            "text": " i",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "\"",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "punctuation.definition.string.end.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "d",
+            "scopes": [
+              "source.crystal",
+              "variable.other.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "=",
+            "scopes": [
+              "source.crystal",
+              "keyword.operator.assignment.crystal"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "{",
+            "scopes": [
+              "source.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.crystal",
+              "meta.syntax.crystal.start-block"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 7,
+            "text": "\"",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "punctuation.definition.string.begin.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": "k",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": "\"",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "punctuation.definition.string.end.crystal"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 12,
+            "text": "=>",
+            "scopes": [
+              "source.crystal",
+              "punctuation.separator.key-value"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "[",
+            "scopes": [
+              "source.crystal",
+              "punctuation.section.array.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": "1",
+            "scopes": [
+              "source.crystal",
+              "constant.numeric.integer.decimal.crystal"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": ",",
+            "scopes": [
+              "source.crystal",
+              "punctuation.separator.object.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": "{",
+            "scopes": [
+              "source.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": "2",
+            "scopes": [
+              "source.crystal",
+              "constant.numeric.integer.decimal.crystal"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "=>",
+            "scopes": [
+              "source.crystal",
+              "punctuation.separator.key-value"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": "3",
+            "scopes": [
+              "source.crystal",
+              "constant.numeric.integer.decimal.crystal"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": "]",
+            "scopes": [
+              "source.crystal",
+              "punctuation.section.array.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 27,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    },
+    "github-light": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "a",
+            "scopes": [
+              "source.crystal",
+              "variable.other.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "=",
+            "scopes": [
+              "source.crystal",
+              "keyword.operator.assignment.crystal"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 7,
+            "text": "%w{",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.definition.string.begin.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 9,
+            "text": "a ",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "{",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "b",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 14,
+            "text": " c",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.definition.string.end.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "b",
+            "scopes": [
+              "source.crystal",
+              "variable.other.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "=",
+            "scopes": [
+              "source.crystal",
+              "keyword.operator.assignment.crystal"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 7,
+            "text": "%q{",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.definition.string.begin.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 9,
+            "text": "d ",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "{",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "e",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 14,
+            "text": " f",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.other.literal.lower.crystal",
+              "punctuation.definition.string.end.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "c",
+            "scopes": [
+              "source.crystal",
+              "variable.other.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "=",
+            "scopes": [
+              "source.crystal",
+              "keyword.operator.assignment.crystal"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "\"",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "punctuation.definition.string.begin.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 7,
+            "text": "g ",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 9,
+            "text": "#{",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "meta.embedded.line.crystal",
+              "punctuation.section.embedded.begin.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "h",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "meta.embedded.line.crystal",
+              "source.crystal",
+              "variable.other.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "meta.embedded.line.crystal",
+              "punctuation.section.embedded.end.crystal",
+              "source.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 13,
+            "text": " i",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "\"",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "punctuation.definition.string.end.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "d",
+            "scopes": [
+              "source.crystal",
+              "variable.other.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "=",
+            "scopes": [
+              "source.crystal",
+              "keyword.operator.assignment.crystal"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 4,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "{",
+            "scopes": [
+              "source.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.crystal",
+              "meta.syntax.crystal.start-block"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 7,
+            "text": "\"",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "punctuation.definition.string.begin.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": "k",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": "\"",
+            "scopes": [
+              "source.crystal",
+              "string.quoted.double.interpolated.crystal",
+              "punctuation.definition.string.end.crystal"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 12,
+            "text": "=>",
+            "scopes": [
+              "source.crystal",
+              "punctuation.separator.key-value"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "[",
+            "scopes": [
+              "source.crystal",
+              "punctuation.section.array.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": "1",
+            "scopes": [
+              "source.crystal",
+              "constant.numeric.integer.decimal.crystal"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": ",",
+            "scopes": [
+              "source.crystal",
+              "punctuation.separator.object.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": "{",
+            "scopes": [
+              "source.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": "2",
+            "scopes": [
+              "source.crystal",
+              "constant.numeric.integer.decimal.crystal"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "=>",
+            "scopes": [
+              "source.crystal",
+              "punctuation.separator.key-value"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": "3",
+            "scopes": [
+              "source.crystal",
+              "constant.numeric.integer.decimal.crystal"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": "]",
+            "scopes": [
+              "source.crystal",
+              "punctuation.section.array.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 27,
+            "text": " ",
+            "scopes": [
+              "source.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": "}",
+            "scopes": [
+              "source.crystal",
+              "punctuation.section.scope.crystal"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    }
+  }
+}

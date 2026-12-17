@@ -1,0 +1,1777 @@
+{
+  "vsctmVersion": "9.3.2",
+  "grammar": "haml",
+  "grammarSourceHash": "sha256:87c909f67ae970049d8a49a09f7431c77981db28ef40bd600a34ba0498130031",
+  "injections": true,
+  "source": "%p= foo.bar(:a => \"b\\n#{c}\")\n- x = [1, 2].map { |i| \"#{i}\" }\n= \"str #{y} %w{a b}\"\n- z = %w{a {b} c}\n",
+  "themes": {
+    "github-dark": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "%",
+            "scopes": [
+              "text.haml",
+              "meta.tag.haml",
+              "punctuation.definition.tag.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "text": "p",
+            "scopes": [
+              "text.haml",
+              "meta.tag.haml",
+              "entity.name.tag.haml"
+            ],
+            "color": "#85E89D",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "=",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 7,
+            "text": " foo",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": ".",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.separator.method.ruby"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 11,
+            "text": "bar",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "meta.function-call.ruby",
+              "entity.name.function.ruby"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "(",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.section.function.ruby"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": ":",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "constant.language.symbol.hashkey.ruby",
+              "punctuation.definition.constant.ruby"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "a",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "constant.language.symbol.hashkey.ruby"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 17,
+            "text": "=>",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.separator.key-value"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": "\"",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "punctuation.definition.string.begin.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": "b",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "\\n",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "constant.character.escape.ruby"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 24,
+            "text": "#{",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "punctuation.section.embedded.begin.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "c",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "source.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": "}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "punctuation.section.embedded.end.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 27,
+            "text": "\"",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "punctuation.definition.string.end.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": ")",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.section.function.ruby"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "-",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": " x ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "=",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "keyword.operator.assignment.ruby"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 7,
+            "text": "[",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.section.array.begin.ruby"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": "1",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "constant.numeric.ruby"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": ",",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.separator.object.ruby"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "2",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "constant.numeric.ruby"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "]",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.section.array.end.ruby"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": ".",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.separator.method.ruby"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 16,
+            "text": "map",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "meta.function-call.ruby",
+              "entity.name.function.ruby"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": "{",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.section.scope.begin.ruby"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "meta.syntax.ruby.start-block"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": "|",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "meta.block.parameters.ruby",
+              "punctuation.separator.variable.ruby"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": "i",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "meta.block.parameters.ruby",
+              "variable.other.block.ruby"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": "|",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "meta.block.parameters.ruby",
+              "punctuation.separator.variable.ruby"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": "\"",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "punctuation.definition.string.begin.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 26,
+            "text": "#{",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "punctuation.section.embedded.begin.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 27,
+            "text": "i",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "source.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": "}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "punctuation.section.embedded.end.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": "\"",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "punctuation.definition.string.end.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 31,
+            "text": "}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.section.scope.end.ruby"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "=",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "\"",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "punctuation.definition.string.begin.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 7,
+            "text": "str ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 9,
+            "text": "#{",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "punctuation.section.embedded.begin.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "y",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "source.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "punctuation.section.embedded.end.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 19,
+            "text": " %w{a b}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": "\"",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "punctuation.definition.string.end.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "-",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": " z ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "=",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "keyword.operator.assignment.ruby"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 9,
+            "text": "%w{",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby",
+              "punctuation.section.array.begin.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 11,
+            "text": "a ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "{",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby",
+              "punctuation.section.scope.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "b",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby",
+              "punctuation.section.scope.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 16,
+            "text": " c",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby",
+              "punctuation.section.array.end.ruby"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    },
+    "github-light": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "%",
+            "scopes": [
+              "text.haml",
+              "meta.tag.haml",
+              "punctuation.definition.tag.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "text": "p",
+            "scopes": [
+              "text.haml",
+              "meta.tag.haml",
+              "entity.name.tag.haml"
+            ],
+            "color": "#22863A",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "=",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 7,
+            "text": " foo",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": ".",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.separator.method.ruby"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 11,
+            "text": "bar",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "meta.function-call.ruby",
+              "entity.name.function.ruby"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "(",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.section.function.ruby"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": ":",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "constant.language.symbol.hashkey.ruby",
+              "punctuation.definition.constant.ruby"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "a",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "constant.language.symbol.hashkey.ruby"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 17,
+            "text": "=>",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.separator.key-value"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": "\"",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "punctuation.definition.string.begin.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": "b",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "\\n",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "constant.character.escape.ruby"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 24,
+            "text": "#{",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "punctuation.section.embedded.begin.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "c",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "source.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": "}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "punctuation.section.embedded.end.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 27,
+            "text": "\"",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "punctuation.definition.string.end.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": ")",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.section.function.ruby"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "-",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": " x ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "=",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "keyword.operator.assignment.ruby"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 7,
+            "text": "[",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.section.array.begin.ruby"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 8,
+            "text": "1",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "constant.numeric.ruby"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": ",",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.separator.object.ruby"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "2",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "constant.numeric.ruby"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "]",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.section.array.end.ruby"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": ".",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.separator.method.ruby"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 16,
+            "text": "map",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "meta.function-call.ruby",
+              "entity.name.function.ruby"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": "{",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.section.scope.begin.ruby"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "meta.syntax.ruby.start-block"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": "|",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "meta.block.parameters.ruby",
+              "punctuation.separator.variable.ruby"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": "i",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "meta.block.parameters.ruby",
+              "variable.other.block.ruby"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": "|",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "meta.block.parameters.ruby",
+              "punctuation.separator.variable.ruby"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 24,
+            "text": "\"",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "punctuation.definition.string.begin.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 26,
+            "text": "#{",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "punctuation.section.embedded.begin.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 26,
+            "end": 27,
+            "text": "i",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "source.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 28,
+            "text": "}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "punctuation.section.embedded.end.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": "\"",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "punctuation.definition.string.end.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 31,
+            "text": "}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "punctuation.section.scope.end.ruby"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "=",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 2,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 2,
+            "end": 3,
+            "text": "\"",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "punctuation.definition.string.begin.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 3,
+            "end": 7,
+            "text": "str ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 9,
+            "text": "#{",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "punctuation.section.embedded.begin.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "y",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "source.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "meta.embedded.line.ruby",
+              "punctuation.section.embedded.end.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 19,
+            "text": " %w{a b}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": "\"",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.double.interpolated.ruby",
+              "punctuation.definition.string.end.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "-",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 1,
+            "end": 4,
+            "text": " z ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 5,
+            "text": "=",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "keyword.operator.assignment.ruby"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 9,
+            "text": "%w{",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby",
+              "punctuation.section.array.begin.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 11,
+            "text": "a ",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": "{",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby",
+              "punctuation.section.scope.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "b",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby",
+              "punctuation.section.scope.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 16,
+            "text": " c",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "}",
+            "scopes": [
+              "text.haml",
+              "meta.line.ruby.haml",
+              "source.ruby.embedded.haml",
+              "string.quoted.other.ruby",
+              "punctuation.section.array.end.ruby"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    }
+  }
+}

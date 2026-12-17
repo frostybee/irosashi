@@ -1,5 +1,6 @@
 use crate::Error;
 use crate::grammar::backref::has_backref_marker;
+use crate::grammar::bind::bind_repositories;
 use crate::grammar::raw::{RawCaptures, RawGrammar, RawRepository, RawRule};
 use crate::grammar::rules::{
     Capture, Captures, Grammar, Include, Injection, ROOT_RULE_ID, Repository, Rule, RuleId,
@@ -49,6 +50,13 @@ impl Grammar {
         if parser.too_large {
             return Err(Error::GrammarTooLarge);
         }
+        let injections: Vec<Injection> = injections;
+        bind_repositories(
+            &parser.rules,
+            &mut parser.enclosing,
+            &repository,
+            injections.iter().map(|injection| injection.rule),
+        );
 
         Ok(Grammar {
             scope_name,

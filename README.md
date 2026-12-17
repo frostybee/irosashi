@@ -50,7 +50,7 @@ tested grammars. The whole workspace is Rust: no C compiler, no vendored C libra
 
 237 of 237 tested grammars (100%) produce output byte-identical to Shiki, verified against
 [vscode-textmate](https://github.com/microsoft/vscode-textmate) across both `github-dark` and
-`github-light` (474 of 474 grammar/theme pairs). The Shiki HTML preset is byte-identical to
+`github-light` (474 of 474 grammar/theme pairs). The reference `vscode-textmate` is Microsoft's, which is ahead of the fork Shiki ships. Two results therefore differ from Shiki 3.23: a `begin` rule without `end` closes right after `begin` (in Shiki it stays open to the end of the input), and fewer characters are escaped when captured text is put into an `end` or `while` pattern. The Shiki HTML preset is byte-identical to
 Shiki 4.4.3 on generated goldens. See [FIDELITY.md](https://github.com/frostybee/irosashi/blob/main/FIDELITY.md).
 
 <p align="center">

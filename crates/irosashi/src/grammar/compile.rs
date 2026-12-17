@@ -129,10 +129,11 @@ impl Context {
         }
     }
 
-    /// The repository chain in force where `rule` is defined: the grammar's
-    /// repository, then every enclosing collection that carries one, outermost first.
-    /// vscode-textmate resolves includes against this merged view, so a rule compiled
-    /// later on its own (from a stack frame) still sees the same keys.
+    /// The repository chain `rule` is bound to: the grammar's repository, then every
+    /// collection with a repository that was in force when vscode-textmate would first
+    /// compile the rule, outermost first. Includes resolve against this merged view,
+    /// so a rule compiled later on its own (from a stack frame) still sees the same
+    /// keys.
     fn for_rule(grammar: &Arc<Grammar>, rule: RuleId) -> Self {
         let mut chain = Vec::new();
         let mut current = grammar.enclosing.get(rule.index()).copied().flatten();

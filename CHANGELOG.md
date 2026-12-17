@@ -44,6 +44,17 @@ Token output changes for the grammars and themes that changed upstream (see Chan
 
 ### Fixed
 
+- **Includes resolve as in vscode-textmate** (`irosashi`): a `#name` include was looked up
+  in the repositories around the place the rule is written. vscode-textmate compiles a rule
+  once, the first time a walk from the grammar root reaches it, and looks the name up in the
+  repositories in force on that visit. The two differ in grammars with a nested `repository`.
+  HTML is the visible case: on a tag the grammar does not know (`<foo class="x">`), `class`,
+  `title` and `lang` are now scoped `meta.attribute.unrecognized.*`, as in vscode-textmate.
+  Razor and Wikitext change the same way. New regression fixtures cover nine grammars.
+- **Back-references are escaped as in vscode-textmate** (`irosashi`): text captured by `begin`
+  and put into an `end` or `while` pattern had `-`, `,`, `#` and whitespace escaped as well.
+  Only `\ | ( [ { } ] ) . ? * + ^ $` are escaped now, which matters for an end pattern
+  written with `(?x)` or with the captured text inside a character class.
 - **A capture without a name still cuts a token** (`irosashi`): a capture group listed as
   `{}` in `captures` was ignored. vscode-textmate starts a new token where such a group
   begins, with the same scopes. Token boundaries change where a grammar has such a capture;

@@ -38,31 +38,16 @@ pub fn resolve_backrefs(pattern: &str, captures: &[&str]) -> String {
     out
 }
 
-/// Escapes vscode-textmate's set of regex metacharacters, including whitespace so the
-/// result survives `(?x)` patterns.
+/// Escapes the characters vscode-textmate escapes in captured text before it is put
+/// into an end or while pattern: `\ | ( [ { } ] ) . ? * + ^ $`. Other characters,
+/// `-`, `#` and whitespace among them, go in as written.
 pub fn escape_regex(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         if matches!(
             c,
-            '-' | '\\'
-                | '{'
-                | '}'
-                | '*'
-                | '+'
-                | '?'
-                | '|'
-                | '^'
-                | '$'
-                | '.'
-                | ','
-                | '['
-                | ']'
-                | '('
-                | ')'
-                | '#'
-        ) || c.is_whitespace()
-        {
+            '\\' | '|' | '(' | '[' | '{' | '}' | ']' | ')' | '.' | '?' | '*' | '+' | '^' | '$'
+        ) {
             out.push('\\');
         }
         out.push(c);
@@ -161,8 +146,8 @@ mod tests {
         assert_eq!(resolve_backrefs(r"\1", &captures), r"a\.b");
         assert_eq!(resolve_backrefs(r"end\1end", &captures), r"enda\.bend");
         assert_eq!(resolve_backrefs(r"\2", &captures), "");
-        assert_eq!(resolve_backrefs(r"\3", &captures), r"x\ y");
-        assert_eq!(resolve_backrefs(r"\4", &captures), r"\#c\-d");
+        assert_eq!(resolve_backrefs(r"\3", &captures), "x y");
+        assert_eq!(resolve_backrefs(r"\4", &captures), "#c-d");
         assert_eq!(resolve_backrefs(r"\9", &captures), "");
         assert_eq!(resolve_backrefs(r"\10", &captures), "");
         assert_eq!(resolve_backrefs(r"\w+\s", &captures), r"\w+\s");
@@ -170,10 +155,10 @@ mod tests {
     }
 
     #[test]
-    fn escapes_full_vscode_set() {
+    fn escapes_the_vscode_textmate_set() {
         assert_eq!(
             escape_regex(r"a-b\c{d}e*f+g?h|i^j$k.l,m[n]o(p)q#r s"),
-            r"a\-b\\c\{d\}e\*f\+g\?h\|i\^j\$k\.l\,m\[n\]o\(p\)q\#r\ s"
+            r"a-b\\c\{d\}e\*f\+g\?h\|i\^j\$k\.l,m\[n\]o\(p\)q#r s"
         );
         assert_eq!(escape_regex("plain_text/"), "plain_text/");
     }

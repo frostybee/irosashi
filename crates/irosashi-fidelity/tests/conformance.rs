@@ -41,12 +41,7 @@ struct Expected {
 
 /// Tests that are known to differ, with the reason. A held test that passes fails
 /// the suite, so the list cannot go stale.
-const HELD: &[(&str, &str, &str)] = &[(
-    "suite1",
-    "Issue #239 Wrong backreference escaping",
-    "the reference escapes fewer characters in a substituted back-reference than Shiki's \
-     fork of vscode-textmate does; which of the two to follow is an open decision",
-)];
+const HELD: &[(&str, &str, &str)] = &[];
 
 fn load(name: &str) -> Suite {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))

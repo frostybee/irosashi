@@ -1,4 +1,5 @@
 mod backref;
+mod bind;
 mod compile;
 mod parse;
 mod raw;

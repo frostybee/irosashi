@@ -1,0 +1,20 @@
+{
+  "injections": true,
+  "themes": [
+    "github-light",
+    "github-dark"
+  ],
+  "grammars": [
+    "angular-html",
+    "crystal",
+    "haml",
+    "html",
+    "objective-c",
+    "objective-cpp",
+    "razor",
+    "vue",
+    "wikitext"
+  ],
+  "samplesDir": "../../../iro/crates/irosashi-fidelity/testdata/regressions/samples/repository-binding",
+  "outputDir": "../../../iro/crates/irosashi-fidelity/testdata/regressions"
+}

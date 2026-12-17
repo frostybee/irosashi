@@ -160,6 +160,53 @@ fn fidelity_report() {
     );
 }
 
+/// Any directory of vscode-textmate fixtures, named by `IRO_FIXTURE_DIR`: the mutation
+/// run that Nuri's `tools/genfixtures/mutate.mjs` and `generate.mjs` write, or a
+/// scratch set. Every fixture must be identical; failures are listed per sample.
+#[test]
+#[ignore]
+fn fixture_dir() {
+    let Some(dir) = std::env::var_os("IRO_FIXTURE_DIR") else {
+        println!("IRO_FIXTURE_DIR not set; skipping");
+        return;
+    };
+    let dir = std::path::PathBuf::from(dir);
+    let fixtures = irosashi_fidelity::load_fixtures(&dir).expect("fixtures load");
+    assert!(!fixtures.is_empty(), "no fixtures in {}", dir.display());
+    let highlighter = highlighter();
+    let limit = diffs_to_show();
+    let mut failing = Vec::new();
+    let mut triples = 0;
+    for fixture in &fixtures {
+        for theme in fixture.themes.keys() {
+            triples += 1;
+            let result = irosashi_fidelity::run_triple(&highlighter, fixture, theme);
+            if result.pass() {
+                continue;
+            }
+            let shown: Vec<String> = result
+                .diffs
+                .iter()
+                .take(limit)
+                .map(|d| d.to_string())
+                .collect();
+            println!(
+                "\n{} {} x {theme}: {} diffs\n{}",
+                fixture.grammar,
+                fixture.sample,
+                result.diffs.len(),
+                shown.join("\n")
+            );
+            failing.push(format!("{}/{}", fixture.grammar, fixture.sample));
+        }
+    }
+    println!(
+        "fixture-dir: {}/{triples} triples identical",
+        triples - failing.len()
+    );
+    assert!(failing.is_empty(), "not identical: {failing:?}");
+}
+
 /// The full 234-grammar matrix, gated by `held-all.toml`. Skips when the fixtures are
 /// not synced. `IRO_GOLDEN_ALL_DIFFS=N` controls how many diffs are shown per failing
 /// triple.

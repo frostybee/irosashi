@@ -202,9 +202,8 @@ impl Parser {
         for (group, rule) in &raw.0 {
             let patterns = (!rule.patterns.is_empty() || !rule.repository.0.is_empty())
                 .then(|| self.parse_collection(&rule.patterns, &rule.repository));
-            if rule.name.is_none() && patterns.is_none() {
-                continue;
-            }
+            // A capture without a name or patterns adds no scope, but it is still a
+            // capture: vscode-textmate cuts a token where it starts.
             captures[*group as usize] = Some(Capture {
                 name: rule.name.clone(),
                 patterns,

@@ -42,6 +42,7 @@ struct Lock {
     themes: Hashes,
     mini: Hashes,
     golden: Hashes,
+    conformance: Hashes,
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -84,6 +85,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         &iro_root.join("crates/irosashi-fidelity/testdata/golden"),
     )?;
 
+    let conformance = sync_copy(
+        &nuri_root.join("internal/fidelity/testdata/conformance"),
+        &iro_root.join("crates/irosashi-fidelity/testdata/conformance"),
+    )?;
+
     let golden_all_src = nuri_root.join("internal/fidelity/testdata/golden-all");
     if golden_all_src.is_dir() {
         sync_copy(
@@ -105,6 +111,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         themes,
         mini,
         golden,
+        conformance,
     };
     let mut json = serde_json::to_string_pretty(&lock)?;
     json.push('\n');

@@ -20,6 +20,9 @@ pub struct Fixture {
     #[serde(default)]
     pub injections: bool,
     pub source: String,
+    /// Names the input when a suite holds several per grammar.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub sample: String,
     pub themes: BTreeMap<String, ThemeFixture>,
 }
 

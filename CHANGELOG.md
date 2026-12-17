@@ -44,6 +44,10 @@ Token output changes for the grammars and themes that changed upstream (see Chan
 
 ### Fixed
 
+- **A capture without a name still cuts a token** (`irosashi`): a capture group listed as
+  `{}` in `captures` was ignored. vscode-textmate starts a new token where such a group
+  begins, with the same scopes. Token boundaries change where a grammar has such a capture;
+  colors do not.
 - **A `begin` rule without `end` closes at once** (`irosashi`): a rule with `begin` and no
   `end` was given an end pattern that never matches, so it stayed open to the end of the
   input. vscode-textmate uses the empty pattern, which closes the rule right after `begin`.

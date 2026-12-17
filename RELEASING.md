@@ -34,6 +34,20 @@ The output must contain `474/474 triples identical, 237/237 grammars` and `faili
 With `IRO_REQUIRE_GOLDEN_ALL` set, the test fails when the fixtures are missing. Without
 it, the test skips and still reports `ok`.
 
+The matrix tests one sample per grammar. The mutation run tests several variants of each
+sample that reach rules the sample does not. Generate its fixtures in the Nuri checkout, from
+`nuri/tools/genfixtures`, then point the test at them:
+
+```bash
+node mutate.mjs --seed 1 --variants 10
+node generate.mjs --config matrix.mutations.config.json
+IRO_FIXTURE_DIR=<nuri>/internal/fidelity/testdata/golden-mutations cargo test -p irosashi-fidelity --release -- --ignored fixture_dir --nocapture
+```
+
+Every triple must be identical except the differences listed as open in
+`my-docs/differed-items.md`. A new difference is a bug to fix before the release, or to record
+there with its sample.
+
 The core gate and `golden_all` test only the two GitHub themes. The theme-stress set covers
 all 65 bundled themes on TypeScript, Markdown and HTML (26 MB, generated, not committed).
 Generate it with Nuri's fixture generator, from `nuri/tools/genfixtures` (assuming the `nuri`

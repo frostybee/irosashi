@@ -264,6 +264,7 @@ impl Session {
             stats,
             resolver: resolver.as_ref(),
             base: grammar,
+            first_line: false,
         };
         let result = catch_unwind(AssertUnwindSafe(|| {
             run_line(

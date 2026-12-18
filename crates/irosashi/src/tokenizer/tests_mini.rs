@@ -347,6 +347,126 @@ fn empty_begin_pattern_opens_a_rule() {
     );
 }
 
+/// Token texts with their scopes below the root, as `text:scope scope`, `-` for none.
+fn render(session: &Session, line: &Line<'_>) -> Vec<String> {
+    line.tokens
+        .iter()
+        .map(|t| {
+            let scopes = session.scope_names(t.scopes);
+            let below = if scopes.len() > 1 {
+                scopes[1..].join(" ")
+            } else {
+                "-".to_owned()
+            };
+            format!("{}:{below}", t.text(line.text))
+        })
+        .collect()
+}
+
+// Expected tokens are vscode-textmate's own output for this grammar and input.
+#[test]
+fn popping_a_rule_restores_the_anchor_of_its_parent() {
+    let mut s = session("anchor_restore.json");
+    let lines = tokenize(&mut s, "aa] x\naab x\naa x");
+    assert_eq!(
+        render(&s, &lines[0]),
+        ["aa:outer.test inner.test", "] :-", "x:x.test"]
+    );
+    assert_eq!(
+        render(&s, &lines[1]),
+        [
+            "aa:outer.test inner.test",
+            "b:outer.test inner.test b.test",
+            " :-",
+            "x:x.test"
+        ]
+    );
+    assert_eq!(
+        render(&s, &lines[2]),
+        ["aa :outer.test inner.test", "x:x.test"]
+    );
+}
+
+// Expected tokens are vscode-textmate's own output for this grammar and input.
+#[test]
+fn a_retokenized_capture_ends_where_the_capture_ends() {
+    let mut s = session("capture_line_end.json");
+    let lines = tokenize(&mut s, "k 'ab'\nn 'ab'\nk 'ab' z");
+    let quote = "':string.test punctuation.begin.test";
+    let close = "':string.test punctuation.end.test";
+    // No newline follows the capture, so the end pattern's lookahead fails.
+    assert_eq!(
+        render(&s, &lines[0]),
+        ["k:k.test", " :-", quote, "ab':string.test"]
+    );
+    // A capture that takes the newline keeps it.
+    assert_eq!(
+        render(&s, &lines[1]),
+        ["n:n.test", " :-", quote, "ab:string.test", close]
+    );
+    assert_eq!(
+        render(&s, &lines[2]),
+        ["k:k.test", " :-", quote, "ab:string.test", close, " z:-"]
+    );
+}
+
+// Expected tokens are vscode-textmate's own output for this grammar and input.
+#[test]
+fn injections_apply_inside_a_retokenized_capture() {
+    let mut s = session("capture_injection.json");
+    let lines = tokenize(&mut s, "k wzy\nzy");
+    assert_eq!(
+        render(&s, &lines[0]),
+        [
+            "k:k.test",
+            " :rest.test",
+            "w:rest.test w.test",
+            "z:rest.test z.injected",
+            "y:rest.test y.injected"
+        ]
+    );
+    assert_eq!(render(&s, &lines[1]), ["z:z.injected", "y:-"]);
+}
+
+// Expected tokens are vscode-textmate's own output for this grammar and input.
+#[test]
+fn capture_edge_cases_follow_vscode_textmate() {
+    let mut s = session("capture_edge.json");
+    let lines = tokenize(&mut s, "q ab <x>\ncdc efe q");
+    // A capture written as a string has no name; `\A` matches in a capture
+    // retokenized at the start of the first line.
+    assert_eq!(
+        render(&s, &lines[0]),
+        [
+            "q:first.q",
+            " :-",
+            "a:-",
+            "b:obj.name",
+            " :-",
+            "<:meta.angle",
+            "x:meta.angle",
+            ">:meta.angle end.obj"
+        ]
+    );
+    // An empty `patterns` list still retokenizes the capture, which hides the
+    // nested capture; `\A` does not match on a later line.
+    assert_eq!(
+        render(&s, &lines[1]),
+        [
+            "cdc:outer.name",
+            " :-",
+            "e:outer2.name",
+            "f:outer2.name inner2.name",
+            "e:outer2.name",
+            " :-",
+            "q:other.q"
+        ]
+    );
+    let mut s = session("capture_edge.json");
+    let lines = tokenize(&mut s, "zq");
+    assert_eq!(render(&s, &lines[0]), ["z:-", "q:other.q"]);
+}
+
 // Expected scopes are vscode-textmate's own output for this grammar and input.
 #[test]
 fn includes_resolve_in_the_repository_chain_of_the_first_visit() {

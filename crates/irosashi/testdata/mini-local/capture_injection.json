@@ -1,0 +1,10 @@
+{
+  "scopeName": "source.test-capture-injection",
+  "patterns": [
+    {"match": "(k)(.*)", "captures": {"1": {"name": "k.test"}, "2": {"name": "rest.test", "patterns": [{"match": "w", "name": "w.test"}]}}}
+  ],
+  "injections": {
+    "L:source.test-capture-injection": {"patterns": [{"match": "z", "name": "z.injected"}]},
+    "L:rest.test": {"patterns": [{"match": "y", "name": "y.injected"}]}
+  }
+}

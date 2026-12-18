@@ -115,10 +115,11 @@ impl Parser {
         let match_ = non_empty(&raw.match_);
         let include = non_empty(&raw.include);
         let begin = raw.begin.as_deref();
-        let has_patterns = !raw.patterns.is_empty();
+        let patterns = raw.patterns.as_deref().unwrap_or_default();
+        let has_patterns = !patterns.is_empty();
 
         if let Some(include) = include
-            && (in_pattern_list || (match_.is_none() && begin.is_none() && !has_patterns))
+            && (in_pattern_list || (match_.is_none() && begin.is_none() && raw.patterns.is_none()))
         {
             let id = self.reserve();
             self.rules[id.index()] = Rule::Include(Include::parse(include));
@@ -139,7 +140,7 @@ impl Parser {
         if let Some(begin) = begin {
             let id = self.reserve();
             let begin_captures = self.parse_captures(pick(&raw.begin_captures, &raw.captures));
-            let patterns = self.parse_list(&raw.patterns);
+            let patterns = self.parse_list(patterns);
             let scope_backrefs =
                 has_scope_backref(&raw.name) || has_scope_backref(&raw.content_name);
             self.rules[id.index()] = if let Some(while_) = non_empty(&raw.while_) {
@@ -176,7 +177,7 @@ impl Parser {
         }
 
         if has_patterns || !raw.repository.0.is_empty() {
-            return self.parse_collection(&raw.patterns, &raw.repository);
+            return self.parse_collection(patterns, &raw.repository);
         }
 
         self.reserve()
@@ -208,8 +209,11 @@ impl Parser {
         };
         let mut captures = vec![None; max_group as usize + 1];
         for (group, rule) in &raw.0 {
-            let patterns = (!rule.patterns.is_empty() || !rule.repository.0.is_empty())
-                .then(|| self.parse_collection(&rule.patterns, &rule.repository));
+            // Any `patterns` key, even an empty list, makes the capture retokenize.
+            let patterns = rule
+                .patterns
+                .as_deref()
+                .map(|patterns| self.parse_collection(patterns, &rule.repository));
             // A capture without a name or patterns adds no scope, but it is still a
             // capture: vscode-textmate cuts a token where it starts.
             captures[*group as usize] = Some(Capture {
@@ -314,14 +318,18 @@ mod tests {
     }
 
     #[test]
-    fn captures_accept_arrays_strings_and_skip_bad_keys() {
+    fn captures_accept_arrays_and_skip_bad_keys() {
         let (g, id) = first_rule(
-            r#"[{"match": "m", "captures": ["zero", {"name": "one"}, 7, {"patterns": []}]}]"#,
+            r#"[{"match": "m", "captures": ["zero", {"name": "one"}, 7, {"patterns": []}, null]}]"#,
         );
         let Rule::Match { captures, .. } = g.rule(id) else {
             panic!()
         };
-        assert_eq!(names(captures), [Some("zero"), Some("one"), None, None]);
+        // A string or number is a capture without a name, as in vscode-textmate.
+        assert_eq!(names(captures), [None, Some("one"), None, None]);
+        let present: Vec<bool> = captures.0.iter().map(Option::is_some).collect();
+        assert_eq!(present, [true, true, true, true]);
+        assert!(captures.get(3).unwrap().patterns.is_some());
 
         let (g, id) = first_rule(
             r#"[{"match": "m", "captures": {"2": "two", "end": {"name": "bad"}, "0": {"name": "zero"}, "x1": "no"}}]"#,
@@ -329,7 +337,8 @@ mod tests {
         let Rule::Match { captures, .. } = g.rule(id) else {
             panic!()
         };
-        assert_eq!(names(captures), [Some("zero"), None, Some("two")]);
+        assert_eq!(names(captures), [Some("zero"), None, None]);
+        assert!(captures.get(2).is_some());
 
         let (g, id) = first_rule(r#"[{"match": "m", "captures": "junk"}]"#);
         let Rule::Match { captures, .. } = g.rule(id) else {
@@ -397,6 +406,25 @@ mod tests {
         assert!(matches!(g.rule(root[0]), Rule::Noop));
         assert!(matches!(g.rule(root[1]), Rule::Noop));
         assert!(matches!(g.rule(root[2]), Rule::Match { .. }));
+    }
+
+    #[test]
+    fn an_empty_patterns_list_hides_a_sibling_include_outside_pattern_lists() {
+        let g = grammar(
+            r##"{"scopeName": "source.t", "patterns": [], "repository": {
+                "entry": {"include": "#word", "patterns": []},
+                "absent": {"include": "#word"},
+                "word": {"match": "x"}
+            }}"##,
+        );
+        assert!(matches!(
+            g.rule(g.repository.get("entry").unwrap()),
+            Rule::Noop
+        ));
+        assert!(matches!(
+            g.rule(g.repository.get("absent").unwrap()),
+            Rule::Include(Include::Local(key)) if key == "word"
+        ));
     }
 
     #[test]
@@ -480,7 +508,8 @@ mod tests {
         assert_eq!(names(begin_captures), [Some("shared")]);
         assert_eq!(names(end_captures), [None, Some("end-only")]);
 
-        let (g, id) = first_rule(r#"[{"begin": "b", "while": "w", "captures": {"0": "shared"}}]"#);
+        let (g, id) =
+            first_rule(r#"[{"begin": "b", "while": "w", "captures": {"0": {"name": "shared"}}}]"#);
         let Rule::BeginWhile {
             begin_captures,
             while_captures,

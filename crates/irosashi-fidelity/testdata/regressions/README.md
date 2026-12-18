@@ -10,6 +10,7 @@ node generate.mjs --config ../../../iro/crates/irosashi-fidelity/testdata/regres
 node generate.mjs --config ../../../iro/crates/irosashi-fidelity/testdata/regressions/samples/injection-selectors.config.json
 node generate.mjs --config ../../../iro/crates/irosashi-fidelity/testdata/regressions/samples/empty-rules.config.json
 node generate.mjs --config ../../../iro/crates/irosashi-fidelity/testdata/regressions/samples/repository-binding.config.json
+node generate.mjs --config ../../../iro/crates/irosashi-fidelity/testdata/regressions/samples/anchors-and-captures.config.json
 ```
 
 Each config lists the themes for its own grammars: `genfixtures.config.json` the AutoHotkey
@@ -30,3 +31,8 @@ grammars that enter HTML by key (Vue, Angular HTML, Razor, Wikitext), HAML for R
 shadowed keys of Objective-C and Objective-C++, and Crystal.
 
 Every fixture here must be byte-identical (`cargo test -p irosashi-fidelity regressions`).
+
+`anchors-and-captures.config.json`, with its samples under `samples/anchors-and-captures/`,
+pins the `\G` anchor restored when a rule ends (Swift inheritance clauses), a retokenized
+capture that ends before the newline (MATLAB `case` lines) and captures written as strings
+(Racket `|...|` identifiers).

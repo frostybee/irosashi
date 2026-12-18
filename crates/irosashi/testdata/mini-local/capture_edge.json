@@ -1,0 +1,10 @@
+{
+  "scopeName": "source.test-capture-edge",
+  "patterns": [
+    {"match": "(a)(b)", "captures": {"1": "str.name", "2": {"name": "obj.name"}}},
+    {"begin": "(<)", "end": "(>)", "beginCaptures": {"1": "begin.str"}, "endCaptures": {"1": {"name": "end.obj"}}, "name": "meta.angle"},
+    {"match": "(c(d)c)", "captures": {"1": {"name": "outer.name", "patterns": []}, "2": {"name": "inner.name"}}},
+    {"match": "(e(f)e)", "captures": {"1": {"name": "outer2.name"}, "2": {"name": "inner2.name"}}},
+    {"match": "(q)", "captures": {"1": {"patterns": [{"match": "\\Aq", "name": "first.q"}, {"match": "q", "name": "other.q"}]}}}
+  ]
+}

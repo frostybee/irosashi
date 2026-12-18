@@ -1,0 +1,2065 @@
+{
+  "vsctmVersion": "9.3.2",
+  "grammar": "swift",
+  "grammarSourceHash": "sha256:8cbbfda32cccfbcff83502a8f156036c93f61eece04949224bcdd14860d16b38",
+  "injections": true,
+  "source": "class Residence: [Room] {\n    var rooms: [Room] = []\n}\nclass Box: Equatable, [Item] where Item: Hashable {\n}\nclass Pair: Base<Int> , Other {\n}\nstruct Tag: RawRepresentable {\n    var rawValue: String\n}\nclass Residence \n    var rooms: [Room] = []\n",
+  "themes": {
+    "github-dark": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "class",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "storage.type.class.swift"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 15,
+            "text": "Residence",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "entity.name.type.class.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": ":",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "punctuation.separator.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": "[",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 22,
+            "text": "Room",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 24,
+            "text": "] ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "{",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.begin.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 7,
+            "text": "var",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "keyword.other.declaration-specifier.swift"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 14,
+            "text": " rooms:",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": "[",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.section.collection-type.begin.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 20,
+            "text": "Room",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": "]",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.section.collection-type.end.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "=",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "keyword.operator.custom.infix.swift"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 26,
+            "text": " []",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "}",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.end.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "class",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "storage.type.class.swift"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 9,
+            "text": "Box",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "entity.name.type.class.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": ":",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "punctuation.separator.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 20,
+            "text": "Equatable",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift",
+              "support.type.swift"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": ", ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "meta.inheritance-list.more-types"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "[",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "meta.inheritance-list.more-types"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 27,
+            "text": "Item",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 29,
+            "text": "] ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 34,
+            "text": "where",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift",
+              "keyword.other.generic-constraint-introducer.swift"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
+            "end": 35,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 35,
+            "end": 39,
+            "text": "Item",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 39,
+            "end": 40,
+            "text": ":",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift",
+              "meta.generic-where-clause.conformance-requirement.swift",
+              "keyword.operator.generic-constraint.conforms-to.swift"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift",
+              "meta.generic-where-clause.conformance-requirement.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 49,
+            "text": "Hashable",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift",
+              "meta.generic-where-clause.conformance-requirement.swift",
+              "entity.other.inherited-class.swift",
+              "support.type.swift"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 49,
+            "end": 50,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 50,
+            "end": 51,
+            "text": "{",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.begin.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "}",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.end.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "class",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "storage.type.class.swift"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 10,
+            "text": "Pair",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "entity.name.type.class.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": ":",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "punctuation.separator.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 16,
+            "text": "Base",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift",
+              "support.type.swift"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "<",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.generic-argument-clause.swift",
+              "punctuation.separator.generic-argument-clause.begin.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 20,
+            "text": "Int",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.generic-argument-clause.swift",
+              "support.type.swift"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": ">",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.generic-argument-clause.swift",
+              "punctuation.separator.generic-argument-clause.end.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 24,
+            "text": ", ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "meta.inheritance-list.more-types"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 29,
+            "text": "Other",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "meta.inheritance-list.more-types",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "meta.inheritance-list.more-types",
+              "entity.other.inherited-class.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 31,
+            "text": "{",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.begin.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "}",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.end.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 6,
+            "text": "struct",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "storage.type.struct.swift"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 7,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 10,
+            "text": "Tag",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "entity.name.type.struct.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": ":",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.inheritance-clause.swift",
+              "punctuation.separator.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 28,
+            "text": "RawRepresentable",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift",
+              "support.type.swift"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": "{",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.begin.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 7,
+            "text": "var",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift",
+              "keyword.other.declaration-specifier.swift"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 17,
+            "text": " rawValue:",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 24,
+            "text": "String",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift",
+              "support.type.swift"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "}",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.end.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "class",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "storage.type.class.swift"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 15,
+            "text": "Residence",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "entity.name.type.class.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 13,
+            "text": "    var rooms",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": ":",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "punctuation.separator.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": "[",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 20,
+            "text": "Room",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift"
+            ],
+            "color": "#B392F0",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "] ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 26,
+            "text": "= []",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    },
+    "github-light": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "class",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "storage.type.class.swift"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 15,
+            "text": "Residence",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "entity.name.type.class.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": ":",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "punctuation.separator.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": "[",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 22,
+            "text": "Room",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 24,
+            "text": "] ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "{",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.begin.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 7,
+            "text": "var",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "keyword.other.declaration-specifier.swift"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 14,
+            "text": " rooms:",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": "[",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.section.collection-type.begin.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 20,
+            "text": "Room",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": "]",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.section.collection-type.end.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "=",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "keyword.operator.custom.infix.swift"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 26,
+            "text": " []",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "}",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.end.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "class",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "storage.type.class.swift"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 9,
+            "text": "Box",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "entity.name.type.class.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": ":",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "punctuation.separator.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 20,
+            "text": "Equatable",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift",
+              "support.type.swift"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": ", ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "meta.inheritance-list.more-types"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 23,
+            "text": "[",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "meta.inheritance-list.more-types"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 23,
+            "end": 27,
+            "text": "Item",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 27,
+            "end": 29,
+            "text": "] ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 34,
+            "text": "where",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift",
+              "keyword.other.generic-constraint-introducer.swift"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 34,
+            "end": 35,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 35,
+            "end": 39,
+            "text": "Item",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 39,
+            "end": 40,
+            "text": ":",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift",
+              "meta.generic-where-clause.conformance-requirement.swift",
+              "keyword.operator.generic-constraint.conforms-to.swift"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 40,
+            "end": 41,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift",
+              "meta.generic-where-clause.conformance-requirement.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 41,
+            "end": 49,
+            "text": "Hashable",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift",
+              "meta.generic-where-clause.conformance-requirement.swift",
+              "entity.other.inherited-class.swift",
+              "support.type.swift"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 49,
+            "end": 50,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.generic-where-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 50,
+            "end": 51,
+            "text": "{",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.begin.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "}",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.end.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "class",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "storage.type.class.swift"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 10,
+            "text": "Pair",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "entity.name.type.class.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": ":",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "punctuation.separator.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 16,
+            "text": "Base",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift",
+              "support.type.swift"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "text": "<",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.generic-argument-clause.swift",
+              "punctuation.separator.generic-argument-clause.begin.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 20,
+            "text": "Int",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.generic-argument-clause.swift",
+              "support.type.swift"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 21,
+            "text": ">",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.generic-argument-clause.swift",
+              "punctuation.separator.generic-argument-clause.end.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 21,
+            "end": 22,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 24,
+            "text": ", ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "meta.inheritance-list.more-types"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 29,
+            "text": "Other",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "meta.inheritance-list.more-types",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "meta.inheritance-list.more-types",
+              "entity.other.inherited-class.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 30,
+            "end": 31,
+            "text": "{",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.begin.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "}",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.end.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 6,
+            "text": "struct",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "storage.type.struct.swift"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 7,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 10,
+            "text": "Tag",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "entity.name.type.struct.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": ":",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.inheritance-clause.swift",
+              "punctuation.separator.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 28,
+            "text": "RawRepresentable",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift",
+              "support.type.swift"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 28,
+            "end": 29,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 29,
+            "end": 30,
+            "text": "{",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.begin.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 7,
+            "text": "var",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift",
+              "keyword.other.declaration-specifier.swift"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 17,
+            "text": " rawValue:",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 17,
+            "end": 18,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 24,
+            "text": "String",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift",
+              "support.type.swift"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 1,
+            "text": "}",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.struct.swift",
+              "meta.definition.type.body.swift",
+              "punctuation.definition.type.end.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 5,
+            "text": "class",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "storage.type.class.swift"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 5,
+            "end": 6,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 15,
+            "text": "Residence",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "entity.name.type.class.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 13,
+            "text": "    var rooms",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": ":",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "punctuation.separator.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 15,
+            "text": " ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": "[",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 20,
+            "text": "Room",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift",
+              "entity.other.inherited-class.swift",
+              "meta.type-name.swift"
+            ],
+            "color": "#6F42C1",
+            "fontStyle": 0
+          },
+          {
+            "start": 20,
+            "end": 22,
+            "text": "] ",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift",
+              "meta.inheritance-clause.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 22,
+            "end": 26,
+            "text": "= []",
+            "scopes": [
+              "source.swift",
+              "meta.definition.type.class.swift"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    }
+  }
+}

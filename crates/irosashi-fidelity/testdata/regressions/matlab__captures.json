@@ -1,0 +1,1247 @@
+{
+  "vsctmVersion": "9.3.2",
+  "grammar": "matlab",
+  "grammarSourceHash": "sha256:dc036ae34d53cba6a605d04a4504b062bb9c43b15aa468dbe87642e736c3439c",
+  "injections": true,
+  "source": "switch name\n    case 'alpha'\n        x = 1;\n    case {'beta', 'gamma'}\n        x = 2;\n    case 3\n        x = 3;\n    otherwise\n        disp('none')\nend\nswitch case 'inline'\nend\n",
+  "themes": {
+    "github-dark": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 6,
+            "text": "switch",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "keyword.control.switch.matlab"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 11,
+            "text": " name",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 8,
+            "text": "case",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "keyword.control.case.matlab"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": " ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.begin.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 16,
+            "text": "alpha'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 12,
+            "text": "        x = ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "1",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "constant.numeric.matlab"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": ";",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 8,
+            "text": "case",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "keyword.control.case.matlab"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": " ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "{",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.begin.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 15,
+            "text": "beta",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.end.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 18,
+            "text": ", ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.begin.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 24,
+            "text": "gamma",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.end.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": "}",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 12,
+            "text": "        x = ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "2",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "constant.numeric.matlab"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": ";",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 8,
+            "text": "case",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "keyword.control.case.matlab"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": " ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "3",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "constant.numeric.matlab"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 12,
+            "text": "        x = ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "3",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "constant.numeric.matlab"
+            ],
+            "color": "#79B8FF",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": ";",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.otherwise.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 13,
+            "text": "otherwise",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.otherwise.matlab",
+              "keyword.control.otherwise.matlab"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 12,
+            "text": "        disp",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "(",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.begin.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 18,
+            "text": "none",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "string.quoted.single.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.end.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": ")",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 3,
+            "text": "end",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "keyword.control.end.switch.matlab"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 6,
+            "text": "switch",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "keyword.control.switch.matlab"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 7,
+            "text": " ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 11,
+            "text": "case",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "keyword.control.case.matlab"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": " ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#E1E4E8",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.begin.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 20,
+            "text": "inline'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab"
+            ],
+            "color": "#9ECBFF",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 3,
+            "text": "end",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "keyword.control.end.switch.matlab"
+            ],
+            "color": "#F97583",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    },
+    "github-light": {
+      "tokens": [
+        [
+          {
+            "start": 0,
+            "end": 6,
+            "text": "switch",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "keyword.control.switch.matlab"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 11,
+            "text": " name",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 8,
+            "text": "case",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "keyword.control.case.matlab"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": " ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.begin.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 16,
+            "text": "alpha'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 12,
+            "text": "        x = ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "1",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "constant.numeric.matlab"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": ";",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 8,
+            "text": "case",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "keyword.control.case.matlab"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": " ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "{",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 10,
+            "end": 11,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.begin.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 15,
+            "text": "beta",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 15,
+            "end": 16,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.end.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 16,
+            "end": 18,
+            "text": ", ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.begin.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 24,
+            "text": "gamma",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 24,
+            "end": 25,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.end.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 25,
+            "end": 26,
+            "text": "}",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 12,
+            "text": "        x = ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "2",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "constant.numeric.matlab"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": ";",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 8,
+            "text": "case",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "keyword.control.case.matlab"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "text": " ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 9,
+            "end": 10,
+            "text": "3",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "constant.numeric.matlab"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 12,
+            "text": "        x = ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "3",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "constant.numeric.matlab"
+            ],
+            "color": "#005CC5",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": ";",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 4,
+            "text": "    ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.otherwise.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 4,
+            "end": 13,
+            "text": "otherwise",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.otherwise.matlab",
+              "keyword.control.otherwise.matlab"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 12,
+            "text": "        disp",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "(",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 14,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.begin.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 14,
+            "end": 18,
+            "text": "none",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "string.quoted.single.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 18,
+            "end": 19,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.end.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 19,
+            "end": 20,
+            "text": ")",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 3,
+            "text": "end",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "keyword.control.end.switch.matlab"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 6,
+            "text": "switch",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "keyword.control.switch.matlab"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 6,
+            "end": 7,
+            "text": " ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 7,
+            "end": 11,
+            "text": "case",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "keyword.control.case.matlab"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "text": " ",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab"
+            ],
+            "color": "#24292E",
+            "fontStyle": 0
+          },
+          {
+            "start": 12,
+            "end": 13,
+            "text": "'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab",
+              "punctuation.definition.string.begin.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          },
+          {
+            "start": 13,
+            "end": 20,
+            "text": "inline'",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "meta.case.matlab",
+              "string.quoted.single.matlab"
+            ],
+            "color": "#032F62",
+            "fontStyle": 0
+          }
+        ],
+        [
+          {
+            "start": 0,
+            "end": 3,
+            "text": "end",
+            "scopes": [
+              "source.matlab",
+              "meta.switch.matlab",
+              "keyword.control.end.switch.matlab"
+            ],
+            "color": "#D73A49",
+            "fontStyle": 0
+          }
+        ]
+      ],
+      "html": ""
+    }
+  }
+}

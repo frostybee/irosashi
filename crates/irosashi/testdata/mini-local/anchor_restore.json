@@ -1,0 +1,14 @@
+{
+  "scopeName": "source.test-anchor-restore",
+  "patterns": [
+    {
+      "begin": "(?=a)",
+      "end": "(?!\\G)",
+      "name": "outer.test",
+      "patterns": [
+        {"begin": "a+\\s*", "end": "(?!b)", "name": "inner.test", "patterns": [{"match": "b", "name": "b.test"}]}
+      ]
+    },
+    {"match": "x", "name": "x.test"}
+  ]
+}

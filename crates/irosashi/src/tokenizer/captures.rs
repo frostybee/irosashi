@@ -1,7 +1,7 @@
 use std::mem;
 use std::sync::Arc;
 
-use crate::grammar::{Captures, Grammar, Rule, RuleId, resolve_scope_backrefs};
+use crate::grammar::{Captures, Grammar, RuleId, resolve_scope_backrefs};
 use crate::scope::ScopeListId;
 use crate::tokenizer::line::{LineCtx, TokenBuilder, extract_capture_texts, run_line};
 use crate::tokenizer::state::{RuleRef, StackFrame, WorkStack};
@@ -28,6 +28,8 @@ pub(crate) fn handle_captures(
     };
     out.produce(capture_start, scopes);
 
+    // Read once: a retokenized capture runs its own line loop, which changes it.
+    let first_line = cx.first_line;
     let mut local_stack: Vec<(ScopeListId, usize)> = Vec::new();
     let mut texts: Option<Vec<&str>> = None;
 
@@ -71,9 +73,7 @@ pub(crate) fn handle_captures(
             capture_scopes = cx.interner.push_names(capture_scopes, name);
         }
 
-        if let Some(patterns) = rule.patterns
-            && has_patterns(grammar, patterns)
-        {
+        if let Some(patterns) = rule.patterns {
             let mut retok_scopes = scopes;
             if let Some(name) = &resolved_name {
                 retok_scopes = cx.interner.push_names(retok_scopes, name);
@@ -86,6 +86,7 @@ pub(crate) fn handle_captures(
                 retok_scopes,
                 start,
                 end,
+                first_line && start == 0,
                 out,
                 depth,
             );
@@ -105,15 +106,10 @@ pub(crate) fn handle_captures(
     }
 }
 
-fn has_patterns(grammar: &Grammar, rule: RuleId) -> bool {
-    match grammar.rule(rule) {
-        Rule::Collection { patterns, .. } => !patterns.is_empty(),
-        _ => true,
-    }
-}
-
 /// Tokenizes `scan[start..end]` with a capture's nested patterns. The line is
 /// truncated, not sliced, so offsets stay absolute and lookbehind sees the prefix.
+/// Unlike a line, the truncated text gets no newline: vscode-textmate searches the
+/// substring up to the capture's end, so a pattern looking past it sees the end.
 #[allow(clippy::too_many_arguments)]
 fn retokenize_capture(
     cx: &mut LineCtx<'_>,
@@ -123,6 +119,7 @@ fn retokenize_capture(
     scopes: ScopeListId,
     start: usize,
     end: usize,
+    is_first_line: bool,
     out: &mut TokenBuilder,
     depth: usize,
 ) {
@@ -136,7 +133,6 @@ fn retokenize_capture(
     let mut buf = mem::take(&mut cx.scan_bufs[next]);
     buf.clear();
     buf.push_str(&scan[..end]);
-    buf.push('\n');
 
     let mut stack = WorkStack::root(StackFrame {
         rule: RuleRef::new(Arc::clone(grammar), patterns),
@@ -149,7 +145,15 @@ fn retokenize_capture(
     let mut sub = TokenBuilder::new(start);
     let outer_generation = cx.generation;
     let result = run_line(
-        cx, &buf, end, &mut stack, &mut sub, start, false, next, false,
+        cx,
+        &buf,
+        end,
+        &mut stack,
+        &mut sub,
+        start,
+        is_first_line,
+        next,
+        false,
     );
     cx.generation = outer_generation;
     cx.scan_bufs[next] = buf;

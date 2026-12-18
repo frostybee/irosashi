@@ -44,6 +44,21 @@ Token output changes for the grammars and themes that changed upstream (see Chan
 
 ### Fixed
 
+- **Popping a rule restores the parent's `\G` anchor** (`irosashi`): when a `begin` rule ended,
+  the `\G` anchor was set to where that rule began its content. vscode-textmate restores the
+  anchor that was in force before the rule was pushed, so an `end` pattern like `(?!\G)` in the
+  parent can match right after the child closes. Swift is the visible case: in `class Residence:
+  [Room]`, the `]` was scoped as part of an inherited class.
+- **A retokenized capture ends where the capture ends** (`irosashi`): a capture with `patterns`
+  was retokenized on the line cut at the capture's end plus a newline. vscode-textmate adds no
+  newline there, so a pattern that looks past the capture sees the end of the text. MATLAB is
+  the visible case: in `case 'alpha'`, the closing quote was scoped as string punctuation, where
+  vscode-textmate keeps it as string content.
+- **Captures follow vscode-textmate in four more places** (`irosashi`): a capture written as a
+  string (`"1": "name"`) or a number adds no scope, it only starts a token (Racket uses the
+  string form); a capture with `"patterns": []` is retokenized, which hides captures nested
+  inside it; a capture retokenized from the start of the first line can match `\A`; and
+  injections apply inside a retokenized capture.
 - **Includes resolve as in vscode-textmate** (`irosashi`): a `#name` include was looked up
   in the repositories around the place the rule is written. vscode-textmate compiles a rule
   once, the first time a walk from the grammar root reaches it, and looks the name up in the

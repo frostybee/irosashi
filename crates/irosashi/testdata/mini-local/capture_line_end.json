@@ -1,0 +1,15 @@
+{
+  "scopeName": "source.test-capture-line-end",
+  "patterns": [
+    {"match": "(k)(.*)$", "captures": {"1": {"name": "k.test"}, "2": {"patterns": [{"include": "#str"}]}}},
+    {"match": "(n)(.*\\n)", "captures": {"1": {"name": "n.test"}, "2": {"patterns": [{"include": "#str"}]}}}
+  ],
+  "repository": {
+    "str": {
+      "begin": "'", "end": "'(?=\\s)",
+      "beginCaptures": {"0": {"name": "punctuation.begin.test"}},
+      "endCaptures": {"0": {"name": "punctuation.end.test"}},
+      "name": "string.test"
+    }
+  }
+}

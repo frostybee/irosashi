@@ -28,6 +28,9 @@ pub(crate) struct LineCtx<'s> {
     pub stats: &'s mut SessionStats,
     pub resolver: &'s dyn GrammarResolver,
     pub base: &'s Arc<Grammar>,
+    /// Whether the match being handled was searched as the first line. A capture
+    /// retokenized from position 0 inherits it, so `\A` can match there.
+    pub first_line: bool,
 }
 
 impl LineCtx<'_> {
@@ -105,9 +108,10 @@ fn resolve_scope_name<'n>(
     std::borrow::Cow::Owned(resolve_scope_backrefs(name, &texts).into_owned())
 }
 
-/// Tokenizes `scan` (a line plus its sentinel newline) from `start`, mutating `stack`
-/// and emitting into `out`. `token_end` is the bare line length. `top_level` is
-/// false during capture retokenization, which skips while checks and injections.
+/// Tokenizes `scan` from `start`, mutating `stack` and emitting into `out`. For a
+/// line, `scan` is the line plus its sentinel newline and `token_end` the bare line
+/// length. `top_level` is false during capture retokenization, where `scan` is the
+/// line cut at the capture's end and while conditions are not checked.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run_line(
     cx: &mut LineCtx<'_>,
@@ -167,12 +171,10 @@ pub(crate) fn run_line(
             cx.memo
                 .search(set_id, scan, cx.generation, pos, options, cx.capture_buf)?;
 
-        let injection = if top_level {
-            match_injections(cx, stack.scopes(), scan, pos, options)
-        } else {
-            None
-        };
+        // Injections apply inside a retokenized capture too, as in vscode-textmate.
+        let injection = match_injections(cx, stack.scopes(), scan, pos, options);
 
+        cx.first_line = is_first_line;
         let Some((m, entry)) = pick_best_match(grammar_match, injection) else {
             if pos < token_end {
                 out.produce(token_end, stack.scopes());
@@ -218,6 +220,7 @@ pub(crate) fn run_line(
                             stack,
                             out,
                             pos,
+                            anchor_position,
                             captured_eol,
                             depth,
                         );
@@ -297,6 +300,7 @@ fn check_while_conditions(
 
         let (capture_start, capture_end) = m.range();
         out.produce(capture_start, scopes);
+        cx.first_line = *is_first_line;
         if let Rule::BeginWhile { while_captures, .. } = rule.grammar.rule(rule.rule)
             && !while_captures.is_empty()
         {
@@ -363,6 +367,7 @@ fn handle_begin_rule(
     stack: &mut WorkStack,
     out: &mut TokenBuilder,
     pos: usize,
+    anchor_position: Option<usize>,
     captured_eol: bool,
     depth: usize,
 ) {
@@ -458,7 +463,9 @@ fn handle_begin_rule(
             while_pattern,
             begin_captured_eol: captured_eol,
         },
-        anchor_position: Some(m.end()),
+        // The anchor in force before the push, as vscode-textmate stores it: popping
+        // the rule restores the parent's anchor, not this rule's begin end.
+        anchor_position,
         enter_position: Some(pos),
         set: None,
     });

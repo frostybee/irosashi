@@ -38,7 +38,9 @@ pub(crate) struct RawRule {
     pub end_captures: RawCaptures,
     #[serde(deserialize_with = "de_captures")]
     pub while_captures: RawCaptures,
-    pub patterns: Vec<RawRule>,
+    /// `None` when the key is absent. vscode-textmate tells the two apart: an empty
+    /// list still makes a capture retokenize, and still hides a sibling `include`.
+    pub patterns: Option<Vec<RawRule>>,
     #[serde(deserialize_with = "de_repository")]
     pub repository: RawRepository,
     #[serde(deserialize_with = "de_bool_or_int")]
@@ -84,12 +86,12 @@ fn de_captures<'de, D: Deserializer<'de>>(deserializer: D) -> Result<RawCaptures
 
 fn capture_rule(value: Value) -> Option<RawRule> {
     match value {
-        Value::String(name) => Some(RawRule {
-            name: Some(name),
-            ..RawRule::default()
-        }),
         Value::Object(_) => serde_json::from_value(value).ok(),
-        _ => None,
+        // vscode-textmate throws on reading a property of null.
+        Value::Null => None,
+        // vscode-textmate reads `.name` of the value, which a string, a number or an
+        // array does not have: the capture cuts a token but adds no scope.
+        _ => Some(RawRule::default()),
     }
 }
 
@@ -105,7 +107,7 @@ fn de_repository<'de, D: Deserializer<'de>>(deserializer: D) -> Result<RawReposi
                         .filter_map(|item| serde_json::from_value(item).ok())
                         .collect();
                     Some(RawRule {
-                        patterns,
+                        patterns: Some(patterns),
                         ..RawRule::default()
                     })
                 }

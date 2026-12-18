@@ -34,5 +34,5 @@ Every fixture here must be byte-identical (`cargo test -p irosashi-fidelity regr
 
 `anchors-and-captures.config.json`, with its samples under `samples/anchors-and-captures/`,
 pins the `\G` anchor restored when a rule ends (Swift inheritance clauses), a retokenized
-capture that ends before the newline (MATLAB `case` lines) and captures written as strings
-(Racket `|...|` identifiers).
+capture that ends before the newline (MATLAB `case` lines), captures written as strings
+(Racket `|...|` identifiers) and a Razor injection reached first inside a retokenized capture.

@@ -121,6 +121,15 @@ impl Parser {
         if let Some(include) = include
             && (in_pattern_list || (match_.is_none() && begin.is_none() && raw.patterns.is_none()))
         {
+            // Outside a list vscode-textmate compiles the include with the rule's own
+            // repository merged in, so a local key shadows the outer one.
+            if !in_pattern_list && !raw.repository.0.is_empty() {
+                let only = RawRule {
+                    include: Some(include.to_owned()),
+                    ..RawRule::default()
+                };
+                return self.parse_collection(std::slice::from_ref(&only), &raw.repository);
+            }
             let id = self.reserve();
             self.rules[id.index()] = Rule::Include(Include::parse(include));
             return id;
@@ -406,6 +415,33 @@ mod tests {
         assert!(matches!(g.rule(root[0]), Rule::Noop));
         assert!(matches!(g.rule(root[1]), Rule::Noop));
         assert!(matches!(g.rule(root[2]), Rule::Match { .. }));
+    }
+
+    #[test]
+    fn an_include_beside_a_repository_resolves_in_it_outside_pattern_lists() {
+        let g = grammar(
+            r##"{"scopeName": "source.t", "patterns": [
+                {"include": "#x", "repository": {"x": {"match": "in-list"}}}
+            ], "repository": {
+                "entry": {"include": "#x", "repository": {"x": {"match": "local"}}},
+                "x": {"match": "outer"}
+            }}"##,
+        );
+        let entry = g.repository.get("entry").unwrap();
+        let Rule::Collection {
+            patterns,
+            repository: Some(local),
+        } = g.rule(entry)
+        else {
+            panic!("collection with a local repository")
+        };
+        assert!(matches!(g.rule(patterns[0]), Rule::Include(Include::Local(key)) if key == "x"));
+        assert!(local.get("x").is_some());
+        // Inside a list the include wins and the repository is ignored.
+        assert!(matches!(
+            g.rule(g.root_patterns()[0]),
+            Rule::Include(Include::Local(key)) if key == "x"
+        ));
     }
 
     #[test]

@@ -1,0 +1,23 @@
+{
+  "scopeName": "source.test-rule-dispatch",
+  "patterns": [
+    {"include": "#as-match"},
+    {"include": "#as-begin"},
+    {"include": "#as-empty"},
+    {"include": "#as-local"},
+    {"begin": "l\\(", "end": "\\)", "name": "list.test", "patterns": [{"include": "#word", "match": "m", "name": "listmatch.test"}]},
+    {"match": "w", "name": "plain.word.test"}
+  ],
+  "repository": {
+    "as-match": {"include": "#word", "match": "m", "name": "entry.match.test"},
+    "as-begin": {"include": "#word", "begin": "b\\(", "end": "\\)", "name": "entry.begin.test"},
+    "as-empty": {"include": "#zed", "patterns": []},
+    "as-local": {"include": "#local", "repository": {"local": {"match": "q", "name": "local.q.test"}}},
+    "local": {"match": "q", "name": "outer.q.test"},
+    "word": {"match": "w", "name": "word.test"},
+    "zed": {"match": "z", "name": "zed.test"}
+  },
+  "injections": {
+    "L:list.test": {"include": "#zed", "match": "y", "name": "inj.y.test"}
+  }
+}

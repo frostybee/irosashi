@@ -7,6 +7,7 @@
   "grammars": [
     "matlab",
     "racket",
+    "razor",
     "swift"
   ],
   "samplesDir": "../../../iro/crates/irosashi-fidelity/testdata/regressions/samples/anchors-and-captures",

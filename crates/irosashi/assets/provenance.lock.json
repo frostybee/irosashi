@@ -2,7 +2,7 @@
   "version": 1,
   "nuri": {
     "module": "github.com/frostybee/nuri",
-    "commit": "22cf01801f2e5be264a55a4c7e0d802c9bbe20ef"
+    "commit": "d805b9c8915230a72efe43051ef711897ef0e4ec"
   },
   "submodules": {
     "grammars-themes": {
@@ -347,11 +347,15 @@
     "vitesse-light.json": "sha256:4e54839a2cdb4faff5403fc95215f580f49e2fabb430cf5a154ed697f366f9b7"
   },
   "mini": {
+    "anchor_restore.json": "sha256:70a2b55e5432b65d35343d793d13403f1688d45cf20f78d66b6653af97dd409a",
     "begin_empty.json": "sha256:38ee6f8a1183088afd5db762e920036c2e651171475201d200362a800adec4d6",
     "begin_end.json": "sha256:34eb3489e3a9ecf83d87744537eedbc73101d814d9d97c7f3bedd198864b95ea",
     "begin_end_backref.json": "sha256:93c71cf7ed1d72251de1c2b249ae3acd341a2c629351c1cf788289ce1531a78f",
     "begin_while_eol.json": "sha256:42df1990a362b14187145e0758a8cc30eda2add78f14a4d3cd06ef22a10ba295",
     "begin_while_no_eol.json": "sha256:fdb4347a771ede6d2d2321c028f40248b9d7715098603387d20af42c5d12dc50",
+    "capture_edge.json": "sha256:39344a957a596d81c811cde9bb80d4507a8bc968ed16fc6fa1d1e5631cd27257",
+    "capture_injection.json": "sha256:9d38cd3b59b0393834edaf9ac9dbc219d958367f1edaab9dc94d224b6c547848",
+    "capture_line_end.json": "sha256:5eafd2954fc2dd1f7c7683e34d22f5524aa88c87ac14c0b43f1fac3b66c34e05",
     "empty_rules.json": "sha256:4f42dd498b61948f6172d09d6c9cbb0a2bd206cc3b6f7a71433f92c56adaad5d",
     "g_anchor.json": "sha256:b4e29e955e255a437476e3b20502dc906ec6f39db810da9eb36bc96fd757f0a2",
     "injection_begin_end.json": "sha256:7af1a013d005992aaadbd957b2df6eb8918bc554dccb00d475d0fa2d902ac957",
@@ -363,6 +367,8 @@
     "injection_star_selector.json": "sha256:f63fdea58af40a9397931bc12df14bceb4c48a8b56ba8e0d4f3d6828b6660747",
     "match_only.json": "sha256:99850a6f51c13cadbc66301cdc3e566e1fc3a46a25d36490d9ae64637c76da19",
     "overlapping_captures.json": "sha256:4b543fb8e8b7e746f970b62de988a2804ad89202b3cb3adf40ec662820f0e4a6",
+    "repository_binding.json": "sha256:39e6364524234949e6921ad6cb0454464fa61ad4e1175a38215cdb4c1df7b382",
+    "rule_dispatch.json": "sha256:54826750b61d82f1589174ee64d76fc82ab09bb5a3adeb9731f9a47b56aedd07",
     "z_anchor.json": "sha256:56b296a413842d25eb05b9d1b9558cda73bb2c2af7a6bfef41bd5bedd06c8b12"
   },
   "golden": {

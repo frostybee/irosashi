@@ -365,6 +365,42 @@ fn render(session: &Session, line: &Line<'_>) -> Vec<String> {
 
 // Expected tokens are vscode-textmate's own output for this grammar and input.
 #[test]
+fn rules_outside_pattern_lists_dispatch_as_vscode_textmate() {
+    let mut s = session("rule_dispatch.json");
+    let lines = tokenize(&mut s, "m w b( w ) z q\nl( m w y z )");
+    // Outside a `patterns` list, `match`, `begin` and a `patterns` key win over
+    // `include`, and an include resolves in the rule's own repository first.
+    assert_eq!(
+        render(&s, &lines[0]),
+        [
+            "m:entry.match.test",
+            " :-",
+            "w:plain.word.test",
+            " :-",
+            "b(:entry.begin.test",
+            " w :entry.begin.test",
+            "):entry.begin.test",
+            " z :-",
+            "q:local.q.test"
+        ]
+    );
+    // Inside a `patterns` list the include wins; an injection rule is outside one.
+    assert_eq!(
+        render(&s, &lines[1]),
+        [
+            "l(:list.test",
+            " m :list.test",
+            "w:list.test word.test",
+            " :list.test",
+            "y:list.test inj.y.test",
+            " z :list.test",
+            "):list.test"
+        ]
+    );
+}
+
+// Expected tokens are vscode-textmate's own output for this grammar and input.
+#[test]
 fn popping_a_rule_restores_the_anchor_of_its_parent() {
     let mut s = session("anchor_restore.json");
     let lines = tokenize(&mut s, "aa] x\naab x\naa x");

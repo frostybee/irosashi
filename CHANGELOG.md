@@ -44,6 +44,10 @@ Token output changes for the grammars and themes that changed upstream (see Chan
 
 ### Fixed
 
+- **An `include` beside a `repository` resolves in it** (`irosashi`): outside a `patterns` list,
+  a rule with both `include` and `repository` looked the include up in the outer repositories.
+  vscode-textmate merges the rule's own repository in first, so a key defined there wins. No
+  bundled grammar has such a rule.
 - **Popping a rule restores the parent's `\G` anchor** (`irosashi`): when a `begin` rule ended,
   the `\G` anchor was set to where that rule began its content. vscode-textmate restores the
   anchor that was in force before the rule was pushed, so an `end` pattern like `(?!\G)` in the

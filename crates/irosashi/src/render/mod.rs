@@ -9,6 +9,7 @@ mod style_class;
 pub mod svg;
 pub mod transformer;
 pub mod transformers;
+pub mod typst;
 
 use crate::token::TokensResult;
 
@@ -20,6 +21,7 @@ pub use plaintext::PlainTextRenderer;
 pub use style_class::StyleClassMap;
 pub use svg::{SvgOptions, SvgRenderer};
 pub use transformer::{SpanContext, Transformer};
+pub use typst::{TypstOptions, TypstRenderer};
 
 /// A minimal output tree shared by renderers. Attributes keep insertion order; the
 /// renderer that builds the tree decides the order it wants serialized.

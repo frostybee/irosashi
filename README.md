@@ -62,7 +62,7 @@ Shiki 4.4.3 on generated goldens. See [FIDELITY.md](https://github.com/frostybee
 The workspace has four crates:
 
 - `irosashi`: tokenizer, grammar compiler, theme resolution, token APIs, renderers (HTML, ANSI,
-  SVG, JSON, plain text).
+  SVG, Typst, JSON, plain text).
 - `kazari-rs`: presentation layer (fence meta, transformers, line numbers, markers, decorated
   HTML, Typst output, `kazari.config.yaml`) on a pluggable `Highlighter`: `irosashi` by
   default, or `syntect` for sites that already render with syntect. It has its own
@@ -105,7 +105,7 @@ Shiki is the right choice. Where Irosashi earns its place:
 
 - **Full TextMate grammar engine:** begin/end, begin/while, captures, backreferences, injections,
   nested grammars, `$self`/`$base`/`#repo` includes, `\G` anchoring
-- **Six output formats:** HTML, ANSI terminal, SVG, JSON, plain text, raw tokens
+- **Seven output formats:** HTML, ANSI terminal, SVG, Typst, JSON, plain text, raw tokens
 - **Multi-theme mode:** tokenize once, resolve several themes as CSS variables or a single
   `light-dark()` declaration
 - **Per-line session API:** incremental tokenization with an explicit `StateStack` handle
@@ -193,6 +193,7 @@ fn code_to_html(&self, code: &str, opts: &CodeToHtmlOptions) -> Result<String, E
 fn code_to_html_with(&self, code: &str, opts: &CodeToHtmlOptions, renderer: &mut HtmlRenderer) -> Result<String, Error>
 fn code_to_ansi(&self, code: &str, opts: &CodeToAnsiOptions) -> Result<String, Error>
 fn code_to_svg(&self, code: &str, opts: &CodeToSvgOptions) -> Result<String, Error>
+fn code_to_typst(&self, code: &str, opts: &CodeToTypstOptions) -> Result<String, Error>
 fn code_to_json(&self, code: &str, opts: &CodeToJsonOptions) -> Result<String, Error>
 fn code_to_plaintext(&self, code: &str, lang: &str) -> Result<String, Error>
 fn session(&self, lang: &str) -> Result<Session, Error>
@@ -207,6 +208,7 @@ CodeToHtmlOptions   { tokens, themes: BTreeMap<String, String>, html: HtmlOption
 CodeToAnsiOptions   { tokens, ansi: AnsiOptions }
                     // AnsiOptions::new(color_depth).with_token_backgrounds(bool)
 CodeToSvgOptions    { tokens, svg: SvgOptions { font_family, font_size, line_height, pad_x, pad_y, tab_width, corner_radius, show_background } }
+CodeToTypstOptions  { tokens, typst: TypstOptions { font, size, tab_width, background } }
 CodeToJsonOptions   { tokens, themes, indent }
 
 HtmlOptions  { dialect, escape, class_prefix, var_prefix, pre_class, code_class, pre_attrs, code_attrs, default_color }
@@ -364,6 +366,24 @@ let svg = highlighter.code_to_svg(code, &CodeToSvgOptions {
     svg: SvgOptions { font_size: 16.0, corner_radius: 12.0, ..Default::default() },
 })?;
 ```
+
+### Typst Output
+
+`code_to_typst` returns Typst markup that compiles on its own: paste it into a `.typ` file or
+write it next to your document and `#include` it. It needs no preamble and no package.
+
+```rust
+use irosashi::CodeToTypstOptions;
+
+let mut options = CodeToTypstOptions::new("rust", "github-dark");
+options.typst.size = Some("9pt".to_owned());
+let typst = highlighter.code_to_typst(code, &options)?;
+```
+
+The code is set in DejaVu Sans Mono, which the Typst compiler bundles, on a block filled with
+the theme background. Set `typst.background = false` to leave the block unfilled, and
+`typst.font` to another family (an empty string keeps the document's font). For line numbers,
+markers and titles in Typst, use `kazari-rs`.
 
 ### Per-Line Tokenization
 

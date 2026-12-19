@@ -1,6 +1,6 @@
 ---
 title: Irosashi
-description: "Rust port of Shiki, pure Rust, 237/237 grammar fidelity, and six output formats."
+description: "Rust port of Shiki, pure Rust, 237/237 grammar fidelity, and seven output formats."
 sidebar:
   order: 0
   label: "Introduction"
@@ -9,7 +9,7 @@ sidebar:
 
 Irosashi is a Rust port of [Shiki](https://shiki.style), the TextMate grammar-based syntax highlighter used by VS Code. It runs [Ferroni](https://crates.io/crates/ferroni), a pure Rust port of the [Oniguruma](https://github.com/kkos/oniguruma) regex engine, and produces output byte-identical to `vscode-textmate` on 237 of 237 tested grammars across both `github-dark` and `github-light` (474 of 474 grammar/theme pairs).
 
-260 languages, 65 VS Code themes, six output formats (HTML, ANSI, SVG, JSON, plain text, raw tokens), and a per-line tokenizer for editors, with no Node, browser or WASM runtime.
+260 languages, 65 VS Code themes, seven output formats (HTML, ANSI, SVG, Typst, JSON, plain text, raw tokens), and a per-line tokenizer for editors, with no Node, browser or WASM runtime.
 
 ## When to use Irosashi
 
@@ -21,7 +21,7 @@ Irosashi is for Rust programs that need Shiki-quality highlighting without a Jav
 
 **Pure Rust engine:** The regex engine is Ferroni, Oniguruma ported to Rust, running in-process. Each pattern is compiled once per process and shared by every session. No WASM binary, no subprocess, no pool of instances, no C compiler.
 
-**Six output formats:** `code_to_html` (two dialects), `code_to_ansi` (8/16/256/truecolor), `code_to_svg`, `code_to_json`, `code_to_plaintext`, and `code_to_tokens` for raw token access.
+**Seven output formats:** `code_to_html` (two dialects), `code_to_ansi` (8/16/256/truecolor), `code_to_svg`, `code_to_typst`, `code_to_json`, `code_to_plaintext`, and `code_to_tokens` for raw token access.
 
 **Two HTML dialects:** Irosashi's own output uses `.iro` classes and `--iro-*` CSS variables. The Shiki preset uses `shiki` classes, `--shiki-*` variables, and hast escaping. Switch with `CodeToHtmlOptions::new("rust", "github-dark").shiki()`.
 

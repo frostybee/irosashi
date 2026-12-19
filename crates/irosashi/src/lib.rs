@@ -42,14 +42,14 @@ mod error;
 pub use error::Error;
 pub use highlighter::{
     CodeToAnsiOptions, CodeToHtmlOptions, CodeToJsonOptions, CodeToSvgOptions, CodeToTokensOptions,
-    Highlighter, HighlighterBuilder,
+    CodeToTypstOptions, Highlighter, HighlighterBuilder,
 };
 pub use jsonc::jsonc_to_json;
 pub use registry::{AssetSource, Registry, RegistryBuilder, ThemeColors};
 pub use render::{
     AnsiOptions, AnsiRenderer, ColorDepth, DefaultColor, Dialect, Escape, HtmlOptions,
     HtmlRenderer, JsonOptions, JsonRenderer, Node, PlainTextRenderer, Renderer, SpanContext,
-    StyleClassMap, SvgOptions, SvgRenderer, Transformer, transformers,
+    StyleClassMap, SvgOptions, SvgRenderer, Transformer, TypstOptions, TypstRenderer, transformers,
 };
 pub use scope::{ScopeId, ScopeListId};
 pub use theme::{ColorId, FontStyle, Theme, contrast};

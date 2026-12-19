@@ -1,11 +1,11 @@
 ---
 title: Output formats
-description: "Produce HTML, ANSI, SVG, JSON, plain text, or raw tokens from the same tokenization."
+description: "Produce HTML, ANSI, SVG, Typst, JSON, plain text, or raw tokens from the same tokenization."
 sidebar:
   order: 1
 ---
 
-Irosashi tokenizes once and renders to six formats. Each format has its own `code_to_*` method
+Irosashi tokenizes once and renders to seven formats. Each format has its own `code_to_*` method
 on `Highlighter` and its own options struct. Every options struct has a `::new(lang, theme)`
 constructor that fills in defaults.
 
@@ -128,6 +128,39 @@ let svg = hl.code_to_svg("fn main() {}", &CodeToSvgOptions {
 
 `SvgOptions` controls font family, font size, line height, padding, tab width, corner radius,
 and whether to draw the background rectangle.
+
+## Typst
+
+`code_to_typst` returns Typst markup for one code block. The markup compiles on its own, with
+no preamble and no package: paste it into a `.typ` file, or write it to a file and `#include`
+it from your document.
+
+```rust
+use irosashi::CodeToTypstOptions;
+
+let mut options = CodeToTypstOptions::new("rust", "github-dark");
+options.typst.size = Some("9pt".to_owned());
+let typst = hl.code_to_typst("fn main() {}", &options)?;
+```
+
+`TypstOptions` has four fields:
+
+| Field | Default | Effect |
+|---|---|---|
+| `font` | `"DejaVu Sans Mono"` | Font family for the code. The Typst compiler bundles the default. An empty string keeps the document's font. |
+| `size` | `None` | Text size as a Typst length, such as `9pt` or `0.9em`. A value that is not a number followed by `pt`, `mm`, `cm`, `in` or `em` is ignored. |
+| `tab_width` | `4` | Spaces written for a tab. |
+| `background` | `true` | Fills the block with the theme background. With `false`, the code sits on the page background, so pick a theme that reads on it. |
+
+Every token is written as a Typst string, so characters such as `#`, `$`, `*` and `[` in the
+source are never read as markup. Token backgrounds, bold, italic, underline and strikethrough
+from the theme are kept.
+
+`TypstOptions` is `#[non_exhaustive]`: start from `TypstOptions::default()` or
+`CodeToTypstOptions::new` and set fields, not a struct literal.
+
+This is the plain mapping from tokens to Typst. For line numbers, line and inline markers,
+titles and diffs in Typst, use the Typst renderer of `kazari-rs`.
 
 ## JSON
 

@@ -7,7 +7,7 @@ use crate::regex::RegexStore;
 use crate::registry::{AssetSource, PLAINTEXT_NAMES, Registry, RegistryBuilder, ThemeColors};
 use crate::render::{
     AnsiOptions, AnsiRenderer, DefaultColor, HtmlOptions, HtmlRenderer, JsonOptions, JsonRenderer,
-    PlainTextRenderer, Renderer, SvgOptions, SvgRenderer,
+    PlainTextRenderer, Renderer, SvgOptions, SvgRenderer, TypstOptions, TypstRenderer,
 };
 use crate::scope::ScopeListId;
 use crate::theme::Theme;
@@ -105,6 +105,22 @@ impl CodeToSvgOptions {
         Self {
             tokens: CodeToTokensOptions::new(lang, theme),
             svg: SvgOptions::default(),
+        }
+    }
+}
+
+/// Options for one `code_to_typst` call.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CodeToTypstOptions {
+    pub tokens: CodeToTokensOptions,
+    pub typst: TypstOptions,
+}
+
+impl CodeToTypstOptions {
+    pub fn new(lang: &str, theme: &str) -> Self {
+        Self {
+            tokens: CodeToTokensOptions::new(lang, theme),
+            typst: TypstOptions::default(),
         }
     }
 }
@@ -447,6 +463,12 @@ impl Highlighter {
     pub fn code_to_svg(&self, code: &str, options: &CodeToSvgOptions) -> Result<String, Error> {
         let result = self.code_to_tokens(code, &options.tokens)?;
         Ok(SvgRenderer.render(&result, &options.svg))
+    }
+
+    /// Tokenizes and renders `code` as Typst markup that compiles on its own.
+    pub fn code_to_typst(&self, code: &str, options: &CodeToTypstOptions) -> Result<String, Error> {
+        let result = self.code_to_tokens(code, &options.tokens)?;
+        Ok(TypstRenderer.render(&result, &options.typst))
     }
 
     /// Tokenizes `code` and serializes the result as JSON.

@@ -1,0 +1,12 @@
+---
+source: crates/irosashi/tests/typst.rs
+expression: out
+---
+#block(fill: rgb("#fff"), inset: 8pt, radius: 4pt, width: 100%)[
+#set text(fill: rgb("#24292e"), font: "DejaVu Sans Mono", ligatures: false, hyphenate: false)
+#set par(justify: false)
+#text(fill: rgb("#6a737d"), "/// Adds one.")#linebreak()
+#text(fill: rgb("#d73a49"), "fn")#" "#text(fill: rgb("#6f42c1"), "add_one")#"(x"#text(fill: rgb("#d73a49"), ":")#" "#text(fill: rgb("#6f42c1"), "i32")#") "#text(fill: rgb("#d73a49"), "->")#" "#text(fill: rgb("#6f42c1"), "i32")#" {"#linebreak()
+#"    "#text(fill: rgb("#d73a49"), "let")#" s "#text(fill: rgb("#d73a49"), "=")#" "#text(fill: rgb("#032f62"), "\"a ")#text(fill: rgb("#005cc5"), "\\\"")#text(fill: rgb("#032f62"), "quoted")#text(fill: rgb("#005cc5"), "\\\"")#text(fill: rgb("#032f62"), " #hash $dollar [bracket]\"")#";"#linebreak()
+#"    x "#text(fill: rgb("#d73a49"), "+")#" "#text(fill: rgb("#005cc5"), "1")#" "#text(fill: rgb("#6a737d"), "// tab-indented")#linebreak()
+#"}"]

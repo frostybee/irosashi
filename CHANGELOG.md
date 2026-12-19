@@ -11,6 +11,11 @@ Token output changes for the grammars and themes that changed upstream (see Chan
 
 ### Added
 
+- **Typst output** (`irosashi`): `Highlighter::code_to_typst`, with `CodeToTypstOptions`,
+  `TypstOptions` and `TypstRenderer`, returns Typst markup for a code block that compiles on
+  its own, with no preamble and no package. Options set the font (DejaVu Sans Mono by
+  default), the size, the tab width and whether the block is filled with the theme
+  background. For line numbers, markers and titles in Typst, `kazari-rs` remains the place.
 - **Three languages** (`irosashi`): `nsis`, `rbs` and `smithy`, from the refreshed upstream
   grammars, for 260 bundled languages. All three are byte-identical to `vscode-textmate`.
 - **Typst highlighting for unknown languages** (`kazari-rs`, `kazari-cli`): with

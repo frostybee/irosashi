@@ -102,6 +102,31 @@ fn all_regexes_compile() {
     );
 }
 
+/// `rewrite_crude_byte_class` exists for one alternative in one grammar. This fails when an
+/// asset sync changes that, in either direction.
+#[test]
+fn only_ahk2_has_the_crude_byte_class() {
+    let needle = r"|[^\\x00-\\xff]";
+    let mut entries: Vec<PathBuf> = fs::read_dir(grammars_dir())
+        .expect("assets/grammars (run sync-assets)")
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|e| e == "json"))
+        .collect();
+    entries.sort();
+    let carriers: Vec<String> = entries
+        .iter()
+        .filter(|path| fs::read_to_string(path).unwrap().contains(needle))
+        .map(|path| path.file_stem().unwrap().to_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(
+        carriers,
+        ["ahk2"],
+        "if empty, the upstream AutoHotkey fix has reached the assets: remove \
+         rewrite_crude_byte_class and keep the ahk2 regression fixture; if another grammar \
+         is listed, it needs a vscode-textmate fixture before the rewrite may apply to it"
+    );
+}
+
 #[test]
 fn all_rule_contexts_compile() {
     let grammars = load_all();

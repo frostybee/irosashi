@@ -40,6 +40,7 @@ cargo run -p irosashi --example ansi -- src/main.rs --depth 256
 | [`tokens_json`](https://github.com/frostybee/irosashi/blob/main/crates/irosashi/examples/tokens_json.rs) | Every token with its scopes and style, or the JSON form with `--json` | Text or JSON |
 | [`html`](https://github.com/frostybee/irosashi/blob/main/crates/irosashi/examples/html.rs) | The Irosashi and Shiki dialects and a dual-theme block on one page | HTML page |
 | [`svg`](https://github.com/frostybee/irosashi/blob/main/crates/irosashi/examples/svg.rs) | A snippet as a standalone SVG image | SVG |
+| [`typst`](https://github.com/frostybee/irosashi/blob/main/crates/irosashi/examples/typst.rs) | A snippet as Typst markup that compiles on its own | Typst |
 
 ## Kazari
 

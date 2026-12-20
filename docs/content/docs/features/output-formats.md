@@ -131,9 +131,9 @@ and whether to draw the background rectangle.
 
 ## Typst
 
-`code_to_typst` returns Typst markup for one code block. The markup compiles on its own, with
-no preamble and no package: paste it into a `.typ` file, or write it to a file and `#include`
-it from your document.
+`code_to_typst` returns Typst markup for one code block in one theme. The markup compiles on
+its own, with no preamble and no package: paste it into a `.typ` file, or write it to a file
+and `#include` it from your document.
 
 ```rust
 use irosashi::CodeToTypstOptions;
@@ -143,24 +143,35 @@ options.typst.size = Some("9pt".to_owned());
 let typst = hl.code_to_typst("fn main() {}", &options)?;
 ```
 
+The result is a block filled with the theme background, with one `text` call per styled run
+and a `linebreak()` between lines:
+
+```typst
+#block(fill: rgb("#24292e"), inset: 8pt, radius: 4pt, width: 100%)[
+#set text(fill: rgb("#e1e4e8"), font: "DejaVu Sans Mono", size: 9pt, ligatures: false, hyphenate: false)
+#set par(justify: false)
+#text(fill: rgb("#f97583"), "fn")#" "#text(fill: rgb("#b392f0"), "main")#"() {}"]
+```
+
+Every token is written as a Typst string, so characters such as `#`, `$`, `*` and `[` in the
+source are never read as markup. Bold, italic, underline, strikethrough and token backgrounds
+from the theme are kept. The `set` rules apply inside the block only, so the rest of your
+document keeps its own font and colours.
+
 `TypstOptions` has four fields:
 
 | Field | Default | Effect |
 |---|---|---|
-| `font` | `"DejaVu Sans Mono"` | Font family for the code. The Typst compiler bundles the default. An empty string keeps the document's font. |
-| `size` | `None` | Text size as a Typst length, such as `9pt` or `0.9em`. A value that is not a number followed by `pt`, `mm`, `cm`, `in` or `em` is ignored. |
-| `tab_width` | `4` | Spaces written for a tab. |
-| `background` | `true` | Fills the block with the theme background. With `false`, the code sits on the page background, so pick a theme that reads on it. |
-
-Every token is written as a Typst string, so characters such as `#`, `$`, `*` and `[` in the
-source are never read as markup. Token backgrounds, bold, italic, underline and strikethrough
-from the theme are kept.
+| `font` | `"DejaVu Sans Mono"` | Font family for the code. The Typst CLI includes the default font. An empty string keeps the document's font. |
+| `size` | `None` | Text size as a Typst length, such as `9pt` or `0.9em`. `None` keeps the document's size. A value that is not a number followed by `pt`, `mm`, `cm`, `in` or `em` is ignored. |
+| `tab_width` | `4` | Number of spaces written for each tab. `0` is treated as `4`. |
+| `background` | `true` | Fills the block with the theme background. With `false`, the block has no fill and the code sits on the page, so use a theme that is readable on your page colour. |
 
 `TypstOptions` is `#[non_exhaustive]`: start from `TypstOptions::default()` or
-`CodeToTypstOptions::new` and set fields, not a struct literal.
+`CodeToTypstOptions::new` and set the fields you need, not a struct literal.
 
-This is the plain mapping from tokens to Typst. For line numbers, line and inline markers,
-titles and diffs in Typst, use the Typst renderer of `kazari-rs`.
+`code_to_typst` adds no line numbers, markers, titles or diff styling. For those in Typst, use
+[Kazari's Typst output](/docs/getting-started/kazari#typst-output).
 
 ## JSON
 

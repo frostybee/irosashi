@@ -369,8 +369,9 @@ let svg = highlighter.code_to_svg(code, &CodeToSvgOptions {
 
 ### Typst Output
 
-`code_to_typst` returns Typst markup that compiles on its own: paste it into a `.typ` file or
-write it next to your document and `#include` it. It needs no preamble and no package.
+`code_to_typst` returns Typst markup for one code block in one theme. The markup compiles on
+its own, with no preamble and no package: paste it into a `.typ` file, or write it to a file
+and `#include` it from your document.
 
 ```rust
 use irosashi::CodeToTypstOptions;
@@ -380,10 +381,10 @@ options.typst.size = Some("9pt".to_owned());
 let typst = highlighter.code_to_typst(code, &options)?;
 ```
 
-The code is set in DejaVu Sans Mono, which the Typst compiler bundles, on a block filled with
-the theme background. Set `typst.background = false` to leave the block unfilled, and
-`typst.font` to another family (an empty string keeps the document's font). For line numbers,
-markers and titles in Typst, use `kazari-rs`.
+The code is set in DejaVu Sans Mono, which the Typst CLI includes, on a block filled with the
+theme background. Set `typst.background = false` to leave the block unfilled, and `typst.font`
+to another family (an empty string keeps the document's font). `code_to_typst` adds no line
+numbers, markers or titles; for those in Typst, use `kazari-rs`.
 
 ### Per-Line Tokenization
 
@@ -594,7 +595,7 @@ giallo.
 - HTML rendering with the `<pre><code><span>` structure, multi-theme CSS variable emission, and
   a style-to-class mode
 - The transformer pipeline matching `@shikijs/transformers` (notation, meta, whitespace)
-- ANSI rendering with 8/16/256/truecolor depth; SVG, JSON and plain-text output
+- ANSI rendering with 8/16/256/truecolor depth; SVG, Typst, JSON and plain-text output
 
 ### What differs
 
@@ -648,6 +649,7 @@ cargo run -p irosashi --example transformers > transformers.html      # built-in
 cargo run -p irosashi --example tokens_json                           # tokens with scopes, or --json
 cargo run -p irosashi --example html > demo.html                      # both dialects and a dual-theme block
 cargo run -p irosashi --example svg > example-output.svg              # the README image
+cargo run -p irosashi --example typst > block.typ                     # Typst markup, then: typst compile block.typ
 cargo run -p kazari-rs --example demo > demo.html                     # decorated HTML: toolbar, collapse, output panel, theme toggle
 cargo run -p kazari-rs --example config_file > config.html            # engine built from kazari.config.yaml
 cargo run -p kazari-rs --example demo_typst > demo.typ && typst compile demo.typ
@@ -770,7 +772,7 @@ None of these are linked into the library.
 
 Engine complete. Ferroni (pure Rust Oniguruma), grammar compiler, tokenizer, theme
 resolution, embedded assets (260 grammars, 65 themes), the fidelity gate, and HTML output in
-two dialects plus ANSI, SVG, JSON and plain text. All 237 grammars are byte-identical to
+two dialects plus ANSI, SVG, Typst, JSON and plain text. All 237 grammars are byte-identical to
 `vscode-textmate` (474 of 474 grammar/theme pairs); the Shiki HTML preset is byte-identical to
 Shiki 4.4.3 on generated goldens.
 

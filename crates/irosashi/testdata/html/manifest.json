@@ -199,6 +199,117 @@
         "light": "min-light"
       },
       "default_color": "light"
+    },
+    {
+      "name": "text__github-dark",
+      "lang": "text",
+      "source": "first  line\n\n    <indented> & \"quoted\"\n\tlast",
+      "theme": "github-dark"
+    },
+    {
+      "name": "txt__github-light",
+      "lang": "txt",
+      "source": "first  line\n\n    <indented> & \"quoted\"\n\tlast",
+      "theme": "github-light"
+    },
+    {
+      "name": "plaintext__themes",
+      "lang": "plaintext",
+      "source": "first  line\n\n    <indented> & \"quoted\"\n\tlast",
+      "themes": {
+        "dark": "github-dark",
+        "light": "github-light"
+      },
+      "default_color": "light"
+    },
+    {
+      "name": "text__themes-nodefault",
+      "lang": "text",
+      "source": "first  line\n\n    <indented> & \"quoted\"\n\tlast",
+      "themes": {
+        "dark": "github-dark",
+        "light": "github-light"
+      },
+      "default_color": false
+    },
+    {
+      "name": "text__themes-lightdark",
+      "lang": "text",
+      "source": "first  line\n\n    <indented> & \"quoted\"\n\tlast",
+      "themes": {
+        "dark": "github-dark",
+        "light": "github-light"
+      },
+      "default_color": "light-dark()"
+    },
+    {
+      "name": "text__empty",
+      "lang": "text",
+      "source": "",
+      "theme": "github-dark"
+    },
+    {
+      "name": "json__themes3",
+      "lang": "json",
+      "source": "{\n  \"squadName\": \"Super hero squad\",\n  \"homeTown\": \"Metro City\",\n  \"formed\": 2016,\n  \"secretBase\": \"Super tower\",\n  \"active\": true,\n  \"members\": [\n    {\n      \"name\": \"Molecule Man\",\n      \"age\": 29,\n      \"secretIdentity\": \"Dan Jukes\",\n      \"powers\": [\"Radiation resistance\", \"Turning tiny\", \"Radiation blast\"]\n    },\n    {\n      \"name\": \"Madame Uppercut\",\n      \"age\": 39,\n      \"secretIdentity\": \"Jane Wilson\",\n      \"powers\": [\n        \"Million tonne punch\",\n        \"Damage resistance\",\n        \"Superhuman reflexes\"\n      ]\n    },\n    {\n      \"name\": \"Eternal Flame\",\n      \"age\": 1000000,\n      \"secretIdentity\": \"Unknown\",\n      \"powers\": [\n        \"Immortality\",\n        \"Heat Immunity\",\n        \"Inferno\",\n        \"Teleportation\",\n        \"Interdimensional travel\"\n      ]\n    }\n  ],\n  \"from\": \"https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Objects/JSON\"\n}",
+      "themes": {
+        "zed": "nord",
+        "light": "github-light",
+        "alt": "github-dark"
+      },
+      "default_color": "light"
+    },
+    {
+      "name": "json__themes3-key",
+      "lang": "json",
+      "source": "{\n  \"squadName\": \"Super hero squad\",\n  \"homeTown\": \"Metro City\",\n  \"formed\": 2016,\n  \"secretBase\": \"Super tower\",\n  \"active\": true,\n  \"members\": [\n    {\n      \"name\": \"Molecule Man\",\n      \"age\": 29,\n      \"secretIdentity\": \"Dan Jukes\",\n      \"powers\": [\"Radiation resistance\", \"Turning tiny\", \"Radiation blast\"]\n    },\n    {\n      \"name\": \"Madame Uppercut\",\n      \"age\": 39,\n      \"secretIdentity\": \"Jane Wilson\",\n      \"powers\": [\n        \"Million tonne punch\",\n        \"Damage resistance\",\n        \"Superhuman reflexes\"\n      ]\n    },\n    {\n      \"name\": \"Eternal Flame\",\n      \"age\": 1000000,\n      \"secretIdentity\": \"Unknown\",\n      \"powers\": [\n        \"Immortality\",\n        \"Heat Immunity\",\n        \"Inferno\",\n        \"Teleportation\",\n        \"Interdimensional travel\"\n      ]\n    }\n  ],\n  \"from\": \"https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Objects/JSON\"\n}",
+      "themes": {
+        "dark": "github-dark",
+        "dim": "nord",
+        "light": "github-light"
+      },
+      "default_color": "dim"
+    },
+    {
+      "name": "json__themes3-nodefault",
+      "lang": "json",
+      "source": "{\n  \"squadName\": \"Super hero squad\",\n  \"homeTown\": \"Metro City\",\n  \"formed\": 2016,\n  \"secretBase\": \"Super tower\",\n  \"active\": true,\n  \"members\": [\n    {\n      \"name\": \"Molecule Man\",\n      \"age\": 29,\n      \"secretIdentity\": \"Dan Jukes\",\n      \"powers\": [\"Radiation resistance\", \"Turning tiny\", \"Radiation blast\"]\n    },\n    {\n      \"name\": \"Madame Uppercut\",\n      \"age\": 39,\n      \"secretIdentity\": \"Jane Wilson\",\n      \"powers\": [\n        \"Million tonne punch\",\n        \"Damage resistance\",\n        \"Superhuman reflexes\"\n      ]\n    },\n    {\n      \"name\": \"Eternal Flame\",\n      \"age\": 1000000,\n      \"secretIdentity\": \"Unknown\",\n      \"powers\": [\n        \"Immortality\",\n        \"Heat Immunity\",\n        \"Inferno\",\n        \"Teleportation\",\n        \"Interdimensional travel\"\n      ]\n    }\n  ],\n  \"from\": \"https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Objects/JSON\"\n}",
+      "themes": {
+        "zed": "nord",
+        "light": "github-light",
+        "alt": "github-dark"
+      },
+      "default_color": false
+    },
+    {
+      "name": "json__themes-light-first",
+      "lang": "json",
+      "source": "{\n  \"squadName\": \"Super hero squad\",\n  \"homeTown\": \"Metro City\",\n  \"formed\": 2016,\n  \"secretBase\": \"Super tower\",\n  \"active\": true,\n  \"members\": [\n    {\n      \"name\": \"Molecule Man\",\n      \"age\": 29,\n      \"secretIdentity\": \"Dan Jukes\",\n      \"powers\": [\"Radiation resistance\", \"Turning tiny\", \"Radiation blast\"]\n    },\n    {\n      \"name\": \"Madame Uppercut\",\n      \"age\": 39,\n      \"secretIdentity\": \"Jane Wilson\",\n      \"powers\": [\n        \"Million tonne punch\",\n        \"Damage resistance\",\n        \"Superhuman reflexes\"\n      ]\n    },\n    {\n      \"name\": \"Eternal Flame\",\n      \"age\": 1000000,\n      \"secretIdentity\": \"Unknown\",\n      \"powers\": [\n        \"Immortality\",\n        \"Heat Immunity\",\n        \"Inferno\",\n        \"Teleportation\",\n        \"Interdimensional travel\"\n      ]\n    }\n  ],\n  \"from\": \"https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Objects/JSON\"\n}",
+      "themes": {
+        "light": "github-light",
+        "dark": "github-dark"
+      },
+      "default_color": "dark"
+    },
+    {
+      "name": "json__themes-light-first-nodefault",
+      "lang": "json",
+      "source": "{\n  \"squadName\": \"Super hero squad\",\n  \"homeTown\": \"Metro City\",\n  \"formed\": 2016,\n  \"secretBase\": \"Super tower\",\n  \"active\": true,\n  \"members\": [\n    {\n      \"name\": \"Molecule Man\",\n      \"age\": 29,\n      \"secretIdentity\": \"Dan Jukes\",\n      \"powers\": [\"Radiation resistance\", \"Turning tiny\", \"Radiation blast\"]\n    },\n    {\n      \"name\": \"Madame Uppercut\",\n      \"age\": 39,\n      \"secretIdentity\": \"Jane Wilson\",\n      \"powers\": [\n        \"Million tonne punch\",\n        \"Damage resistance\",\n        \"Superhuman reflexes\"\n      ]\n    },\n    {\n      \"name\": \"Eternal Flame\",\n      \"age\": 1000000,\n      \"secretIdentity\": \"Unknown\",\n      \"powers\": [\n        \"Immortality\",\n        \"Heat Immunity\",\n        \"Inferno\",\n        \"Teleportation\",\n        \"Interdimensional travel\"\n      ]\n    }\n  ],\n  \"from\": \"https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Objects/JSON\"\n}",
+      "themes": {
+        "light": "github-light",
+        "dark": "github-dark"
+      },
+      "default_color": false
+    },
+    {
+      "name": "json__themes-light-first-lightdark",
+      "lang": "json",
+      "source": "{\n  \"squadName\": \"Super hero squad\",\n  \"homeTown\": \"Metro City\",\n  \"formed\": 2016,\n  \"secretBase\": \"Super tower\",\n  \"active\": true,\n  \"members\": [\n    {\n      \"name\": \"Molecule Man\",\n      \"age\": 29,\n      \"secretIdentity\": \"Dan Jukes\",\n      \"powers\": [\"Radiation resistance\", \"Turning tiny\", \"Radiation blast\"]\n    },\n    {\n      \"name\": \"Madame Uppercut\",\n      \"age\": 39,\n      \"secretIdentity\": \"Jane Wilson\",\n      \"powers\": [\n        \"Million tonne punch\",\n        \"Damage resistance\",\n        \"Superhuman reflexes\"\n      ]\n    },\n    {\n      \"name\": \"Eternal Flame\",\n      \"age\": 1000000,\n      \"secretIdentity\": \"Unknown\",\n      \"powers\": [\n        \"Immortality\",\n        \"Heat Immunity\",\n        \"Inferno\",\n        \"Teleportation\",\n        \"Interdimensional travel\"\n      ]\n    }\n  ],\n  \"from\": \"https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Objects/JSON\"\n}",
+      "themes": {
+        "light": "github-light",
+        "dark": "github-dark"
+      },
+      "default_color": "light-dark()"
     }
   ]
 }

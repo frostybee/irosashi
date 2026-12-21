@@ -109,6 +109,9 @@ pub struct TokensResult {
     pub diagnostics: Vec<Diagnostic>,
     /// Colours that belong to no theme (ANSI input); see `add_color`.
     pub extra_colors: Vec<String>,
+    /// No grammar ran: the language is plain text or unknown, and each non-empty line
+    /// is one token in the default foreground.
+    pub plain: bool,
 }
 
 const EXTRA_COLOR: u32 = 1 << 31;
@@ -131,6 +134,7 @@ impl TokensResult {
             scopes,
             diagnostics,
             extra_colors: Vec::new(),
+            plain: false,
         }
     }
 

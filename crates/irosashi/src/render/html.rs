@@ -34,7 +34,8 @@ pub enum Dialect {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 #[non_exhaustive]
 pub enum DefaultColor {
-    /// Slot 0, the lexicographically first key.
+    /// The first theme in emission order: the first key of `theme_order`, or the
+    /// lexicographically first key when that is empty.
     #[default]
     First,
     Key(String),
@@ -60,6 +61,12 @@ pub struct HtmlOptions {
     pub code_attrs: BTreeMap<String, String>,
     pub tabindex: Option<String>,
     pub default_color: DefaultColor,
+    /// Theme keys in the order they are emitted. Keys not listed follow in sorted
+    /// order; a listed key that names no theme is ignored. Empty means sorted keys.
+    /// `DefaultColor::Key` still moves its theme to the front. Shiki emits themes in
+    /// the order its caller wrote them, so the Shiki dialect needs this to match when
+    /// that order is not the sorted one.
+    pub theme_order: Vec<String>,
     /// Merge adjacent tokens whose color, font style and standard token type agree
     /// in every theme, as vscode-textmate's binary tokenization does. The token type
     /// comes from scope names, so the result needs `include_scopes`;
@@ -94,6 +101,7 @@ impl Default for HtmlOptions {
             code_attrs: BTreeMap::new(),
             tabindex: Some("0".to_owned()),
             default_color: DefaultColor::First,
+            theme_order: Vec::new(),
             merge_same_metadata: false,
             merge_whitespace: false,
             multi_theme: None,
@@ -394,7 +402,26 @@ fn line_classes(options: &HtmlOptions, line_num: usize, out: &mut String) {
 fn for_each_line(ctx: &Ctx, mut f: impl FnMut(usize, &str, &[ThemedToken])) {
     let (result, options) = (ctx.result, ctx.options);
     let mut types = HashMap::new();
+    let empty_token = [ThemedToken {
+        start: 0,
+        end: 0,
+        style: TokenStyle::default(),
+        scopes: ScopeListId::EMPTY,
+    }];
     let mut emit = |index: usize, text: &str, tokens: &[ThemedToken]| {
+        if ctx.bare_plain() {
+            // Shiki's plain text is one token per line, the empty line included.
+            f(
+                index,
+                text,
+                if tokens.is_empty() {
+                    &empty_token
+                } else {
+                    tokens
+                },
+            );
+            return;
+        }
         let by_metadata;
         let tokens: &[ThemedToken] = if options.merge_same_metadata {
             by_metadata = merge_same_metadata(result, tokens, &ctx.order, &mut types);
@@ -476,16 +503,30 @@ impl StyleMemo {
     }
 }
 
-/// Theme slots in emission order: the default color's slot first, then the rest.
-/// `LightDark` does not reorder: the `light-dark()` function itself picks values
-/// by key, and the slot order stays as the caller provided it.
+/// Theme slots in emission order: `theme_order` first, then the slots it does not
+/// name, then the default color's slot moved to the front. `LightDark` does not
+/// reorder: the `light-dark()` function itself picks values by key.
 fn variant_order(result: &TokensResult, options: &HtmlOptions) -> Vec<usize> {
-    let mut order: Vec<usize> = (0..result.themes.len()).collect();
+    let mut order: Vec<usize> = Vec::with_capacity(result.themes.len());
+    for key in &options.theme_order {
+        if let Some(slot) = result.themes.iter().position(|slot| &slot.key == key)
+            && !order.contains(&slot)
+        {
+            order.push(slot);
+        }
+    }
+    for slot in 0..result.themes.len() {
+        if !order.contains(&slot) {
+            order.push(slot);
+        }
+    }
     if let DefaultColor::Key(key) = &options.default_color
-        && let Some(pos) = result.themes.iter().position(|slot| &slot.key == key)
+        && let Some(pos) = order
+            .iter()
+            .position(|&slot| &result.themes[slot].key == key)
     {
-        order.remove(pos);
-        order.insert(0, pos);
+        let slot = order.remove(pos);
+        order.insert(0, slot);
     }
     order
 }
@@ -535,8 +576,16 @@ impl<'a> Ctx<'a> {
         var_name(&self.options.var_prefix, self.key(slot), prop)
     }
 
+    /// Shiki gives plain text one span per line and no style.
+    fn bare_plain(&self) -> bool {
+        self.result.plain && self.options.dialect == Dialect::Shiki
+    }
+
     fn token_props(&self, token: &ThemedToken) -> Props {
         let dialect = self.options.dialect;
+        if self.bare_plain() {
+            return Props::new();
+        }
         if !self.multi {
             let mut props = slot_props(self.result, token, 0, dialect);
             if dialect == Dialect::Iro {
@@ -688,8 +737,13 @@ impl<'a> Ctx<'a> {
                     let ld_chain =
                         |prop: &str, light_val: &str, dark_val: &str, props: &mut Props| {
                             props.push((prop.to_owned(), light_dark_value(light_val, dark_val)));
-                            props.push((self.var(dark, prop), dark_val.to_owned()));
-                            props.push((self.var(light, prop), light_val.to_owned()));
+                            for &slot in &self.order {
+                                if slot == dark {
+                                    props.push((self.var(dark, prop), dark_val.to_owned()));
+                                } else if slot == light {
+                                    props.push((self.var(light, prop), light_val.to_owned()));
+                                }
+                            }
                         };
                     ld_chain(
                         "background-color",

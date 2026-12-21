@@ -64,6 +64,30 @@ let html = hl.code_to_html("fn main() {}", &CodeToHtmlOptions {
 })?;
 ```
 
+### Theme order
+
+Themes are emitted in the sorted order of their keys, because `themes` is a `BTreeMap`. The
+order decides which theme `DefaultColor::First` writes inline and, in the Shiki dialect, the
+order of the theme names in the `class` attribute and of the `--shiki-*` variables.
+
+Shiki emits themes in the order of the keys in its `themes` object, with the default theme
+first. To reproduce Shiki's output for an object whose keys are not in sorted order, pass the
+themes as an ordered list with `multi_ordered`:
+
+```rust
+let options = CodeToHtmlOptions::multi_ordered(
+    "rust",
+    [("light", "github-light"), ("dark", "github-dark")],
+)
+.shiki();
+let html = hl.code_to_html("fn main() {}", &options)?;
+```
+
+`multi_ordered` fills `themes` and `HtmlOptions::theme_order`. Set `theme_order` directly to
+order an existing map: keys it does not list follow in sorted order, and a key that names no
+theme is ignored. The Irosashi dialect always writes its classes and declarations in sorted
+order, so there `theme_order` only selects the theme for `DefaultColor::First`.
+
 ### Style-to-class HTML
 
 Replace inline styles with deterministic hashed class names. The `StyleClassMap` accumulates

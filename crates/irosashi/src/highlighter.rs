@@ -70,9 +70,29 @@ impl CodeToHtmlOptions {
         }
     }
 
-    /// Switches the output to the Shiki preset.
+    /// Multi-theme output with the themes emitted in the order given, as Shiki does
+    /// with the keys of its `themes` object. Fills `themes` and `html.theme_order`.
+    pub fn multi_ordered<K, V>(lang: &str, themes: impl IntoIterator<Item = (K, V)>) -> Self
+    where
+        K: Into<String>,
+        V: Into<String>,
+    {
+        let mut options = Self::multi(lang, BTreeMap::new());
+        for (key, theme) in themes {
+            let key = key.into();
+            if options.themes.insert(key.clone(), theme.into()).is_none() {
+                options.html.theme_order.push(key);
+            }
+        }
+        options
+    }
+
+    /// Switches the output to the Shiki preset. The theme order is kept.
     pub fn shiki(mut self) -> Self {
-        self.html = HtmlOptions::shiki();
+        self.html = HtmlOptions {
+            theme_order: std::mem::take(&mut self.html.theme_order),
+            ..HtmlOptions::shiki()
+        };
         self
     }
 }
@@ -643,8 +663,19 @@ fn merge_options(defaults: &CodeToHtmlOptions, call: &CodeToHtmlOptions) -> Code
     if !call.themes.is_empty() {
         out.themes = call.themes.clone();
     }
-    if call.html != HtmlOptions::default() {
+    let order_only = HtmlOptions {
+        theme_order: call.html.theme_order.clone(),
+        ..HtmlOptions::default()
+    };
+    if call.html == order_only {
+        if !call.html.theme_order.is_empty() {
+            out.html.theme_order = call.html.theme_order.clone();
+        }
+    } else {
         let mut html = call.html.clone();
+        if html.theme_order.is_empty() {
+            html.theme_order = defaults.html.theme_order.clone();
+        }
         let append = |base: &[LineRange], extra: &[LineRange]| {
             base.iter().chain(extra).copied().collect::<Vec<_>>()
         };
@@ -807,7 +838,9 @@ fn plaintext(
     } else {
         Vec::new()
     };
-    TokensResult::new(code.to_owned(), lines, slots, styles, scopes, diagnostics)
+    let mut result = TokensResult::new(code.to_owned(), lines, slots, styles, scopes, diagnostics);
+    result.plain = true;
+    result
 }
 
 #[cfg(test)]

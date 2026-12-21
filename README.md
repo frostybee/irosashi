@@ -204,7 +204,8 @@ fn session(&self, lang: &str) -> Result<Session, Error>
 ```rust
 CodeToTokensOptions { lang, theme, include_scopes, max_line_length }
 CodeToHtmlOptions   { tokens, themes: BTreeMap<String, String>, html: HtmlOptions }
-                    // constructors: ::new(lang, theme), ::multi(lang, themes), .shiki()
+                    // constructors: ::new(lang, theme), ::multi(lang, themes),
+                    // ::multi_ordered(lang, [(key, theme), ...]), .shiki()
 CodeToAnsiOptions   { tokens, ansi: AnsiOptions }
                     // AnsiOptions::new(color_depth).with_token_backgrounds(bool)
 CodeToSvgOptions    { tokens, svg: SvgOptions { font_family, font_size, line_height, pad_x, pad_y, tab_width, corner_radius, show_background } }
@@ -306,6 +307,11 @@ let html = highlighter.code_to_html("fn main() {}", &CodeToHtmlOptions {
 
 // Byte-identical to Shiki's codeToHtml: shiki classes, --shiki-* variables, hast escaping.
 let html = highlighter.code_to_html("fn main() {}", &CodeToHtmlOptions::new("rust", "github-dark").shiki())?;
+
+// Shiki emits themes in the order of its `themes` object. A BTreeMap sorts its keys, so
+// give the order with multi_ordered when it is not the sorted one.
+let ordered = CodeToHtmlOptions::multi_ordered("rust", [("light", "github-light"), ("dark", "github-dark")]).shiki();
+let html = highlighter.code_to_html("fn main() {}", &ordered)?;
 ```
 
 ### Style-to-Class Mode

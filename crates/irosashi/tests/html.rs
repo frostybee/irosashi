@@ -65,6 +65,107 @@ fn plaintext_full_string_and_empty_input() {
 }
 
 #[test]
+fn shiki_plaintext_spans_have_no_style() {
+    let h = highlighter();
+    let html = h
+        .code_to_html(
+            "a  b\n\n<c>",
+            &CodeToHtmlOptions::new("text", "github-dark").shiki(),
+        )
+        .unwrap();
+    assert_eq!(
+        code_of(&html),
+        "<code><span class=\"line\"><span>a  b</span></span>\n<span class=\"line\"><span></span></span>\n<span class=\"line\"><span>&#x3C;c></span></span>"
+    );
+    let unknown = h
+        .code_to_html(
+            "x\n",
+            &CodeToHtmlOptions::new("nope", "github-dark").shiki(),
+        )
+        .unwrap();
+    assert_eq!(
+        code_of(&unknown),
+        "<code><span class=\"line\"><span>x</span></span>"
+    );
+    let tokens = h
+        .code_to_tokens(
+            "x",
+            &irosashi::CodeToTokensOptions::new("nope", "github-dark"),
+        )
+        .unwrap();
+    assert!(tokens.plain);
+    assert_eq!(tokens.diagnostics.len(), 1);
+    assert!(
+        !h.code_to_tokens(
+            "x",
+            &irosashi::CodeToTokensOptions::new("go", "github-dark")
+        )
+        .unwrap()
+        .plain
+    );
+}
+
+#[test]
+fn theme_order_sets_the_emission_order() {
+    let h = highlighter();
+    let pairs = [("light", "github-light"), ("dark", "github-dark")];
+
+    let mut shiki = CodeToHtmlOptions::multi_ordered("go", pairs).shiki();
+    assert_eq!(shiki.html.theme_order, ["light", "dark"]);
+    shiki.html.default_color = DefaultColor::Off;
+    let html = h.code_to_html("package main", &shiki).unwrap();
+    assert!(html.starts_with(
+        r#"<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e""#
+    ));
+
+    let sorted = h
+        .code_to_html("package main", &CodeToHtmlOptions::multi("go", dual()))
+        .unwrap();
+    assert!(sorted.starts_with(
+        r#"<pre class="iro iro-themes dark light" style="--iro-light:#24292e;--iro-light-bg:#fff;background-color:#24292e;color:#e1e4e8""#
+    ));
+    let iro = h
+        .code_to_html(
+            "package main",
+            &CodeToHtmlOptions::multi_ordered("go", pairs),
+        )
+        .unwrap();
+    assert!(iro.starts_with(
+        r#"<pre class="iro iro-themes dark light" style="--iro-dark:#e1e4e8;--iro-dark-bg:#24292e;background-color:#fff;color:#24292e""#
+    ));
+
+    let three = BTreeMap::from([
+        ("a".to_owned(), "github-dark".to_owned()),
+        ("b".to_owned(), "github-light".to_owned()),
+        ("c".to_owned(), "nord".to_owned()),
+    ]);
+    let mut partial = CodeToHtmlOptions::multi("go", three).shiki();
+    partial.html.default_color = DefaultColor::First;
+    partial.html.theme_order = vec!["missing".to_owned(), "c".to_owned(), "c".to_owned()];
+    let html = h.code_to_html("package main", &partial).unwrap();
+    assert!(html.starts_with(r#"<pre class="shiki shiki-themes nord github-dark github-light""#));
+}
+
+#[test]
+fn theme_order_alone_keeps_the_html_defaults() {
+    let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+    let mut defaults = CodeToHtmlOptions::new("go", "github-dark").shiki();
+    defaults.html.default_color = DefaultColor::Off;
+    let h = HighlighterBuilder::from_dir(&assets)
+        .html_defaults(defaults)
+        .build()
+        .unwrap();
+    let call = CodeToHtmlOptions::multi_ordered(
+        "go",
+        [("light", "github-light"), ("dark", "github-dark")],
+    );
+    let html = h.code_to_html("package main", &call).unwrap();
+    assert!(html.starts_with(
+        r#"<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:"#
+    ));
+}
+
+#[test]
 fn source_is_escaped() {
     let h = highlighter();
     let html = h
@@ -334,6 +435,8 @@ fn streamed_html_matches_the_node_tree() {
             "const s: string = `${a}` && b < c; // 日本語\n",
         ),
         ("rust", ""),
+        ("text", "a  b\n\n <c>\n"),
+        ("text", ""),
     ];
     let mut base = HtmlOptions {
         pre_class: Some("p\"q".to_owned()),

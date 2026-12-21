@@ -1,0 +1,8 @@
+---
+source: crates/irosashi/tests/html_snapshots.rs
+expression: single
+---
+<pre class="iro github-dark" style="background-color:#24292e;color:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#e1e4e8">first  line</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#e1e4e8">    &lt;indented&gt; &amp; "quoted"</span></span>
+<span class="line"><span style="color:#e1e4e8">	last</span></span></code></pre>

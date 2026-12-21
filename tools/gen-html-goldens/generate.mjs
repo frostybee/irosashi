@@ -29,6 +29,7 @@ const DEFAULT_COLOR_THEMES = ['nord', 'min-dark', 'min-light', 'slack-ochin', 'a
 const ESCAPING_SOURCE =
   'const s = "</script>" + \'&amp;\' + `tick` + "a > b" + \'\\0\';\n' +
   '// <!-- "quotes" & \'apostrophes\' -->';
+const PLAIN_SOURCE = 'first  line\n\n    <indented> & "quoted"\n\tlast';
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -63,6 +64,22 @@ function cases() {
     themes: { dark: 'nord', light: 'min-light' },
     default_color: 'light',
   });
+  // No grammar runs for these names: one span per line, without a style.
+  list.push({ name: `text__${DARK}`, lang: 'text', source: PLAIN_SOURCE, theme: DARK });
+  list.push({ name: `txt__${LIGHT}`, lang: 'txt', source: PLAIN_SOURCE, theme: LIGHT });
+  list.push({ name: 'plaintext__themes', lang: 'plaintext', source: PLAIN_SOURCE, themes: DUAL, default_color: 'light' });
+  list.push({ name: 'text__themes-nodefault', lang: 'text', source: PLAIN_SOURCE, themes: DUAL, default_color: false });
+  list.push({ name: 'text__themes-lightdark', lang: 'text', source: PLAIN_SOURCE, themes: DUAL, default_color: 'light-dark()' });
+  list.push({ name: `text__empty`, lang: 'text', source: '', theme: DARK });
+  // Themes are emitted in the order the caller wrote them, the default key first.
+  const three = { zed: 'nord', light: LIGHT, alt: DARK };
+  const lightFirst = { light: LIGHT, dark: DARK };
+  list.push({ name: 'json__themes3', lang: 'json', source: json, themes: three, default_color: 'light' });
+  list.push({ name: 'json__themes3-key', lang: 'json', source: json, themes: { dark: DARK, dim: 'nord', light: LIGHT }, default_color: 'dim' });
+  list.push({ name: 'json__themes3-nodefault', lang: 'json', source: json, themes: three, default_color: false });
+  list.push({ name: 'json__themes-light-first', lang: 'json', source: json, themes: lightFirst, default_color: 'dark' });
+  list.push({ name: 'json__themes-light-first-nodefault', lang: 'json', source: json, themes: lightFirst, default_color: false });
+  list.push({ name: 'json__themes-light-first-lightdark', lang: 'json', source: json, themes: lightFirst, default_color: 'light-dark()' });
   return list;
 }
 

@@ -11,6 +11,15 @@ Token output changes for the grammars and themes that changed upstream (see Chan
 
 ### Added
 
+- **Theme order for multi-theme HTML** (`irosashi`): `HtmlOptions::theme_order` lists theme
+  keys in the order they are emitted, and `CodeToHtmlOptions::multi_ordered(lang, [(key,
+  theme), ...])` fills it together with `themes`. Shiki emits themes in the order of its
+  `themes` object, so the Shiki preset needs the order to match when the keys are not sorted,
+  for example `{ light, dark }` with `defaultColor: false`. An empty `theme_order` keeps the
+  sorted order and the current output. Code that builds `HtmlOptions` as a full struct literal
+  must add the field or end the literal with `..Default::default()`.
+- **`TokensResult::plain`** (`irosashi`): true when no grammar ran, for the plain-text
+  languages and for an unknown language.
 - **Typst output** (`irosashi`): `Highlighter::code_to_typst`, with `CodeToTypstOptions`,
   `TypstOptions` and `TypstRenderer`, returns Typst markup for a code block that compiles on
   its own, with no preamble and no package. Options set the font (DejaVu Sans Mono by
@@ -49,6 +58,11 @@ Token output changes for the grammars and themes that changed upstream (see Chan
 
 ### Fixed
 
+- **Plain text in the Shiki preset matches Shiki** (`irosashi`): for `text`, `plaintext`, `txt`
+  and `plain`, and for an unknown language, the Shiki preset wrote the theme foreground on
+  every span and no span on an empty line. Shiki writes one span per line without a `style`,
+  and `<span></span>` on an empty line; the preset does the same. The Irosashi dialect and the
+  token API are unchanged.
 - **An `include` beside a `repository` resolves in it** (`irosashi`): outside a `patterns` list,
   a rule with both `include` and `repository` looked the include up in the outer repositories.
   vscode-textmate merges the rule's own repository in first, so a key defined there wins. No

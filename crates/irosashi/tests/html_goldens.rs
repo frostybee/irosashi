@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -16,7 +15,8 @@ struct Case {
     lang: String,
     source: String,
     theme: Option<String>,
-    themes: Option<BTreeMap<String, String>>,
+    /// A JSON object: its key order is the order Shiki was given.
+    themes: Option<serde_json::Map<String, serde_json::Value>>,
     #[serde(default)]
     default_color: Option<serde_json::Value>,
     merge_whitespace: Option<bool>,
@@ -35,7 +35,12 @@ fn highlighter() -> Highlighter {
 fn options(case: &Case) -> CodeToHtmlOptions {
     let mut options = match (&case.theme, &case.themes) {
         (Some(theme), None) => CodeToHtmlOptions::new(&case.lang, theme),
-        (None, Some(themes)) => CodeToHtmlOptions::multi(&case.lang, themes.clone()),
+        (None, Some(themes)) => CodeToHtmlOptions::multi_ordered(
+            &case.lang,
+            themes
+                .iter()
+                .map(|(key, theme)| (key.as_str(), theme.as_str().expect("theme name"))),
+        ),
         _ => panic!("{}: exactly one of theme or themes", case.name),
     }
     .shiki();

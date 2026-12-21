@@ -13,6 +13,16 @@ cargo test --workspace --all-features
 
 CI runs the same three commands on Windows, Linux and macOS for every push to `main`.
 
+If the Typst CLI is installed, compile the Typst output of both renderers too. CI does this
+on Linux with Typst 0.13.1.
+
+```bash
+IRO_REQUIRE_TYPST=1 cargo test -p irosashi -p kazari-rs -- --ignored typst_output_compiles
+```
+
+With `IRO_REQUIRE_TYPST` set, the tests fail when `typst` is not on `PATH`. Without it, they
+skip and still report `ok`.
+
 ## 2. Run the full fidelity gate
 
 CI checks the 32-grammar core gate only. The full matrix (237 grammars, two themes) needs

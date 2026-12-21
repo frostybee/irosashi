@@ -30,5 +30,20 @@ jobs:
       - run: cargo clippy -p kazari-rs --no-default-features --features syntect,markdown --all-targets -- -D warnings
       - run: cargo run -p kazari-rs --features markdown,syntect --example showcase -- --out target/showcase
       - run: cargo fmt --all --check
+      - name: Install the Typst CLI
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          TYPST_VERSION: v0.13.1
+          TYPST_SHA256: 7d214bfeffc2e585dc422d1a09d2b144969421281e8c7f5d784b65fc69b5673f
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/typst.tar.xz" "https://github.com/typst/typst/releases/download/$TYPST_VERSION/typst-x86_64-unknown-linux-musl.tar.xz"
+          echo "$TYPST_SHA256  $RUNNER_TEMP/typst.tar.xz" | sha256sum --check
+          tar -xJf "$RUNNER_TEMP/typst.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+      - name: Compile the Typst output
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          IRO_REQUIRE_TYPST: 1
+        run: cargo test -p irosashi -p kazari-rs -- --ignored typst_output_compiles
       # fuzz/ is its own workspace, so nothing else notices when its lockfile goes stale.
       - run: cargo metadata --locked --format-version 1 --manifest-path fuzz/Cargo.toml > /dev/null

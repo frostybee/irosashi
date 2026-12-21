@@ -29,11 +29,16 @@ fn typst_snapshots() {
 
 /// Compiles rendered blocks with the Typst CLI: markup characters, control
 /// characters, tabs, non-ASCII text and every font style must reach the compiler as
-/// plain text. Needs `typst` on `PATH`; run with `-- --ignored`.
+/// plain text. Needs `typst` on `PATH`; run with `-- --ignored`. Without the CLI the test
+/// skips, or fails when `IRO_REQUIRE_TYPST` is set.
 #[test]
 #[ignore]
 fn typst_output_compiles() {
     if Command::new("typst").arg("--version").output().is_err() {
+        assert!(
+            std::env::var_os("IRO_REQUIRE_TYPST").is_none(),
+            "IRO_REQUIRE_TYPST is set but typst is not on PATH"
+        );
         println!("typst not found on PATH; skipping");
         return;
     }

@@ -152,8 +152,9 @@ the block, for appending to a document that already has the template. `--font` a
 
 All of these accept `--config`, `--engine`, `--theme-light`, `--theme-dark` and
 `--min-contrast` like `process`. Contrast correction applies to HTML output, so `typst` accepts
-the flag and ignores it. `themes` and `languages` accept `--engine` too, so
-`kazari themes --engine syntect` lists what that backend knows.
+the flag and ignores it. `themes` and `languages` accept `--config` and `--engine` too: they
+list what the configured backend knows, including the config file's custom themes and syntax
+folders, and `kazari themes --engine syntect` lists syntect's themes.
 
 With `--engine syntect`, theme names are not validated: syntect maps the common VS Code names
 to the closest of its seven bundled themes (`github-light` to `InspiredGitHub`, `github-dark`
@@ -175,6 +176,17 @@ relative path on the command line against the working directory. The same rule a
 key are supported; an included file is resolved against the file that includes it. A
 `tokenColors` that names another file, or an `include` of a `.tmTheme`, stops the command
 with a message naming the file.
+
+To give a theme file a name, list it under `customThemes` in the config file. The name then
+works wherever a theme name does, including a block's `theme="brand-light"`, and
+`kazari themes` lists it:
+
+```yaml
+customThemes:
+  brand-light: themes/brand-light.json
+```
+
+A name cannot be one the engine already has, contain a comma, or end in `.json` or `.tmTheme`.
 
 ## Configuration
 

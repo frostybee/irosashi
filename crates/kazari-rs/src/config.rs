@@ -695,6 +695,10 @@ pub struct FileConfig {
     /// is for whoever constructs the highlighter: `apply` ignores it and the `kazari`
     /// binary passes each folder to `SyntectHighlighter::add_syntax_dir`.
     pub syntaxes: Option<Vec<String>>,
+    /// Theme files by name. Like `engine`, the key is for whoever constructs the
+    /// highlighter: `apply` ignores it and the `kazari` binary registers each file under
+    /// its name, which then works wherever a theme name does.
+    pub custom_themes: Option<BTreeMap<String, String>>,
     pub themes: Option<ThemesFile>,
     pub collapsible: Option<CollapsibleFile>,
     pub locale: Option<String>,
@@ -1319,6 +1323,29 @@ languageAliases:
         assert!(FileConfig::from_yaml("syntaxes: a\n").is_err());
         let mut cfg = Config::default();
         fc.apply(&mut cfg).unwrap();
+    }
+
+    #[test]
+    fn file_config_custom_themes_key() {
+        let fc = FileConfig::from_yaml(
+            "customThemes:\n  mine: themes/mine.json\n  dusk: dusk.json\nthemes:\n  light: mine\n",
+        )
+        .unwrap();
+        let themes = fc.custom_themes.clone().unwrap();
+        assert_eq!(
+            themes.iter().collect::<Vec<_>>(),
+            [
+                (&"dusk".to_owned(), &"dusk.json".to_owned()),
+                (&"mine".to_owned(), &"themes/mine.json".to_owned())
+            ]
+        );
+        let json = FileConfig::from_json(r#"{"customThemes": {"mine": "m.json"}}"#).unwrap();
+        assert_eq!(json.custom_themes.unwrap()["mine"], "m.json");
+        assert!(FileConfig::from_yaml("").unwrap().custom_themes.is_none());
+        assert!(FileConfig::from_yaml("customThemes: [a]\n").is_err());
+        let mut cfg = Config::default();
+        fc.apply(&mut cfg).unwrap();
+        assert_eq!(cfg.light_theme, "mine");
     }
 
     #[test]

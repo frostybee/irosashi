@@ -2,7 +2,7 @@ use std::path::Path;
 
 use clap::ValueEnum;
 use kazari_rs::EngineName;
-use kazari_rs::backends::syntect::SyntectHighlighter;
+use kazari_rs::backends::syntect::{DEFAULT_THEME_MAP, SyntectHighlighter};
 
 use crate::Fail;
 
@@ -54,6 +54,18 @@ impl Backend {
         match self {
             Backend::Irosashi(hl) => hl.themes(),
             Backend::Syntect(hl) => hl.themes(),
+        }
+    }
+
+    /// Whether `name` already resolves to a theme: a registered one or, for syntect, a
+    /// VS Code name it maps to one of its own.
+    pub fn knows_theme(&self, name: &str) -> bool {
+        match self {
+            Backend::Irosashi(hl) => hl.themes().iter().any(|t| t == name),
+            Backend::Syntect(hl) => {
+                hl.themes().iter().any(|t| t == name)
+                    || DEFAULT_THEME_MAP.iter().any(|(from, _)| *from == name)
+            }
         }
     }
 

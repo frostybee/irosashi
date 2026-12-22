@@ -99,6 +99,7 @@ impl EngineArgs {
     /// key, else Irosashi. `dir` is where config discovery starts. The config file's
     /// `syntaxes` folders are added to the syntect backend, relative ones resolved
     /// against the config file's folder; with the Irosashi backend the key is an error.
+    /// Its `customThemes` files are registered under their names, resolved the same way.
     pub fn backend(&self, dir: &Path) -> Result<Backend, Fail> {
         let loaded = load_file_config(self.config.as_deref(), dir)?;
         let kind = match self.engine {
@@ -118,6 +119,10 @@ impl EngineArgs {
                     .map_err(|e| {
                         Fail::new(format!("config {}: {}", l.path.display(), e.message))
                     })?;
+            }
+            for (name, file) in l.file.custom_themes.iter().flatten() {
+                crate::themes::load_custom_theme(&mut backend, name, &config_dir.join(file))
+                    .map_err(|e| Fail::new(format!("config {}: {e}", l.path.display())))?;
             }
         }
         Ok(backend)

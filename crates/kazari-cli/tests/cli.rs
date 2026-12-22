@@ -8,7 +8,16 @@ struct Output {
 }
 
 fn run(args: &[&str], stdin: Option<&str>) -> Output {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_kazari"))
+    run_in(None, args, stdin)
+}
+
+/// `run` from the working directory `dir`, for what the binary discovers there.
+fn run_in(dir: Option<&std::path::Path>, args: &[&str], stdin: Option<&str>) -> Output {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_kazari"));
+    if let Some(dir) = dir {
+        command.current_dir(dir);
+    }
+    let mut child = command
         .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -575,6 +584,171 @@ fn syntect_highlights_a_language_from_a_config_syntaxes_folder() {
     let o = run(&["process", wrong_engine.path().to_str().unwrap()], None);
     assert_ne!(o.code, 0);
     assert!(o.stderr.contains("syntect"), "{}", o.stderr);
+}
+
+const RUST_PAGE: &str = "<html><head><title>x</title></head><body>\n<pre><code class=\"language-rust\">fn main() {}</code></pre>\n</body></html>";
+
+#[test]
+fn custom_theme_names_work_as_page_theme_and_per_block() {
+    let config = "customThemes:\n  mine: themes/mine.json\n";
+
+    // The page theme, by name.
+    let tmp = site(&[
+        ("index.html", RUST_PAGE),
+        ("themes/mine.json", JSON_THEME),
+        (
+            "kazari.config.yaml",
+            &format!("{config}themes:\n  light: mine\n"),
+        ),
+    ]);
+    let o = run(&["process", tmp.path().to_str().unwrap()], None);
+    assert_eq!(o.code, 0, "{}", o.stderr);
+    let page = std::fs::read_to_string(tmp.path().join("index.html")).unwrap();
+    assert!(page.to_lowercase().contains("#123456"), "{page}");
+
+    // One block, by name, alone and as the light half of a pair.
+    let tmp = site(&[
+        ("main.rs", "fn main() {}\n"),
+        ("themes/mine.json", JSON_THEME),
+        ("kazari.config.yaml", config),
+    ]);
+    let file = tmp.path().join("main.rs");
+    let cfg = tmp.path().join("kazari.config.yaml");
+    let render = |meta: &str| {
+        run(
+            &[
+                "render",
+                file.to_str().unwrap(),
+                "--config",
+                cfg.to_str().unwrap(),
+                "--meta",
+                meta,
+            ],
+            None,
+        )
+    };
+    let plain = render("rust");
+    assert_eq!(plain.code, 0, "{}", plain.stderr);
+    assert!(!plain.stdout.to_lowercase().contains("#123456"));
+    for meta in ["rust theme=\"mine\"", "rust theme=\"mine,github-dark\""] {
+        let o = render(meta);
+        assert_eq!(o.code, 0, "{meta}: {}", o.stderr);
+        assert!(
+            o.stdout.to_lowercase().contains("#123456"),
+            "{meta}: {}",
+            o.stdout
+        );
+        assert!(!o.stderr.contains("unknown theme"), "{meta}: {}", o.stderr);
+    }
+}
+
+#[test]
+fn custom_theme_with_the_syntect_engine() {
+    let tmp = site(&[
+        ("index.html", RUST_PAGE),
+        ("mine.tmTheme", TM_THEME),
+        (
+            "kazari.config.yaml",
+            "engine: syntect\ncustomThemes:\n  mine: mine.tmTheme\nthemes:\n  light: mine\n",
+        ),
+    ]);
+    let o = run(&["process", tmp.path().to_str().unwrap()], None);
+    assert_eq!(o.code, 0, "{}", o.stderr);
+    let page = std::fs::read_to_string(tmp.path().join("index.html")).unwrap();
+    assert!(page.to_lowercase().contains("#123456"), "{page}");
+}
+
+#[test]
+fn list_commands_read_the_config_file() {
+    let syntax = "%YAML 1.2\n---\nname: Kazari Demo\nfile_extensions: [kzdemo]\nscope: source.kzdemo\ncontexts:\n  main: []\n";
+    let tmp = site(&[
+        ("themes/mine.json", JSON_THEME),
+        (
+            "kazari.config.yaml",
+            "customThemes:\n  mine: themes/mine.json\n",
+        ),
+        (
+            "syn/kazari.config.yaml",
+            "engine: syntect\nsyntaxes: [.]\ncustomThemes:\n  dusk: dusk.tmTheme\n",
+        ),
+        ("syn/dusk.tmTheme", TM_THEME),
+        ("syn/kzdemo.sublime-syntax", syntax),
+    ]);
+    let cfg = tmp.path().join("kazari.config.yaml");
+
+    let named = run(&["themes", "--config", cfg.to_str().unwrap()], None);
+    assert_eq!(named.code, 0, "{}", named.stderr);
+    let names: Vec<&str> = named.stdout.lines().collect();
+    assert!(names.contains(&"mine") && names.contains(&"github-dark"));
+    assert!(names.windows(2).all(|w| w[0] <= w[1]), "sorted");
+
+    // Discovered in the working directory, as the other commands do.
+    let discovered = run_in(Some(tmp.path()), &["themes"], None);
+    assert_eq!(discovered.stdout, named.stdout);
+    assert!(!run(&["themes"], None).stdout.lines().any(|l| l == "mine"));
+
+    // The config's engine is honoured, and the flag still overrides it.
+    let syn = tmp.path().join("syn");
+    let themes = run_in(Some(&syn), &["themes"], None);
+    assert_eq!(themes.code, 0, "{}", themes.stderr);
+    assert!(themes.stdout.lines().any(|l| l == "dusk"));
+    assert!(themes.stdout.lines().any(|l| l == "InspiredGitHub"));
+    assert!(!themes.stdout.lines().any(|l| l == "github-dark"));
+    let languages = run_in(Some(&syn), &["languages"], None);
+    assert_eq!(languages.code, 0, "{}", languages.stderr);
+    assert!(languages.stdout.lines().any(|l| l == "Kazari Demo"));
+    let overridden = run_in(Some(&syn), &["themes", "--engine", "irosashi"], None);
+    assert_ne!(overridden.code, 0, "syntaxes and a .tmTheme need syntect");
+}
+
+#[test]
+fn custom_theme_errors_name_the_config_and_the_theme() {
+    let cases: &[(&str, &str, &str)] = &[
+        (
+            "customThemes:\n  github-dark: mine.json\n",
+            "github-dark",
+            "already has",
+        ),
+        ("customThemes:\n  \"a,b\": mine.json\n", "a,b", "comma"),
+        (
+            "customThemes:\n  mine.json: mine.json\n",
+            "mine.json",
+            "file path",
+        ),
+        (
+            "customThemes:\n  mine: missing.json\n",
+            "mine",
+            "missing.json",
+        ),
+        ("customThemes:\n  mine: mine.tmTheme\n", "mine", "tmTheme"),
+        (
+            "engine: syntect\ncustomThemes:\n  mine: mine.json\n",
+            "mine",
+            "JSON",
+        ),
+        (
+            "engine: syntect\ncustomThemes:\n  github-light: mine.tmTheme\n",
+            "github-light",
+            "already has",
+        ),
+    ];
+    for (config, name, reason) in cases {
+        let tmp = site(&[
+            ("mine.json", JSON_THEME),
+            ("mine.tmTheme", TM_THEME),
+            ("kazari.config.yaml", config),
+        ]);
+        let cfg = tmp.path().join("kazari.config.yaml");
+        let o = run(&["themes", "--config", cfg.to_str().unwrap()], None);
+        assert_ne!(o.code, 0, "{config}");
+        assert!(
+            o.stderr.contains("kazari.config.yaml"),
+            "{config}: {}",
+            o.stderr
+        );
+        assert!(o.stderr.contains(name), "{config}: {}", o.stderr);
+        assert!(o.stderr.contains(reason), "{config}: {}", o.stderr);
+    }
 }
 
 /// `JSON_THEME` with a comment, a byte order mark and trailing commas, as extension themes

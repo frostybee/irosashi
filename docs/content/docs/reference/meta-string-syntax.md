@@ -24,7 +24,7 @@ Values after `=` accept double quotes, single quotes, or bare words: `title="My 
 | *language* | First bare word sets the language | `rust`, `typescript`, `bash` |
 | `title="..."` | Title shown in the frame title bar | `title="main.rs"` |
 | `frame=` | Frame type: `code`, `terminal`, `none`, `auto` | `frame=terminal` |
-| `theme="..."` | Override the theme for this block | `theme="dracula"` |
+| `theme="..."` | Override the theme for this block: a bundled name or a [named custom theme](/docs/styling/themes-and-dark-mode#named-custom-themes), or `light,dark` for a pair | `theme="dracula"` |
 | `showLineNumbers` | Enable line numbers | `showLineNumbers` |
 | `showLineNumbers=false` | Disable line numbers (overrides the engine default) | `showLineNumbers=false` |
 | `startLineNumber=N` | First displayed line number | `startLineNumber=10` |

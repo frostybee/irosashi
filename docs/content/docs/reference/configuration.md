@@ -128,6 +128,7 @@ Each row maps a YAML key to its builder method and the default value from `Confi
 |----------|---------------|---------|
 | `engine` | none: read by the `kazari` binary only (`irosashi` or `syntect`); a library caller passes the highlighter to `Kazari::builder` | `irosashi` |
 | `syntaxes` | none: read by the `kazari` binary only. A list of folders of `.sublime-syntax` files for the syntect engine, relative to the config file; an error with the `irosashi` engine. A library caller uses `SyntectHighlighter::add_syntax_dir` | none |
+| `customThemes` | none: read by the `kazari` binary only. A map of theme name to theme file, relative to the config file ([named custom themes](/docs/styling/themes-and-dark-mode#named-custom-themes)). A library caller registers the theme on the highlighter | none |
 | `themes.light` | `.themes("...", ...)`. The `kazari` binary also accepts a path to a VS Code `.json` theme, relative to the config file ([custom themes](/docs/styling/themes-and-dark-mode#custom-themes)) | `"github-light"` |
 | `themes.dark` | `.themes(..., Some("..."))`. Accepts a `.json` theme path like `themes.light` | `Some("github-dark")` |
 | `darkMode` | `.dark_mode(DarkMode::...)` | `Selector(".dark")` |

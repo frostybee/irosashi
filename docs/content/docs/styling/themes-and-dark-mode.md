@@ -82,7 +82,24 @@ The file and any files it includes are read when the command starts. A missing f
 kazari: theme file "themes/brand-light.json": file not found
 ```
 
-JSON themes need the default `irosashi` engine. With `--engine syntect`, give a `.tmTheme` file instead; the same path rule applies. `kazari themes` lists only the bundled themes.
+JSON themes need the default `irosashi` engine. With `--engine syntect`, give a `.tmTheme` file instead; the same path rule applies.
+
+### Named custom themes
+
+To use a theme file for single blocks, or to refer to it by a short name, give it a name under `customThemes` in the config file. A relative path is resolved against the directory that contains the config file:
+
+```yaml title="kazari.config.yaml"
+customThemes:
+  brand-light: themes/brand-light.json
+  brand-dark: themes/brand-dark.json
+themes:
+  light: brand-light
+  dark: brand-dark
+```
+
+The name works wherever a theme name is accepted: `themes.light` and `themes.dark`, `--theme-light` and `--theme-dark`, and the [`theme=` token of a block](#per-block-theme-override). `kazari themes` lists it with the bundled themes.
+
+A name cannot be empty, contain a comma, end in `.json` or `.tmTheme`, or be a theme the engine already has, such as `github-dark`. With the syntect engine, the names it maps to its own themes, such as `github-light`, are taken too. Each of these stops the command with a message that names the config file and the theme.
 
 ### From Rust
 
@@ -167,6 +184,14 @@ fn main() {}
 
 ````
 ```rust theme="dracula,github-light"
+fn main() {}
+```
+````
+
+The token takes theme names, not file paths. To use a theme file for one block, give it a name first: under [`customThemes`](#named-custom-themes) for the `kazari` binary, or by registering it on the highlighter [from Rust](#from-rust).
+
+````
+```rust theme="brand-light"
 fn main() {}
 ```
 ````

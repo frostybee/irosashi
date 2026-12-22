@@ -23,6 +23,13 @@ Token output changes for the grammars and themes that changed upstream (see Chan
   every fenced code block through Kazari, and `kazari_rs::comrak::highlight_ast` does the same
   on a document tree you parsed yourself. `:::code-group` containers are supported as in the
   pulldown-cmark adapter. The rendered blocks do not need comrak's `render.unsafe` option.
+- **Named custom themes** (`kazari-cli`): a `customThemes` map in `kazari.config.yaml` gives a
+  theme file a name (`brand-light: themes/brand-light.json`, relative to the config file). The
+  name works wherever a theme name does: the page themes, `--theme-light` and `--theme-dark`,
+  and a block's `theme="brand-light"`, which could not use a theme file before. It takes VS Code
+  `.json` themes with the Irosashi engine and `.tmTheme` files with syntect. A name that the
+  engine already has, that contains a comma or that ends in `.json` or `.tmTheme` is an error.
+  Code that builds `FileConfig` as a full struct literal must add the `custom_themes` field.
 - **Custom syntaxes for the syntect backend** (`kazari-rs`, `kazari-cli`):
   `SyntectHighlighter::add_syntax_dir` adds every `.sublime-syntax` file under a folder to the
   bundled syntaxes, so a language syntect does not ship is highlighted instead of rendered as
@@ -51,6 +58,12 @@ Token output changes for the grammars and themes that changed upstream (see Chan
 
 ### Changed
 
+- **`kazari themes` and `kazari languages` read the config file** (`kazari-cli`): both accept
+  `--config`, discover a config file in the working directory like the other commands, and
+  follow its `engine` key unless `--engine` is given. Their output now includes the config
+  file's custom themes and the languages from its `syntaxes` folders. In a folder whose config
+  says `engine: syntect`, plain `kazari themes` therefore lists syntect's themes; pass
+  `--engine irosashi` for the previous output.
 - **Grammars and themes refreshed** (`irosashi`): the bundled assets now come from
   `shikijs/textmate-grammars-themes` `8f1828e` (2026-10-08) instead of `022eed00`
   (2026-05-19). 58 grammars changed, among them C++, CSS, PHP, Rust, Ruby, SQL, Swift, Svelte,

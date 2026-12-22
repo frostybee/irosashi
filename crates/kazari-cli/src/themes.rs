@@ -62,6 +62,51 @@ pub fn load_theme_files(backend: &Backend, light: &str, dark: &str) -> Result<()
     Ok(())
 }
 
+/// Registers the theme file at `path` under `name`, so the name works wherever a theme
+/// name does: the page themes and a block's `theme="..."`. The name must not read as a
+/// path or a pair, and must not be a theme the backend already has.
+pub fn load_custom_theme(backend: &mut Backend, name: &str, path: &Path) -> Result<(), String> {
+    let fail = |reason: &str| format!("custom theme {name:?}: {reason}");
+    if name.is_empty() {
+        return Err(fail("the name is empty"));
+    }
+    if name.contains(',') {
+        return Err(fail(
+            "the name contains a comma, which separates a light and a dark theme",
+        ));
+    }
+    if is_theme_file(name) {
+        return Err(fail("the name ends like a theme file path"));
+    }
+    if backend.knows_theme(name) {
+        return Err(fail("the engine already has a theme of that name"));
+    }
+    let value = path.to_string_lossy();
+    match backend {
+        Backend::Irosashi(hl) => {
+            if value.ends_with(".tmTheme") {
+                return Err(fail(
+                    "a TextMate .tmTheme; the irosashi engine reads VS Code JSON themes, or \
+                     use the syntect engine",
+                ));
+            }
+            let bytes = load_vscode_theme(&value).map_err(|e| fail(&e))?;
+            hl.load_theme(name, bytes)
+                .map_err(|e| fail(&format!("theme file {value:?}: {e}")))
+        }
+        Backend::Syntect(hl) => {
+            if value.ends_with(".json") {
+                return Err(fail(
+                    "a VS Code JSON theme; use the irosashi engine, or a .tmTheme file with \
+                     the syntect engine",
+                ));
+            }
+            hl.add_theme_file(name, path)
+                .map_err(|e| fail(&format!("theme file {value:?}: {e}")))
+        }
+    }
+}
+
 /// The deepest `include` chain accepted. Published themes use one or two levels.
 const MAX_INCLUDE_DEPTH: usize = 8;
 
@@ -233,9 +278,7 @@ pub fn validate_theme_names(names: &[String], light: &str, dark: &str) -> Result
         if let Some(s) = nearest_name(name, names) {
             msg.push_str(&format!(", did you mean {s:?}?"));
         }
-        return Err(format!(
-            "{msg} Run \"kazari themes\" to list all bundled themes."
-        ));
+        return Err(format!("{msg} Run \"kazari themes\" to list the themes."));
     }
     Ok(())
 }
@@ -491,11 +534,11 @@ mod tests {
         assert!(validate_theme_names(&names(), "github-light", "github-dark").is_ok());
         let err = validate_theme_names(&names(), "github-light", "github-drak").unwrap_err();
         assert!(err.contains("did you mean \"github-dark\"?"), "{err}");
-        assert!(err.ends_with("Run \"kazari themes\" to list all bundled themes."));
+        assert!(err.ends_with("Run \"kazari themes\" to list the themes."));
         let err = validate_theme_names(&names(), "zzz", "github-dark").unwrap_err();
         assert_eq!(
             err,
-            "unknown theme \"zzz\" Run \"kazari themes\" to list all bundled themes."
+            "unknown theme \"zzz\" Run \"kazari themes\" to list the themes."
         );
     }
 

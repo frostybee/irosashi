@@ -132,8 +132,13 @@ syntaxes:
   - syntaxes
 ```
 
-`syntaxes` with the `irosashi` engine is an error. `kazari languages --engine syntect` reads no
-config file, so it lists the bundled syntaxes only.
+`syntaxes` with the `irosashi` engine is an error.
+
+`kazari themes` and `kazari languages` read the config file like the other commands: they
+accept `--config`, discover a config file in the working directory, and follow its `engine`
+key unless `--engine` is given. Their lists include the config file's
+[named custom themes](/docs/styling/themes-and-dark-mode#named-custom-themes) and the
+languages from its `syntaxes` folders.
 
 ## Configuration
 

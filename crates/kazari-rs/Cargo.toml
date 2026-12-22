@@ -25,6 +25,7 @@ syntect = { version = "5.3", optional = true, default-features = false, features
     "default-themes",
     "regex-fancy",
     "plist-load",
+    "yaml-load",
 ] }
 pulldown-cmark = { version = "0.13", optional = true, default-features = false, features = ["html"] }
 comrak = { version = "1.4", optional = true, default-features = false }

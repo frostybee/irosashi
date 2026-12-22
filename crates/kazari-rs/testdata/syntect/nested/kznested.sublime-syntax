@@ -1,0 +1,9 @@
+%YAML 1.2
+---
+name: Kazari Nested
+file_extensions: [kznested]
+scope: source.kznested
+contexts:
+  main:
+    - match: '#.*$'
+      scope: comment.line.kznested

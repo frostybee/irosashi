@@ -57,6 +57,20 @@ let kz = Kazari::builder(SyntectHighlighter::new())
 name ending in `.tmTheme` from that path. The [`backends` example](/docs/features/examples)
 renders the same document through both backends.
 
+To highlight a language syntect does not bundle, add a folder of `.sublime-syntax` files
+before building the engine. The folder is searched recursively, and a syntax in it replaces a
+bundled one with the same name:
+
+```rust
+use std::path::Path;
+
+let mut hl = SyntectHighlighter::new();
+hl.add_syntax_dir(Path::new("syntaxes"))?;
+let kz = Kazari::builder(hl)
+    .themes("github-light", Some("github-dark"))
+    .build()?;
+```
+
 `themes` sets the light theme (required) and an optional dark theme. When a dark theme is
 present, the rendered HTML contains CSS custom properties for both themes, and theme switching
 is pure CSS with no page reload.

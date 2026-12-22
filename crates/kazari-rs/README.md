@@ -131,6 +131,15 @@ code blocks already come from syntect; it is not a speed option (on `fancy-regex
 times slower than Irosashi). See
 `examples/backends.rs`.
 
+To highlight a language syntect does not bundle, add a folder of `.sublime-syntax` files. The
+folder is searched recursively, and a syntax in it replaces a bundled one with the same name:
+
+```rust
+let mut hl = SyntectHighlighter::new();
+hl.add_syntax_dir(Path::new("syntaxes"))?;
+let kz = Kazari::builder(hl).themes("github-light", Some("github-dark")).build()?;
+```
+
 Any type implementing `kazari_rs::Highlighter` (two required methods, `tokenize` and
 `theme_info`, plus an optional `has_language`) can be passed to `Kazari::builder`.
 

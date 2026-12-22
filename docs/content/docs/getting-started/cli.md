@@ -122,6 +122,19 @@ kazari themes --engine syntect
 
 Every Kazari feature (frames, line numbers, markers, diff, dual themes) works on both; only the tokens differ. syntect is not a speed option here: the binary builds it on `fancy-regex`, and Irosashi is several times faster on the same input (about 11 ms against 61 ms for a small file, 167 ms against 391 ms for a 60-page site; medians of 7 runs, see [`docs/perf/2026-11-08-ferroni-2.7.md`](https://github.com/frostybee/irosashi/blob/main/docs/perf/2026-11-08-ferroni-2.7.md)). With `syntect`, theme names are mapped to the closest bundled theme (`github-light` to `InspiredGitHub`, `github-dark` to `base16-ocean.dark`), a name ending in `.tmTheme` is loaded from that path (relative to the config file when it comes from the config file), and an unknown name falls back to a light or dark bundled theme instead of failing. See [theme names per backend](/docs/styling/themes-and-dark-mode#theme-names-per-backend).
 
+To highlight a language syntect does not bundle, list folders of `.sublime-syntax` files under
+`syntaxes` in the config file. A relative folder is resolved against the config file, and each
+folder is searched recursively:
+
+```yaml title="kazari.config.yaml"
+engine: syntect
+syntaxes:
+  - syntaxes
+```
+
+`syntaxes` with the `irosashi` engine is an error. `kazari languages --engine syntect` reads no
+config file, so it lists the bundled syntaxes only.
+
 ## Configuration
 
 Every command reads `kazari.config.yaml` (or `.yml`, `.json`) from the target directory, then from the working directory. `--config` names a file explicitly. The engine keys are the same as those documented in the [configuration reference](/docs/reference/configuration), plus an `engine` key and a `process` section for `kazari process`:

@@ -691,6 +691,10 @@ pub enum EngineName {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FileConfig {
     pub engine: Option<EngineName>,
+    /// Folders of `.sublime-syntax` files for the syntect backend. Like `engine`, the key
+    /// is for whoever constructs the highlighter: `apply` ignores it and the `kazari`
+    /// binary passes each folder to `SyntectHighlighter::add_syntax_dir`.
+    pub syntaxes: Option<Vec<String>>,
     pub themes: Option<ThemesFile>,
     pub collapsible: Option<CollapsibleFile>,
     pub locale: Option<String>,
@@ -1303,6 +1307,18 @@ languageAliases:
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn file_config_syntaxes_key() {
+        let fc = FileConfig::from_yaml("engine: syntect\nsyntaxes:\n  - a\n  - ../b\n").unwrap();
+        assert_eq!(fc.syntaxes, Some(vec!["a".to_owned(), "../b".to_owned()]));
+        let fc = FileConfig::from_json(r#"{"syntaxes": ["a"]}"#).unwrap();
+        assert_eq!(fc.syntaxes, Some(vec!["a".to_owned()]));
+        assert!(FileConfig::from_yaml("").unwrap().syntaxes.is_none());
+        assert!(FileConfig::from_yaml("syntaxes: a\n").is_err());
+        let mut cfg = Config::default();
+        fc.apply(&mut cfg).unwrap();
     }
 
     #[test]

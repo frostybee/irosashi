@@ -23,6 +23,13 @@ Token output changes for the grammars and themes that changed upstream (see Chan
   every fenced code block through Kazari, and `kazari_rs::comrak::highlight_ast` does the same
   on a document tree you parsed yourself. `:::code-group` containers are supported as in the
   pulldown-cmark adapter. The rendered blocks do not need comrak's `render.unsafe` option.
+- **Custom syntaxes for the syntect backend** (`kazari-rs`, `kazari-cli`):
+  `SyntectHighlighter::add_syntax_dir` adds every `.sublime-syntax` file under a folder to the
+  bundled syntaxes, so a language syntect does not ship is highlighted instead of rendered as
+  plain text. For the `kazari` binary, the new `syntaxes` key in `kazari.config.yaml` lists such
+  folders, relative to the config file; it needs `engine: syntect`. syntect builds now depend
+  on `yaml-rust`. Code that builds `FileConfig` as a full struct literal must add the
+  `syntaxes` field.
 - **`TokensResult::plain`** (`irosashi`): true when no grammar ran, for the plain-text
   languages and for an unknown language.
 - **Typst output** (`irosashi`): `Highlighter::code_to_typst`, with `CodeToTypstOptions`,

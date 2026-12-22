@@ -1,0 +1,17 @@
+%YAML 1.2
+---
+name: Kazari Demo
+file_extensions: [kzdemo]
+scope: source.kzdemo
+contexts:
+  main:
+    - match: '\b(fn|say)\b'
+      scope: keyword.control.kzdemo
+    - match: '"'
+      scope: punctuation.definition.string.begin.kzdemo
+      push: string
+  string:
+    - meta_scope: string.quoted.double.kzdemo
+    - match: '"'
+      scope: punctuation.definition.string.end.kzdemo
+      pop: true

@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use clap::ValueEnum;
 use kazari_rs::EngineName;
 use kazari_rs::backends::syntect::SyntectHighlighter;
@@ -66,6 +68,16 @@ impl Backend {
         match self {
             Backend::Irosashi(hl) => hl.detect_language(file_name),
             Backend::Syntect(hl) => hl.detect_language(file_name),
+        }
+    }
+
+    /// Adds a folder of `.sublime-syntax` files. Only the syntect backend reads them.
+    pub fn add_syntax_dir(&mut self, dir: &Path) -> Result<(), Fail> {
+        match self {
+            Backend::Irosashi(_) => Err(Fail::new(
+                "`syntaxes` needs the syntect engine (`engine: syntect` or `--engine syntect`)",
+            )),
+            Backend::Syntect(hl) => hl.add_syntax_dir(dir).map_err(|e| Fail::new(e.to_string())),
         }
     }
 

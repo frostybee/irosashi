@@ -95,21 +95,32 @@ pub struct Engine {
 }
 
 impl EngineArgs {
-    /// The backend to build on: the flag, else the config file's `engine` key, else
-    /// Irosashi. `dir` is where config discovery starts.
-    pub fn resolve_engine(&self, dir: &Path) -> Result<EngineKind, Fail> {
-        if let Some(kind) = self.engine {
-            return Ok(kind);
-        }
-        Ok(load_file_config(self.config.as_deref(), dir)?
-            .and_then(|l| l.file.engine)
-            .map(EngineKind::from)
-            .unwrap_or_default())
-    }
-
-    /// `resolve_engine` followed by construction.
+    /// Constructs the backend to build on: the flag, else the config file's `engine`
+    /// key, else Irosashi. `dir` is where config discovery starts. The config file's
+    /// `syntaxes` folders are added to the syntect backend, relative ones resolved
+    /// against the config file's folder; with the Irosashi backend the key is an error.
     pub fn backend(&self, dir: &Path) -> Result<Backend, Fail> {
-        self.resolve_engine(dir)?.create()
+        let loaded = load_file_config(self.config.as_deref(), dir)?;
+        let kind = match self.engine {
+            Some(kind) => kind,
+            None => loaded
+                .as_ref()
+                .and_then(|l| l.file.engine)
+                .map(EngineKind::from)
+                .unwrap_or_default(),
+        };
+        let mut backend = kind.create()?;
+        if let Some(l) = &loaded {
+            let config_dir = l.path.parent().unwrap_or(Path::new(""));
+            for folder in l.file.syntaxes.iter().flatten() {
+                backend
+                    .add_syntax_dir(&config_dir.join(folder))
+                    .map_err(|e| {
+                        Fail::new(format!("config {}: {}", l.path.display(), e.message))
+                    })?;
+            }
+        }
+        Ok(backend)
     }
 
     /// Resolves the config file and themes, validates the theme names against the
@@ -217,12 +228,12 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let args = EngineArgs::default();
         assert_eq!(
-            args.resolve_engine(tmp.path()).unwrap(),
+            args.backend(tmp.path()).ok().unwrap().kind(),
             EngineKind::Irosashi
         );
         std::fs::write(tmp.path().join("kazari.config.yaml"), "engine: syntect\n").unwrap();
         assert_eq!(
-            args.resolve_engine(tmp.path()).unwrap(),
+            args.backend(tmp.path()).ok().unwrap().kind(),
             EngineKind::Syntect
         );
         let args = EngineArgs {
@@ -230,9 +241,70 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            args.resolve_engine(tmp.path()).unwrap(),
+            args.backend(tmp.path()).ok().unwrap().kind(),
             EngineKind::Irosashi
         );
+    }
+
+    const KZDEMO_SYNTAX: &str = "%YAML 1.2\n---\nname: Kazari Demo\nfile_extensions: [kzdemo]\nscope: source.kzdemo\ncontexts:\n  main:\n    - match: '\\b(fn|say)\\b'\n      scope: keyword.control.kzdemo\n";
+
+    #[test]
+    fn config_syntaxes_are_loaded_relative_to_the_config_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let site = tmp.path().join("site");
+        std::fs::create_dir_all(site.join("syn")).unwrap();
+        std::fs::write(site.join("syn/kzdemo.sublime-syntax"), KZDEMO_SYNTAX).unwrap();
+        let config = site.join("kazari.config.yaml");
+        std::fs::write(&config, "engine: syntect\nsyntaxes:\n  - syn\n").unwrap();
+
+        // Discovered from the target directory, and named explicitly from elsewhere:
+        // either way `syn` is looked up beside the config file.
+        let discovered = EngineArgs::default().backend(&site).ok().unwrap();
+        assert!(discovered.languages().contains(&"Kazari Demo".to_owned()));
+        let explicit = EngineArgs {
+            config: Some(config.clone()),
+            ..Default::default()
+        };
+        let backend = explicit.backend(tmp.path()).ok().unwrap();
+        assert_eq!(
+            backend.detect_language("a.kzdemo").as_deref(),
+            Some("kzdemo")
+        );
+
+        let plain = EngineKind::Syntect.create().unwrap();
+        assert!(!plain.languages().contains(&"Kazari Demo".to_owned()));
+    }
+
+    #[test]
+    fn config_syntaxes_errors_name_the_config_and_the_cause() {
+        let tmp = tempfile::tempdir().unwrap();
+        let config = tmp.path().join("kazari.config.yaml");
+
+        std::fs::write(&config, "engine: syntect\nsyntaxes: [missing]\n").unwrap();
+        let err = EngineArgs::default().backend(tmp.path()).err().unwrap();
+        assert!(
+            err.message.contains("kazari.config.yaml"),
+            "{}",
+            err.message
+        );
+        assert!(err.message.contains("missing"), "{}", err.message);
+
+        std::fs::create_dir_all(tmp.path().join("syn")).unwrap();
+        std::fs::write(&config, "syntaxes: [syn]\n").unwrap();
+        let err = EngineArgs::default().backend(tmp.path()).err().unwrap();
+        assert!(err.message.contains("syntect"), "{}", err.message);
+
+        let forced = EngineArgs {
+            engine: Some(EngineKind::Syntect),
+            ..Default::default()
+        };
+        assert!(forced.backend(tmp.path()).is_ok());
+        let overridden = EngineArgs {
+            engine: Some(EngineKind::Irosashi),
+            ..Default::default()
+        };
+        std::fs::write(&config, "engine: syntect\nsyntaxes: [syn]\n").unwrap();
+        assert!(overridden.backend(tmp.path()).is_err());
     }
 
     #[test]

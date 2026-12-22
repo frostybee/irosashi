@@ -537,6 +537,46 @@ fn syntect_resolves_a_config_tmtheme_path_against_the_config_file() {
     assert!(page.to_lowercase().contains("#123456"), "{page}");
 }
 
+#[test]
+fn syntect_highlights_a_language_from_a_config_syntaxes_folder() {
+    let syntax = "%YAML 1.2\n---\nname: Kazari Demo\nfile_extensions: [kzdemo]\nscope: source.kzdemo\ncontexts:\n  main:\n    - match: '\\b(fn|say)\\b'\n      scope: keyword.control.kzdemo\n";
+    let page = "<html><head><title>x</title></head><body>\n<pre><code class=\"language-kzdemo\">fn main say hi</code></pre>\n</body></html>";
+    let spans = |html: &str| html.matches("<span style=").count();
+
+    let without = site(&[
+        ("index.html", page),
+        ("kazari.config.yaml", "engine: syntect\n"),
+    ]);
+    let o = run(&["process", without.path().to_str().unwrap()], None);
+    assert_eq!(o.code, 0, "{}", o.stderr);
+    let plain = std::fs::read_to_string(without.path().join("index.html")).unwrap();
+
+    let with = site(&[
+        ("index.html", page),
+        ("syn/kzdemo.sublime-syntax", syntax),
+        (
+            "kazari.config.yaml",
+            "engine: syntect\nsyntaxes:\n  - syn\n",
+        ),
+    ]);
+    let o = run(&["process", with.path().to_str().unwrap()], None);
+    assert_eq!(o.code, 0, "{}", o.stderr);
+    let highlighted = std::fs::read_to_string(with.path().join("index.html")).unwrap();
+    assert!(
+        spans(&highlighted) > spans(&plain),
+        "{highlighted}\n---\n{plain}"
+    );
+
+    let wrong_engine = site(&[
+        ("index.html", page),
+        ("syn/kzdemo.sublime-syntax", syntax),
+        ("kazari.config.yaml", "syntaxes:\n  - syn\n"),
+    ]);
+    let o = run(&["process", wrong_engine.path().to_str().unwrap()], None);
+    assert_ne!(o.code, 0);
+    assert!(o.stderr.contains("syntect"), "{}", o.stderr);
+}
+
 /// `JSON_THEME` with a comment, a byte order mark and trailing commas, as extension themes
 /// are often written.
 const JSONC_THEME: &str = "\u{feff}{

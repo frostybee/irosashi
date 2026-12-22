@@ -92,6 +92,24 @@ impl SyntectHighlighter {
         Ok(())
     }
 
+    /// Adds every `.sublime-syntax` file under `dir`, searched recursively, to the
+    /// bundled syntaxes. A syntax added later wins over an earlier one with the same
+    /// name or extension. On an error the highlighter is unchanged.
+    pub fn add_syntax_dir(&mut self, dir: &Path) -> Result<(), Error> {
+        if !dir.is_dir() {
+            return Err(Error::Highlight(format!(
+                "syntax folder {}: not a directory",
+                dir.display()
+            )));
+        }
+        let mut builder = self.syntaxes.clone().into_builder();
+        builder
+            .add_from_folder(dir, true)
+            .map_err(|e| Error::Highlight(format!("syntax folder {}: {e}", dir.display())))?;
+        self.syntaxes = builder.build();
+        Ok(())
+    }
+
     /// The registered theme names, sorted.
     pub fn themes(&self) -> Vec<String> {
         let mut names: Vec<String> = self.themes.keys().cloned().collect();
@@ -99,7 +117,7 @@ impl SyntectHighlighter {
         names
     }
 
-    /// The names of the bundled syntaxes, sorted.
+    /// The names of the loaded syntaxes, sorted.
     pub fn languages(&self) -> Vec<String> {
         let mut names: Vec<String> = self
             .syntaxes
@@ -111,7 +129,7 @@ impl SyntectHighlighter {
         names
     }
 
-    /// The language token for a file name, from its extension, when a bundled syntax
+    /// The language token for a file name, from its extension, when a loaded syntax
     /// claims it.
     pub fn detect_language(&self, file_name: &str) -> Option<String> {
         let ext = Path::new(file_name).extension()?.to_str()?;
@@ -502,6 +520,80 @@ mod tests {
         for lang in ["kzdemo", ""] {
             assert!(!hl.has_language(lang), "{lang}");
         }
+    }
+
+    fn scratch_dir(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("{name}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn syntax_dir() -> std::path::PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/syntect")
+    }
+
+    #[test]
+    fn syntax_dir_adds_languages_to_the_bundled_ones() {
+        let mut hl = hl();
+        assert!(!hl.has_language("kzdemo"));
+        assert_eq!(hl.detect_language("x.kzdemo"), None);
+        let bundled = hl.languages().len();
+
+        hl.add_syntax_dir(&syntax_dir()).unwrap();
+        assert!(hl.has_language("kzdemo"));
+        assert!(hl.has_language("Kazari Demo"));
+        assert!(hl.has_language("kznested"), "subfolders are searched");
+        assert_eq!(hl.detect_language("x.kzdemo").as_deref(), Some("kzdemo"));
+        assert_eq!(hl.languages().len(), bundled + 2);
+        assert!(hl.languages().contains(&"Kazari Demo".to_owned()));
+        assert!(hl.has_language("rust"));
+
+        let out = hl
+            .tokenize("fn main say \"hi\"", "kzdemo", "github-light", None)
+            .unwrap();
+        let line = &out.lines[0];
+        assert!(line.tokens.len() > 1, "{:?}", line.tokens);
+        let keyword = &line.tokens[0];
+        assert_eq!(keyword.text(&line.text), "fn");
+        assert_ne!(keyword.light.color.as_deref(), Some(out.light.fg.as_str()));
+        let rust = hl
+            .tokenize("let x = 1;", "rust", "github-light", None)
+            .unwrap();
+        assert!(rust.lines[0].tokens.len() > 1);
+    }
+
+    #[test]
+    fn syntax_dir_errors_leave_the_highlighter_unchanged() {
+        let mut hl = hl();
+        let before = hl.languages();
+        let missing = syntax_dir().join("no-such-folder");
+        let err = hl.add_syntax_dir(&missing).unwrap_err();
+        assert!(matches!(&err, Error::Highlight(m) if m.contains("no-such-folder")));
+
+        let broken = scratch_dir("kazari-broken-syntax");
+        std::fs::write(broken.join("bad.sublime-syntax"), "name: [unclosed\n").unwrap();
+        assert!(hl.add_syntax_dir(&broken).is_err());
+        assert_eq!(hl.languages(), before);
+
+        let empty = scratch_dir("kazari-empty-syntax");
+        hl.add_syntax_dir(&empty).unwrap();
+        assert_eq!(hl.languages(), before);
+    }
+
+    #[test]
+    fn an_added_syntax_replaces_a_bundled_one_of_the_same_name() {
+        let dir = scratch_dir("kazari-override-syntax");
+        std::fs::write(
+            dir.join("rust.sublime-syntax"),
+            "%YAML 1.2\n---\nname: Rust\nfile_extensions: [kzrust]\nscope: source.kzrust\ncontexts:\n  main: []\n",
+        )
+        .unwrap();
+        let mut hl = hl();
+        hl.add_syntax_dir(&dir).unwrap();
+        let by_name = hl.find_syntax("Rust").unwrap();
+        assert_eq!(by_name.scope.to_string(), "source.kzrust");
+        let by_extension = hl.find_syntax("rs").unwrap();
+        assert_eq!(by_extension.scope.to_string(), "source.rust");
     }
 
     #[test]

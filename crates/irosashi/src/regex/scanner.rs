@@ -94,6 +94,8 @@ pub(crate) struct PatternTable {
     store: Option<Arc<RegexStore>>,
     by_source: HashMap<Arc<str>, Result<PatternId, Arc<str>>>,
     slots: Vec<Slot>,
+    /// Distinct dynamic sources interned, see `RegexStore`.
+    dynamic: usize,
     region: Region,
     stats: ScanStats,
 }
@@ -104,6 +106,7 @@ impl Default for PatternTable {
             store: None,
             by_source: HashMap::new(),
             slots: Vec::new(),
+            dynamic: 0,
             region: Region::new(),
             stats: ScanStats::default(),
         }
@@ -120,11 +123,24 @@ impl PatternTable {
 
     /// Compiles `source` on first sight; later calls return the same id.
     pub fn intern(&mut self, source: &str) -> Result<PatternId, Arc<str>> {
+        self.intern_as(source, false)
+    }
+
+    /// `intern` for a source built from the input: it is counted, and the shared store
+    /// keeps it only in its bounded section.
+    pub fn intern_dynamic(&mut self, source: &str) -> Result<PatternId, Arc<str>> {
+        self.intern_as(source, true)
+    }
+
+    fn intern_as(&mut self, source: &str, dynamic: bool) -> Result<PatternId, Arc<str>> {
         if let Some(known) = self.by_source.get(source) {
             return known.clone();
         }
+        if dynamic {
+            self.dynamic += 1;
+        }
         let (compiled, fresh) = match &self.store {
-            Some(store) => store.get_or_compile(source),
+            Some(store) => store.get_or_compile(source, dynamic),
             None => (Regex::new(source).map(Arc::new).map_err(Arc::from), true),
         };
         let result = match compiled {
@@ -158,10 +174,20 @@ impl PatternTable {
 
     /// A scanner over `sources` in order. Fails on the first pattern that does not
     /// compile, reporting its index.
+    #[cfg(test)]
     pub fn scanner(&mut self, sources: &[&str]) -> Result<Scanner, Error> {
+        self.scanner_with_dynamic(sources, None)
+    }
+
+    /// `scanner` where the source at index `dynamic` was built from the input.
+    pub fn scanner_with_dynamic(
+        &mut self,
+        sources: &[&str],
+        dynamic: Option<usize>,
+    ) -> Result<Scanner, Error> {
         let mut slots = Vec::with_capacity(sources.len());
         for (index, source) in sources.iter().enumerate() {
-            match self.intern(source) {
+            match self.intern_as(source, dynamic == Some(index)) {
                 Ok(id) => slots.push(id),
                 Err(message) => {
                     return Err(Error::RegexCompilation {
@@ -176,6 +202,10 @@ impl PatternTable {
 
     pub fn len(&self) -> usize {
         self.slots.len()
+    }
+
+    pub fn dynamic_len(&self) -> usize {
+        self.dynamic
     }
 
     pub fn stats(&self) -> ScanStats {

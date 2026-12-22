@@ -69,19 +69,20 @@ impl CompiledSet {
             )),
             _ => None,
         };
-        Self::build(compiled, end, table)
+        Self::build(compiled, end, end_override.is_some(), table)
     }
 
     pub fn from_rules(
         compiled: Vec<CompiledRule>,
         table: &mut PatternTable,
     ) -> Result<Self, Error> {
-        Self::build(compiled, None, table)
+        Self::build(compiled, None, false, table)
     }
 
     fn build(
         compiled: Vec<CompiledRule>,
         end: Option<(&str, bool)>,
+        end_is_dynamic: bool,
         table: &mut PatternTable,
     ) -> Result<Self, Error> {
         let mut rules = Vec::with_capacity(compiled.len() + 1);
@@ -98,7 +99,11 @@ impl CompiledSet {
             rules.push(EntryRule::End);
             patterns.push(end_pattern);
         }
-        let scanner = table.scanner(&patterns)?;
+        let dynamic = match end {
+            Some((_, last)) if end_is_dynamic => Some(if last { patterns.len() - 1 } else { 0 }),
+            _ => None,
+        };
+        let scanner = table.scanner_with_dynamic(&patterns, dynamic)?;
         Ok(Self { rules, scanner })
     }
 }
@@ -183,9 +188,12 @@ impl Memo {
         }
     }
 
+    /// `dynamic` says `pattern` had back-references resolved against the input.
+    #[allow(clippy::too_many_arguments)]
     pub fn search_while(
         &mut self,
         pattern: &Arc<str>,
+        dynamic: bool,
         text: &str,
         generation: u64,
         pos: usize,
@@ -198,7 +206,12 @@ impl Memo {
             }
             None => {
                 self.stats.while_misses += 1;
-                let compiled = self.table.intern(pattern).map_err(|message| {
+                let interned = if dynamic {
+                    self.table.intern_dynamic(pattern)
+                } else {
+                    self.table.intern(pattern)
+                };
+                let compiled = interned.map_err(|message| {
                     Arc::new(Error::RegexCompilation {
                         index: 0,
                         message: message.to_string(),
@@ -234,6 +247,11 @@ impl Memo {
     /// Compiled contexts (including while patterns) and compiled patterns.
     pub fn len(&self) -> (usize, usize) {
         (self.sets.len() + self.whiles.len(), self.table.len())
+    }
+
+    /// Patterns built from the input, which nothing but the input bounds.
+    pub fn dynamic_patterns(&self) -> usize {
+        self.table.dynamic_len()
     }
 
     pub fn scan_stats(&self) -> ScanStats {
@@ -341,8 +359,39 @@ mod tests {
         );
         assert_eq!(memo.stats().errors, 1);
         assert!(
-            memo.search_while(&Arc::from("["), "x\n", 1, 0, SearchOptions::NONE)
+            memo.search_while(&Arc::from("["), false, "x\n", 1, 0, SearchOptions::NONE)
                 .is_err()
         );
+    }
+
+    #[test]
+    fn dynamic_patterns_are_counted_once_per_source() {
+        let store = Arc::new(RegexStore::with_dynamic_limit(2));
+        let mut memo = Memo::with_store(Arc::clone(&store));
+        let search = |memo: &mut Memo, pattern: &str, dynamic: bool| {
+            memo.search_while(
+                &Arc::from(pattern),
+                dynamic,
+                "ab\n",
+                1,
+                0,
+                SearchOptions::NONE,
+            )
+            .unwrap()
+            .is_some()
+        };
+        assert!(search(&mut memo, "a", false));
+        assert_eq!(memo.dynamic_patterns(), 0);
+        assert!(search(&mut memo, "ab", true));
+        assert!(search(&mut memo, "ab", true));
+        assert_eq!(memo.dynamic_patterns(), 1);
+        for pattern in ["a?b", "a+", "b"] {
+            assert!(search(&mut memo, pattern, true));
+        }
+        assert_eq!(memo.dynamic_patterns(), 4);
+        assert!(store.dynamic_len() <= 2);
+        // The store dropped "ab"; the memo's table still holds and uses it.
+        assert!(search(&mut memo, "ab", true));
+        assert_eq!(memo.dynamic_patterns(), 4);
     }
 }

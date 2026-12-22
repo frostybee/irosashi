@@ -19,6 +19,7 @@ use crate::tokenizer::ansi::{AnsiStyle, tokenize_ansi};
 use crate::tokenizer::{Resolver, Session, TokenizeOptions, split_lines};
 
 const DEFAULT_RETIRE_SCOPE_LISTS: usize = 1 << 16;
+const DEFAULT_RETIRE_DYNAMIC_PATTERNS: usize = crate::regex::DEFAULT_DYNAMIC_LIMIT;
 const ANSI_LANG: &str = "ansi";
 
 /// Options for one `code_to_tokens` call.
@@ -170,6 +171,7 @@ pub struct HighlighterBuilder {
     registry: RegistryBuilder,
     max_line_length: Option<usize>,
     retire_scope_lists: usize,
+    retire_dynamic_patterns: usize,
     html_defaults: Option<CodeToHtmlOptions>,
     min_contrast: f64,
 }
@@ -180,6 +182,7 @@ impl HighlighterBuilder {
             registry: RegistryBuilder::new(source),
             max_line_length: None,
             retire_scope_lists: DEFAULT_RETIRE_SCOPE_LISTS,
+            retire_dynamic_patterns: DEFAULT_RETIRE_DYNAMIC_PATTERNS,
             html_defaults: None,
             min_contrast: 0.0,
         }
@@ -247,6 +250,16 @@ impl HighlighterBuilder {
         self
     }
 
+    /// The limit on patterns built from the input: an `end` or `while` pattern with
+    /// back-references is compiled once per distinct text it is resolved against, such
+    /// as each heredoc terminator. A pooled session that has collected more than this
+    /// many is dropped instead of reused, and the highlighter shares at most this many
+    /// between sessions. The default is 1024.
+    pub fn session_retire_dynamic_patterns(mut self, patterns: usize) -> Self {
+        self.retire_dynamic_patterns = patterns;
+        self
+    }
+
     /// Options merged under every `code_to_html` call: a per-call language, theme,
     /// theme map or line-length override wins, `include_scopes` is ORed, and the
     /// per-call `html` block wins whole when it differs from `HtmlOptions::default()`
@@ -263,10 +276,11 @@ impl HighlighterBuilder {
             html_defaults: self.html_defaults,
             max_line_length: self.max_line_length,
             retire_scope_lists: self.retire_scope_lists,
+            retire_dynamic_patterns: self.retire_dynamic_patterns,
             min_contrast: self.min_contrast,
             adjusted: RwLock::new(HashMap::new()),
             pool: Mutex::new(HashMap::new()),
-            regexes: Arc::new(RegexStore::default()),
+            regexes: Arc::new(RegexStore::with_dynamic_limit(self.retire_dynamic_patterns)),
         })
     }
 }
@@ -282,6 +296,7 @@ pub struct Highlighter {
     html_defaults: Option<CodeToHtmlOptions>,
     max_line_length: Option<usize>,
     retire_scope_lists: usize,
+    retire_dynamic_patterns: usize,
     min_contrast: f64,
     adjusted: RwLock<HashMap<String, Arc<Theme>>>,
     pool: Mutex<HashMap<String, Vec<Session>>>,
@@ -564,6 +579,10 @@ impl Highlighter {
 
     /// A fresh session for `lang`, for incremental per-line tokenization. The caller
     /// owns it; it is not pooled, and it keeps the registry snapshot of this moment.
+    ///
+    /// Such a session is never retired. It compiles one pattern per distinct text that
+    /// a back-reference is resolved against (`footprint().dynamic_patterns`), so one
+    /// that sees unbounded input for a long time is worth replacing now and then.
     pub fn session(&self, lang: &str) -> Result<Session, Error> {
         let lang = lang.to_ascii_lowercase();
         let registry = self.registry();
@@ -629,7 +648,10 @@ impl Highlighter {
     }
 
     fn checkin(&self, name: String, session: Session) {
-        if session.footprint().scope_lists > self.retire_scope_lists {
+        let footprint = session.footprint();
+        if footprint.scope_lists > self.retire_scope_lists
+            || footprint.dynamic_patterns > self.retire_dynamic_patterns
+        {
             return;
         }
         let mut pool = self.pool.lock().unwrap_or_else(PoisonError::into_inner);
@@ -975,6 +997,83 @@ mod tests {
             .code_to_tokens(code, &CodeToTokensOptions::new("json", "github-dark"))
             .unwrap();
         assert!(without.scopes.is_none());
+    }
+
+    /// A shell script with one here-document; each terminator is a new end pattern.
+    fn heredoc(terminator: &str) -> String {
+        format!("cat <<{terminator}\nbody $x\n{terminator}\necho done\n")
+    }
+
+    #[test]
+    fn back_reference_patterns_are_counted_per_distinct_text() {
+        let h = highlighter();
+        let mut session = h.session("shellscript").unwrap();
+        session.tokenize("echo plain\n", TokenizeOptions::default());
+        assert_eq!(session.footprint().dynamic_patterns, 0);
+        session.tokenize(&heredoc("EOF"), TokenizeOptions::default());
+        let one = session.footprint().dynamic_patterns;
+        assert!(one >= 1);
+        session.tokenize(&heredoc("EOF"), TokenizeOptions::default());
+        assert_eq!(
+            session.footprint().dynamic_patterns,
+            one,
+            "same text, same pattern"
+        );
+        session.tokenize(&heredoc("END"), TokenizeOptions::default());
+        assert_eq!(session.footprint().dynamic_patterns, 2 * one);
+    }
+
+    #[test]
+    fn pooled_sessions_and_the_store_stay_under_the_dynamic_limit() {
+        let limit = 8;
+        let h = HighlighterBuilder::from_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("assets"))
+            .session_retire_dynamic_patterns(limit)
+            .build()
+            .unwrap();
+        let reference = highlighter();
+        let options = CodeToTokensOptions::new("shellscript", "github-dark");
+        let mut retired = 0;
+        for i in 0..300 {
+            let code = heredoc(&format!("T{i}"));
+            let tokens = h.code_to_tokens(&code, &options).unwrap();
+            if i % 37 == 0 {
+                let mut fresh = reference.session("shellscript").unwrap();
+                let expected = fresh.tokenize(&code, TokenizeOptions::default());
+                let spans = |line: &crate::token::ThemedLine| {
+                    line.tokens
+                        .iter()
+                        .map(|t| (t.start, t.end))
+                        .collect::<Vec<_>>()
+                };
+                let got: Vec<_> = tokens.lines.iter().map(spans).collect();
+                let want: Vec<_> = expected
+                    .lines
+                    .iter()
+                    .map(|l| l.iter().map(|t| (t.start, t.end)).collect::<Vec<_>>())
+                    .collect();
+                assert_eq!(got, want, "document {i}");
+            }
+            assert!(h.regexes.dynamic_len() <= limit, "store at document {i}");
+            let pool = h.pool.lock().unwrap();
+            let sessions = pool.get("shellscript").map_or(&[][..], Vec::as_slice);
+            if sessions.is_empty() {
+                retired += 1;
+            }
+            for session in sessions {
+                assert!(
+                    session.footprint().dynamic_patterns <= limit,
+                    "session at {i}"
+                );
+            }
+        }
+        assert!(
+            retired > 10,
+            "sessions were retired as they filled up: {retired}"
+        );
+
+        // The default leaves an ordinary document's session in the pool.
+        reference.code_to_tokens(&heredoc("EOF"), &options).unwrap();
+        assert_eq!(reference.pooled("shellscript"), 1);
     }
 
     #[test]

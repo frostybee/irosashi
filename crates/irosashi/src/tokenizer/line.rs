@@ -285,18 +285,26 @@ fn check_while_conditions(
         };
         let rule = frame.rule.clone();
         let scopes = frame.scopes_after_content;
+        let dynamic = matches!(
+            rule.grammar.rule(rule.rule),
+            Rule::BeginWhile {
+                while_has_backrefs: true,
+                ..
+            }
+        );
         let options =
             AnchorActive::new(*is_first_line, anchor_position, line_pos).to_search_options();
-        let m = match cx
-            .memo
-            .search_while(&pattern, scan, cx.generation, line_pos, options)
-        {
-            Ok(Some(m)) => m,
-            Ok(None) | Err(_) => {
-                stack.truncate(idx);
-                break;
-            }
-        };
+        let m =
+            match cx
+                .memo
+                .search_while(&pattern, dynamic, scan, cx.generation, line_pos, options)
+            {
+                Ok(Some(m)) => m,
+                Ok(None) | Err(_) => {
+                    stack.truncate(idx);
+                    break;
+                }
+            };
 
         let (capture_start, capture_end) = m.range();
         out.produce(capture_start, scopes);

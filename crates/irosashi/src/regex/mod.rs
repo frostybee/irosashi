@@ -10,7 +10,7 @@ pub use options::{AnchorActive, SearchOptions};
 pub use rewrite::{rewrite_crude_byte_class, rewrite_z_anchor};
 pub use scanner::Match;
 pub(crate) use scanner::{CaptureBuf, PatternId, PatternTable, ScanStats, Scanner};
-pub(crate) use store::RegexStore;
+pub(crate) use store::{DEFAULT_DYNAMIC_LIMIT, RegexStore};
 
 #[cfg(test)]
 mod tests;

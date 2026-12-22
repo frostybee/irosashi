@@ -67,6 +67,10 @@ pub struct SessionFootprint {
     pub scope_lists: usize,
     pub compiled_sets: usize,
     pub compiled_patterns: usize,
+    /// How many of the compiled patterns were built from the input: an `end` or `while`
+    /// pattern with back-references, once per distinct text it was resolved against.
+    /// Nothing but the input bounds this number.
+    pub dynamic_patterns: usize,
 }
 
 /// Counters accumulated over a session's life, for cache tuning and benchmarks.
@@ -210,6 +214,7 @@ impl Session {
             scope_lists: self.interner.list_count(),
             compiled_sets,
             compiled_patterns,
+            dynamic_patterns: self.memo.dynamic_patterns(),
         }
     }
 

@@ -116,4 +116,20 @@ injection searches. `SessionFootprint` reports the current size of the scope int
 compiled pattern set cache. Both are useful for benchmarking and for deciding when to retire
 and recreate a long-lived session.
 
+### Patterns built from the input
+
+Some grammar rules end on text the document supplies: a here-document ends at its own
+terminator, a raw string at its own delimiter. Irosashi compiles one pattern for each
+distinct text of this kind, and `footprint.dynamic_patterns` counts them. The fixtures of
+the 237 tested grammars need at most 6 per document, so the number matters only for a
+process that highlights arbitrary input for a long time.
+
+The sessions that `Highlighter` pools for `code_to_tokens` and the other `code_to_*` methods
+are bounded: a pooled session that has collected more than 1024 such patterns is dropped
+and replaced, and the highlighter shares at most 1024 of them between sessions. Change the
+limit with `HighlighterBuilder::session_retire_dynamic_patterns`.
+
+A session you own is never dropped for you. If it tokenizes unrelated documents
+indefinitely, check `dynamic_patterns` and create a new session when it has grown.
+
 Call `session.reset_stats()` to zero the counters without discarding the compiled patterns.

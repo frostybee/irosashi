@@ -23,6 +23,9 @@ Token output changes for the grammars and themes that changed upstream (see Chan
   every fenced code block through Kazari, and `kazari_rs::comrak::highlight_ast` does the same
   on a document tree you parsed yourself. `:::code-group` containers are supported as in the
   pulldown-cmark adapter. The rendered blocks do not need comrak's `render.unsafe` option.
+- **`HighlighterBuilder::session_retire_dynamic_patterns`** and
+  **`SessionFootprint::dynamic_patterns`** (`irosashi`): the limit described under Changed, and
+  the number of input-built patterns a session holds.
 - **Named custom themes** (`kazari-cli`): a `customThemes` map in `kazari.config.yaml` gives a
   theme file a name (`brand-light: themes/brand-light.json`, relative to the config file). The
   name works wherever a theme name does: the page themes, `--theme-light` and `--theme-dark`,
@@ -58,6 +61,14 @@ Token output changes for the grammars and themes that changed upstream (see Chan
 
 ### Changed
 
+- **Bounded memory for patterns built from the input** (`irosashi`): an `end` or `while`
+  pattern with a back-reference is compiled once per distinct text it is resolved against, for
+  example each here-document terminator. A `Highlighter` used to keep all of them for its
+  lifetime, in its shared pattern store and in every pooled session, so a long-running process
+  highlighting arbitrary documents grew without limit. Now the store shares at most 1024 of
+  them and a pooled session holding more than 1024 is dropped and replaced. Output is
+  unchanged, and so is speed on the 237 fixtures, whose documents need at most 6. A `Session`
+  obtained from `Highlighter::session` is yours and is not dropped.
 - **`kazari themes` and `kazari languages` read the config file** (`kazari-cli`): both accept
   `--config`, discover a config file in the working directory like the other commands, and
   follow its `engine` key unless `--engine` is given. Their output now includes the config

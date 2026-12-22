@@ -18,6 +18,11 @@ Token output changes for the grammars and themes that changed upstream (see Chan
   for example `{ light, dark }` with `defaultColor: false`. An empty `theme_order` keeps the
   sorted order and the current output. Code that builds `HtmlOptions` as a full struct literal
   must add the field or end the literal with `..Default::default()`.
+- **comrak adapter** (`kazari-rs`): with the new `comrak` feature,
+  `kazari_rs::comrak::render_markdown` converts a Markdown document with comrak 1.4 and renders
+  every fenced code block through Kazari, and `kazari_rs::comrak::highlight_ast` does the same
+  on a document tree you parsed yourself. `:::code-group` containers are supported as in the
+  pulldown-cmark adapter. The rendered blocks do not need comrak's `render.unsafe` option.
 - **`TokensResult::plain`** (`irosashi`): true when no grammar ran, for the plain-text
   languages and for an unknown language.
 - **Typst output** (`irosashi`): `Highlighter::code_to_typst`, with `CodeToTypstOptions`,

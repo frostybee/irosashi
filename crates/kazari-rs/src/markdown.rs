@@ -5,14 +5,9 @@
 
 use pulldown_cmark::{CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
 
+use crate::code_group::{GROUP_CLOSER, GROUP_OPENER, extract_sync_key, render_group};
 use crate::engine::Kazari;
 use crate::error::Error;
-use crate::escape::{escape_attr, escape_text};
-use crate::frame;
-use crate::meta;
-
-const GROUP_OPENER: &str = ":::code-group";
-const GROUP_CLOSER: &str = ":::";
 
 /// Parses `markdown` with `options`, highlights every fence, and returns the HTML.
 pub fn render_markdown(engine: &Kazari, markdown: &str, options: Options) -> Result<String, Error> {
@@ -93,18 +88,6 @@ fn paragraph_text<'a>(
     }
 }
 
-fn extract_sync_key(rest: &str) -> String {
-    for prefix in ["sync=\"", "sync='"] {
-        if let Some(after) = rest.strip_prefix(prefix) {
-            let quote = prefix.chars().last().unwrap_or('"');
-            if let Some(end) = after.find(quote) {
-                return after[..end].to_owned();
-            }
-        }
-    }
-    String::new()
-}
-
 /// Collects the fences up to the closing `:::` paragraph or the end of the stream;
 /// everything else inside the group is dropped.
 fn collect_group<'a>(input: &mut impl Iterator<Item = Event<'a>>) -> Vec<(String, String)> {
@@ -126,62 +109,6 @@ fn collect_group<'a>(input: &mut impl Iterator<Item = Event<'a>>) -> Vec<(String
         }
     }
     blocks
-}
-
-fn render_group(engine: &Kazari, sync: &str, blocks: &[(String, String)]) -> Result<String, Error> {
-    let mut html = String::new();
-    if sync.is_empty() {
-        html.push_str("<div class=\"kazari-block kz-group not-content\">");
-    } else {
-        html.push_str(&format!(
-            "<div class=\"kazari-block kz-group not-content\" data-sync=\"{}\">",
-            escape_attr(sync)
-        ));
-    }
-
-    html.push_str("<div class=\"kz-group-tabs\" role=\"tablist\" aria-label=\"Code variants\">");
-    for (i, (info, code)) in blocks.iter().enumerate() {
-        let (selected, tabindex) = if i == 0 {
-            ("true", "0")
-        } else {
-            ("false", "-1")
-        };
-        html.push_str(&format!(
-            "<button role=\"tab\" aria-selected=\"{selected}\" tabindex=\"{tabindex}\">{}</button>",
-            escape_text(&tab_label(engine, info, code))
-        ));
-    }
-    html.push_str("</div>");
-
-    html.push_str("<div class=\"kz-group-panels\">");
-    for (i, (info, code)) in blocks.iter().enumerate() {
-        let rendered = engine.render_with_meta(code, info)?;
-        if i == 0 {
-            html.push_str(&format!("<div role=\"tabpanel\">{rendered}</div>"));
-        } else {
-            html.push_str(&format!("<div role=\"tabpanel\" hidden>{rendered}</div>"));
-        }
-    }
-    html.push_str("</div>");
-
-    html.push_str("</div>");
-    Ok(html)
-}
-
-fn tab_label(engine: &Kazari, info: &str, code: &str) -> String {
-    let parsed = meta::parse(info);
-    if !parsed.block_options.title.is_empty() {
-        return parsed.block_options.title;
-    }
-    let lang = parsed.block_options.lang;
-    if let Some((title, _)) = frame::extract_file_name(code, &lang) {
-        return title;
-    }
-    let mut chars = lang.chars();
-    match chars.next() {
-        Some(first) => first.to_uppercase().chain(chars).collect(),
-        None => engine.ui_strings().code_group_fallback.clone(),
-    }
 }
 
 #[cfg(all(test, feature = "irosashi"))]

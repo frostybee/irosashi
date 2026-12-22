@@ -203,6 +203,45 @@ use pulldown_cmark::Parser;
 let events = highlight_events(&kz, Parser::new(markdown_source))?;
 ```
 
+### comrak
+
+If your project parses Markdown with [comrak](https://crates.io/crates/comrak), enable the
+`comrak` feature instead. The prose is rendered by comrak with the options you pass:
+
+```toml title="Cargo.toml"
+[dependencies]
+kazari-rs = { version = "0.3", features = ["comrak"] }
+comrak = { version = "1.4", default-features = false }
+```
+
+```rust
+use comrak::Options;
+use kazari_rs::comrak::render_markdown;
+
+let html = render_markdown(&kz, markdown_source, &Options::default())?;
+```
+
+The rendered blocks are written whether or not `options.render.unsafe` is set. That option
+still decides what happens to raw HTML written in the document.
+
+To keep your own parse and format steps, call `highlight_ast` on the document tree between
+them. It replaces each fenced code block, and each code group, with a raw HTML node:
+
+```rust
+use comrak::{Arena, format_html, parse_document};
+use kazari_rs::comrak::highlight_ast;
+
+let arena = Arena::new();
+let root = parse_document(&arena, markdown_source, &options);
+highlight_ast(&kz, root)?;
+let mut html = String::new();
+format_html(root, &options, &mut html)?;
+```
+
+Code groups use the same `:::code-group` syntax and the same builder setting. A group with
+no closing `:::` ends at the end of the block that contains it, for example a block quote or
+a list item. With pulldown-cmark, such a group runs to the end of the document.
+
 ## Next steps
 
 - [Command line](/docs/getting-started/cli) to use Kazari from the terminal without writing

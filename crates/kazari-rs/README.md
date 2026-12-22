@@ -73,6 +73,7 @@ no framework dependency, no Node, no WASM.
 - Pluggable highlighter: Irosashi (default) or syntect (feature `syntect`), or your own
   `Highlighter` implementation
 - `pulldown-cmark` adapter (feature `markdown`) with `:::code-group` tabbed containers and tab sync
+- `comrak` adapter (feature `comrak`) with the same code blocks and code groups
 - Mermaid pass-through
 - Output panels (`withOutput`, code and its result in one block)
 - ANSI escape sequence rendering
@@ -185,6 +186,39 @@ let kz = Kazari::builder(hl).code_groups(true).build()?;
 
 `kazari_rs::markdown::highlight_events` does the same on an existing pulldown-cmark event
 stream, for pipelines that already post-process events.
+
+### With comrak
+
+Enable the `comrak` feature and depend on `comrak` 1.4. Every fenced block in the document is
+rendered by Kazari; the prose is rendered by comrak with the options you pass.
+
+```rust
+use comrak::Options;
+use kazari_rs::comrak::render_markdown;
+
+let html = render_markdown(&kz, markdown, &Options::default())?;
+```
+
+The rendered blocks are written whether or not `options.render.unsafe` is set. That option
+still decides what happens to raw HTML written in the document.
+
+`kazari_rs::comrak::highlight_ast` rewrites a document tree you parsed yourself. Call it
+between `comrak::parse_document` and the formatter:
+
+```rust
+use comrak::{Arena, format_html, parse_document};
+use kazari_rs::comrak::highlight_ast;
+
+let arena = Arena::new();
+let root = parse_document(&arena, markdown, &options);
+highlight_ast(&kz, root)?;
+let mut html = String::new();
+format_html(root, &options, &mut html)?;
+```
+
+`:::code-group` containers work as with pulldown-cmark, with one difference: a group that
+has no closing `:::` ends at the end of the block that contains it, for example a block
+quote or a list item, and not at the end of the document.
 
 ### Typst output
 
@@ -380,6 +414,7 @@ cargo insta test -p kazari-rs                                              # sna
 cargo run -p kazari-rs --example demo > demo.html                          # feature tour
 cargo run -p kazari-rs --example demo_typst > demo.typ && typst compile demo.typ
 cargo run -p kazari-rs --features markdown --example demo_markdown > demo_markdown.html
+cargo run -p kazari-rs --features comrak --example demo_comrak > demo_comrak.html
 cargo run -p kazari-rs --features markdown,syntect --example showcase      # multi-page showcase site
 cargo run -p kazari-rs --features markdown,syntect --example backends -- all  # one page per backend
 cargo test -p kazari-rs --no-default-features --features syntect,markdown  # syntect-only build

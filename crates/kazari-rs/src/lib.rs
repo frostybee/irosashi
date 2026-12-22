@@ -1,7 +1,11 @@
 pub mod backends;
+#[cfg(any(feature = "markdown", feature = "comrak"))]
+pub(crate) mod code_group;
 pub(crate) mod collapsible;
 #[allow(dead_code)]
 pub(crate) mod color;
+#[cfg(feature = "comrak")]
+pub mod comrak;
 #[allow(dead_code)]
 pub(crate) mod config;
 pub(crate) mod css;

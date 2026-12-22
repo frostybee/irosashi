@@ -449,8 +449,8 @@ let highlighter = HighlighterBuilder::from_dir("/path/to/assets").build()?;
 documentation site or a PDF wants:
 fence meta parsing (`rust title="hello.rs" showLineNumbers {2-3} ins={5}`), line numbers,
 highlight/insert/delete/focus markers, inline markers, titles and frames, dual themes with a
-toggle, collapsible sections, output panels, toolbar buttons, a pulldown-cmark adapter with
-code groups and Mermaid pass-through, and a Typst renderer. It is configured in code or from
+toggle, collapsible sections, output panels, toolbar buttons, pulldown-cmark and comrak
+adapters with code groups and Mermaid pass-through, and a Typst renderer. It is configured in code or from
 `kazari.config.yaml`.
 
 ```rust
@@ -660,6 +660,7 @@ cargo run -p kazari-rs --example demo > demo.html                     # decorate
 cargo run -p kazari-rs --example config_file > config.html            # engine built from kazari.config.yaml
 cargo run -p kazari-rs --example demo_typst > demo.typ && typst compile demo.typ
 cargo run -p kazari-rs --features markdown --example demo_markdown > demo_markdown.html
+cargo run -p kazari-rs --features comrak --example demo_comrak > demo_comrak.html
 cargo run -p kazari-rs --features markdown,syntect --example showcase # the demo site
 ```
 
@@ -783,8 +784,8 @@ two dialects plus ANSI, SVG, Typst, JSON and plain text. All 237 grammars are by
 Shiki 4.4.3 on generated goldens.
 
 `kazari-rs` renders decorated HTML (line numbers, markers, focus, diff, frames, titles, dual
-themes, toolbar, collapsible sections, output panels, language icons), a pulldown-cmark adapter
-with code groups and Mermaid pass-through, theme adjustments and a customizer, per-block theme
+themes, toolbar, collapsible sections, output panels, language icons), pulldown-cmark and comrak
+adapters with code groups and Mermaid pass-through, theme adjustments and a customizer, per-block theme
 override, CSS/JS minification with hashed asset names, a showcase generator, and Typst output.
 
 ## License

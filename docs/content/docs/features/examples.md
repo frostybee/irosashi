@@ -50,5 +50,6 @@ cargo run -p irosashi --example ansi -- src/main.rs --depth 256
 | [`config_file`](https://github.com/frostybee/irosashi/blob/main/crates/kazari-rs/examples/config_file.rs) | An engine built from a `kazari.config.yaml` document | HTML page |
 | [`demo_typst`](https://github.com/frostybee/irosashi/blob/main/crates/kazari-rs/examples/demo_typst.rs) | Typst output, ready for `typst compile` | Typst |
 | [`demo_markdown`](https://github.com/frostybee/irosashi/blob/main/crates/kazari-rs/examples/demo_markdown.rs) | A Markdown document rendered through Kazari (needs `--features markdown`) | HTML page |
+| [`demo_comrak`](https://github.com/frostybee/irosashi/blob/main/crates/kazari-rs/examples/demo_comrak.rs) | The same document parsed with comrak, with a GFM table (needs `--features comrak`) | HTML page |
 | [`backends`](https://github.com/frostybee/irosashi/blob/main/crates/kazari-rs/examples/backends.rs) | The same document through the Irosashi and syntect backends, chosen by argument (needs `--features markdown,syntect`, run with `-- all`) | HTML fragments |
 | [`showcase`](https://github.com/frostybee/irosashi/blob/main/crates/kazari-rs/examples/showcase) | The demo site: every feature, Irosashi next to Shiki, Irosashi next to syntect, and contrast correction (needs `--features markdown,syntect`) | Directory of pages |

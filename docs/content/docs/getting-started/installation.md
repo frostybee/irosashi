@@ -32,6 +32,12 @@ The `markdown` feature on `kazari-rs` pulls in `pulldown-cmark` for rendering fe
 kazari-rs = { version = "0.3", features = ["markdown"] }
 ```
 
+The `comrak` feature does the same for projects that parse Markdown with `comrak`:
+
+```toml title="Cargo.toml"
+kazari-rs = { version = "0.3", features = ["comrak"] }
+```
+
 `kazari-rs` depends on `irosashi` through its default `irosashi` feature. To use Kazari on top of [syntect](https://crates.io/crates/syntect) instead, for a site that already renders with syntect, turn the default off and enable `syntect`:
 
 ```toml title="Cargo.toml"

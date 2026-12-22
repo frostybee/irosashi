@@ -14,6 +14,7 @@ default = ["irosashi"]
 irosashi = ["dep:irosashi"]
 syntect = ["dep:syntect"]
 markdown = ["dep:pulldown-cmark"]
+comrak = ["dep:comrak"]
 
 [dependencies]
 bitflags.workspace = true
@@ -26,6 +27,7 @@ syntect = { version = "5.3", optional = true, default-features = false, features
     "plist-load",
 ] }
 pulldown-cmark = { version = "0.13", optional = true, default-features = false, features = ["html"] }
+comrak = { version = "1.4", optional = true, default-features = false }
 regex = "1"
 serde.workspace = true
 serde_json.workspace = true
@@ -50,6 +52,10 @@ required-features = ["irosashi"]
 [[example]]
 name = "demo_markdown"
 required-features = ["markdown", "irosashi"]
+
+[[example]]
+name = "demo_comrak"
+required-features = ["comrak", "irosashi"]
 
 [[example]]
 name = "showcase"

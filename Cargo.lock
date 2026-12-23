@@ -541,7 +541,7 @@ dependencies = [
 
 [[package]]
 name = "irosashi"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "bitflags",
  "ferroni",
@@ -592,7 +592,7 @@ dependencies = [
 
 [[package]]
 name = "kazari-cli"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "clap",
  "html-escape",
@@ -606,7 +606,7 @@ dependencies = [
 
 [[package]]
 name = "kazari-rs"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "bitflags",
  "comrak",

@@ -1,6 +1,6 @@
 [package]
 name = "kazari-rs"
-version = "0.4.0"
+version = "0.5.0"
 description = "Presentation layer for irosashi: fence meta, transformers, decorated HTML and Typst output"
 edition.workspace = true
 license.workspace = true
@@ -18,7 +18,7 @@ comrak = ["dep:comrak"]
 
 [dependencies]
 bitflags.workspace = true
-irosashi = { version = "0.4", path = "../irosashi", optional = true }
+irosashi = { version = "0.5", path = "../irosashi", optional = true }
 syntect = { version = "5.3", optional = true, default-features = false, features = [
     "parsing",
     "default-syntaxes",

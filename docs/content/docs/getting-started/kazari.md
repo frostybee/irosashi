@@ -16,8 +16,8 @@ buttons, collapsible sections, and dual-theme support.
 
 ```toml title="Cargo.toml"
 [dependencies]
-irosashi = "0.3"
-kazari-rs = "0.3"
+irosashi = "0.5"
+kazari-rs = "0.5"
 ```
 
 ## Build a Kazari engine
@@ -42,7 +42,7 @@ backend:
 
 ```toml title="Cargo.toml"
 [dependencies]
-kazari-rs = { version = "0.3", default-features = false, features = ["syntect"] }
+kazari-rs = { version = "0.5", default-features = false, features = ["syntect"] }
 ```
 
 ```rust
@@ -187,7 +187,7 @@ code block is highlighted and decorated; the prose is rendered by pulldown-cmark
 
 ```toml title="Cargo.toml"
 [dependencies]
-kazari-rs = { version = "0.3", features = ["markdown"] }
+kazari-rs = { version = "0.5", features = ["markdown"] }
 pulldown-cmark = "0.13"
 ```
 
@@ -224,7 +224,7 @@ If your project parses Markdown with [comrak](https://crates.io/crates/comrak), 
 
 ```toml title="Cargo.toml"
 [dependencies]
-kazari-rs = { version = "0.3", features = ["comrak"] }
+kazari-rs = { version = "0.5", features = ["comrak"] }
 comrak = { version = "1.4", default-features = false }
 ```
 

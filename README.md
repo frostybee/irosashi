@@ -131,8 +131,8 @@ Requires **Rust 1.94** or later. Everything is Rust: no C compiler is needed on 
 
 ```toml
 [dependencies]
-irosashi = "0.3"
-kazari-rs = "0.3"   # optional: decorated HTML, Typst, fence meta
+irosashi = "0.5"
+kazari-rs = "0.5"   # optional: decorated HTML, Typst, fence meta
 ```
 
 ## Quick Start

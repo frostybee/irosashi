@@ -46,4 +46,6 @@ jobs:
           IRO_REQUIRE_TYPST: 1
         run: cargo test -p irosashi -p kazari-rs -- --ignored typst_output_compiles
       # fuzz/ is its own workspace, so nothing else notices when its lockfile goes stale.
-      - run: cargo metadata --locked --format-version 1 --manifest-path fuzz/Cargo.toml > /dev/null
+      # bash on every runner: PowerShell on Windows has no /dev/null.
+      - shell: bash
+        run: cargo metadata --locked --format-version 1 --manifest-path fuzz/Cargo.toml > /dev/null

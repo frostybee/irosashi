@@ -127,8 +127,11 @@ git tag v<version>
 git push origin v<version>
 ```
 
-The tag starts `.github/workflows/release.yml`, which builds `kazari` and creates the
-GitHub release. The archives use the `dist` profile (fat LTO, one codegen unit, stripped);
+The tag starts `.github/workflows/release.yml`, which builds `kazari`, runs each binary on
+its own architecture (`tools/smoke-kazari.sh`: version, the theme and language lists, and a
+render with each engine) and creates the GitHub release. The Linux `aarch64` binary runs on
+GitHub's ARM runner. The Intel macOS binary runs under Rosetta, or the step prints `skipped`
+if the runner has none. The archives use the `dist` profile (fat LTO, one codegen unit, stripped);
 `cargo build --profile dist -p kazari-cli` reproduces one locally in `target/dist/`. To check
 the archive builds without releasing, start the workflow by hand from the Actions tab: it
 uploads the five archives as workflow artifacts and skips the release job.
@@ -145,4 +148,6 @@ file:
 - `aarch64-apple-darwin`
 
 The build matrix uses `fail-fast: false`, so one failed target does not stop the others.
-A missing archive means its job failed: open the workflow run to see why.
+A missing archive means its job failed, at the build or at the smoke test: open the workflow
+run to see why. To repeat the smoke test locally, build with
+`cargo build --profile dist -p kazari-cli` and run `tools/smoke-kazari.sh target/dist/kazari`.

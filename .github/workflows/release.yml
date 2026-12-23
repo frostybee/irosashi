@@ -42,6 +42,13 @@ jobs:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@49a0bdc70d2e1b713ca9e2869b211fcce03d3c1c # v2
       - run: cargo build --profile dist -p kazari-cli --target ${{ matrix.target }}
+      # Runs the binary on the architecture it was built for. The Intel macOS binary is
+      # built on Apple Silicon, so it runs under Rosetta, or is skipped where there is none.
+      - name: Smoke test the binary
+        shell: bash
+        env:
+          KAZARI_RUN: ${{ matrix.target == 'x86_64-apple-darwin' && 'arch -x86_64' || '' }}
+        run: bash tools/smoke-kazari.sh "target/${{ matrix.target }}/dist/kazari${{ matrix.archive == 'zip' && '.exe' || '' }}"
       - name: Package
         shell: bash
         run: |

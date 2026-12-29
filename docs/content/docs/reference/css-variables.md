@@ -224,8 +224,8 @@ let kz = Kazari::builder(hl)
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `--kz-terminal-bg` | `var(--kz-editor-bg)` | Terminal frame background |
-| `--kz-terminal-titlebar-bg` | `var(--kz-toolbar-bg)` | Terminal title bar background |
+| `--kz-terminal-bg` | not set, uses `var(--kz-editor-bg)` | Terminal frame background |
+| `--kz-terminal-titlebar-bg` | not set, uses `var(--kz-toolbar-bg)` | Terminal title bar background |
 | `--kz-terminal-header-padding` | `0.5rem 1rem` | Terminal header padding |
 | `--kz-terminal-dot-red` | `#ff5f57` | Red traffic-light dot |
 | `--kz-terminal-dot-yellow` | `#febc2e` | Yellow traffic-light dot |
@@ -261,7 +261,7 @@ let kz = Kazari::builder(hl)
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `--kz-group-tab-bg` | `transparent` | Tab background |
-| `--kz-group-tab-fg` | `inherit` | Tab text colour |
+| `--kz-group-tab-fg` | not set, uses `var(--kz-editor-fg)` | Tab text colour |
 | `--kz-group-tab-active-bg` | from theme | Active tab background |
 | `--kz-group-tab-active-fg` | from theme | Active tab text colour |
 | `--kz-group-tab-active-border` | `#007acc` | Active tab bottom border |

@@ -113,7 +113,7 @@ The binary ships two highlighting backends and every command accepts `--engine` 
 | Engine | Grammars and themes | Use it for |
 |---|---|---|
 | `irosashi` (default) | VS Code TextMate grammars and the 65 bundled VS Code themes; output matches Shiki byte for byte | Editor-exact output; also the faster backend in this binary |
-| `syntect` | Sublime Text grammars and syntect's seven bundled `.tmTheme` themes | Matching code blocks that syntect renders elsewhere on the site (mdBook, Zola, `bat`) |
+| `syntect` | Sublime Text grammars and syntect's seven bundled `.tmTheme` themes | Matching code blocks that syntect renders elsewhere on the site (Zola, `bat`) |
 
 ```bash
 kazari process ./public --engine syntect

@@ -7,8 +7,17 @@
    width, pulling the icon off its square and toward the separator. Binding
    it to the content box keeps the padding as separator spacing only. */
 .kazari-block .kz-file-icon {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  /* An emoji line is taller than the slot. Centering it keeps the emoji level
+     with the title, and a normal height leaves room for the emoji font. */
+  line-height: normal;
+  /* The separator pads this box, so a border-box reset would take that padding
+     out of the icon. Without !important, an unlayered reset beats this layer. */
+  box-sizing: content-box !important;
   width: var(--kz-file-icon-size);
+  /* An emoji is wider than the slot. Growing keeps it off the title. */
+  min-width: min-content;
   height: var(--kz-file-icon-size);
   margin: var(--kz-file-icon-margin);
   opacity: var(--kz-file-icon-opacity);

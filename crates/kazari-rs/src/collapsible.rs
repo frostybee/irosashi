@@ -66,7 +66,34 @@ pub fn resolve_collapse(
         }
     }
 
+    // A preview that already shows everything leaves nothing to expand.
+    if result.threshold && !hides_lines(line_count, &result) {
+        result.threshold = false;
+        result.preview_segments = Vec::new();
+        result.beyond_cap_count = 0;
+    }
+
     result
+}
+
+/// Whether the preview leaves out a line. Lines in a collapse range do not count,
+/// because their summary row stays visible.
+fn hides_lines(line_count: usize, result: &CollapseResult) -> bool {
+    let mut shown: Vec<(usize, usize)> = result
+        .preview_segments
+        .iter()
+        .map(|s| (s.start, s.end))
+        .chain(result.ranges.iter().map(|r| (r.start, r.end)))
+        .collect();
+    shown.sort_unstable();
+    let mut next = 1;
+    for (start, end) in shown {
+        if start > next {
+            return true;
+        }
+        next = next.max(end + 1);
+    }
+    next <= line_count
 }
 
 fn should_threshold_collapse(
@@ -267,12 +294,12 @@ mod tests {
             enabled: true,
             ..Default::default()
         };
-        assert!(resolve_collapse(3, Some(&forced), Some(&cfg()), "", &[], &[]).threshold);
+        assert!(resolve_collapse(30, Some(&forced), Some(&cfg()), "", &[], &[]).threshold);
         let custom = CollapseSpec {
             threshold: Some(5),
             ..Default::default()
         };
-        assert!(resolve_collapse(6, Some(&custom), Some(&cfg()), "", &[], &[]).threshold);
+        assert!(resolve_collapse(16, Some(&custom), Some(&cfg()), "", &[], &[]).threshold);
         assert!(!resolve_collapse(5, Some(&custom), Some(&cfg()), "", &[], &[]).threshold);
 
         let zero = CollapsibleConfig {

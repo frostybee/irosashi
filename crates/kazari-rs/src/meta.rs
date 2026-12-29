@@ -34,26 +34,11 @@ pub fn parse(meta: &str) -> ParseResult {
     for (i, tok) in tokens.iter().enumerate() {
         if i == 0 && is_bare_lang(tok) {
             result.block_options.lang = tok.clone();
-        } else if tok == "showLineNumbers" {
-            result.block_options.line_numbers = Some(true);
-        } else if tok == "showLineNumbers=false" {
-            result.block_options.line_numbers = Some(false);
-        } else if tok == "wrap" {
-            result.block_options.wrap = Some(true);
-        } else if tok == "preserveIndent" {
-            result.block_options.preserve_indent = Some(true);
-        } else if tok == "preserveIndent=false" {
-            result.block_options.preserve_indent = Some(false);
+        } else if set_boolean(tok, &mut result.block_options) {
         } else if let Some(val) = tok.strip_prefix("hangingIndent=") {
-            if let Ok(n) = val.parse::<usize>() {
+            if let Ok(n) = unquote(val).parse::<usize>() {
                 result.block_options.hanging_indent = Some(n);
             }
-        } else if tok == "withOutput" {
-            result.block_options.with_output = Some(true);
-        } else if tok == "outputCollapsed" {
-            result.block_options.output_collapsed = Some(true);
-        } else if tok == "outputCollapsed=false" {
-            result.block_options.output_collapsed = Some(false);
         } else if let Some(val) = tok.strip_prefix("outputLabel=") {
             result.block_options.output_label = unquote(val);
         } else if tok == "collapse" {
@@ -69,7 +54,7 @@ pub fn parse(meta: &str) -> ParseResult {
             };
             result.collapse.get_or_insert_default().style = Some(style);
         } else if let Some(val) = tok.strip_prefix("collapseThreshold=") {
-            if let Ok(n) = val.parse::<usize>()
+            if let Ok(n) = unquote(val).parse::<usize>()
                 && n > 0
             {
                 result.collapse.get_or_insert_default().threshold = Some(n);
@@ -96,7 +81,7 @@ pub fn parse(meta: &str) -> ParseResult {
             };
             result.block_options.frame = Some(frame);
         } else if let Some(val) = tok.strip_prefix("startLineNumber=") {
-            if let Ok(n) = val.parse::<usize>() {
+            if let Ok(n) = unquote(val).parse::<usize>() {
                 result.block_options.start_line_number = Some(n);
             }
         } else if let Some(val) = tok.strip_prefix("focus=") {
@@ -142,6 +127,29 @@ pub fn parse(meta: &str) -> ParseResult {
     }
 
     result
+}
+
+/// Handles the options that are on when they stand alone or have the value `true`.
+/// `false` turns off the options that support it; any other value keeps the default.
+fn set_boolean(tok: &str, opts: &mut BlockOptions) -> bool {
+    let (name, value) = match tok.split_once('=') {
+        Some((name, value)) => (name, unquote(value)),
+        None => (tok, "true".to_owned()),
+    };
+    let (target, can_turn_off) = match name {
+        "showLineNumbers" => (&mut opts.line_numbers, true),
+        "wrap" => (&mut opts.wrap, false),
+        "preserveIndent" => (&mut opts.preserve_indent, true),
+        "withOutput" => (&mut opts.with_output, false),
+        "outputCollapsed" => (&mut opts.output_collapsed, true),
+        _ => return false,
+    };
+    match value.as_str() {
+        "true" => *target = Some(true),
+        "false" if can_turn_off => *target = Some(false),
+        _ => {}
+    }
+    true
 }
 
 fn parse_marker_token(remainder: &str, mtype: MarkerType, result: &mut ParseResult) {
@@ -273,7 +281,7 @@ fn tokenize(meta: &str) -> Vec<String> {
                 if i < chars.len() {
                     i += 1;
                 }
-            } else if chars[i] == '/' {
+            } else if chars[i] == '/' && is_marker_key(&chars[start..i]) {
                 i += 1;
                 while i < chars.len() && chars[i] != '/' {
                     if chars[i] == '\\' {
@@ -310,11 +318,15 @@ fn tokenize(meta: &str) -> Vec<String> {
 }
 
 fn is_bare_lang(tok: &str) -> bool {
-    !tok.is_empty()
-        && !tok.contains('=')
-        && !tok.starts_with('{')
-        && !tok.starts_with('"')
-        && !tok.starts_with('\'')
+    !tok.is_empty() && !tok.contains('=') && !tok.starts_with(['{', '"', '\'', '/'])
+}
+
+/// Whether a slash right after `key` starts a regex. In other values, such as
+/// `title=src/main.go`, a slash is just a character.
+fn is_marker_key(key: &[char]) -> bool {
+    ["ins=", "del=", "add=", "rem="]
+        .iter()
+        .any(|marker| marker.chars().eq(key.iter().copied()))
 }
 
 fn is_quote_char(c: char) -> bool {
@@ -661,5 +673,56 @@ mod tests {
     fn parse_ranges_empty() {
         assert!(parse_ranges("").is_empty());
         assert!(parse_ranges(",,,").is_empty());
+    }
+
+    #[test]
+    fn slash_in_a_value_is_not_a_regex() {
+        for value in ["src/main.go", "/etc/hosts", "a/b/c"] {
+            let r = parse(&format!("go title={value} showLineNumbers {{1}}"));
+            assert_eq!(r.block_options.title, value);
+            assert_eq!(r.block_options.line_numbers, Some(true), "{value}");
+            assert_eq!(r.line_markers.len(), 1, "{value}");
+        }
+        let r = parse(r"go ins=/a b\/c/ wrap");
+        assert_eq!(r.inline_markers.len(), 1);
+        assert_eq!(r.inline_markers[0].text, "a b/c");
+        assert_eq!(r.block_options.wrap, Some(true));
+    }
+
+    #[test]
+    fn numbers_can_be_quoted() {
+        let r = parse("go startLineNumber=\"5\" hangingIndent='2' collapseThreshold=\"30\"");
+        assert_eq!(r.block_options.start_line_number, Some(5));
+        assert_eq!(r.block_options.hanging_indent, Some(2));
+        assert_eq!(r.collapse.unwrap().threshold, Some(30));
+    }
+
+    #[test]
+    fn boolean_options_take_a_value() {
+        for (value, want) in [
+            ("", true),
+            ("=true", true),
+            ("=\"true\"", true),
+            ("=false", false),
+            ("='false'", false),
+        ] {
+            let o = parse(&format!(
+                "go showLineNumbers{value} preserveIndent{value} outputCollapsed{value}"
+            ))
+            .block_options;
+            assert_eq!(o.line_numbers, Some(want), "{value}");
+            assert_eq!(o.preserve_indent, Some(want), "{value}");
+            assert_eq!(o.output_collapsed, Some(want), "{value}");
+            let o = parse(&format!("go wrap{value} withOutput{value}")).block_options;
+            assert_eq!(o.wrap, want.then_some(true), "{value}");
+            assert_eq!(o.with_output, want.then_some(true), "{value}");
+        }
+    }
+
+    #[test]
+    fn regex_in_first_place_is_not_the_language() {
+        let r = parse("/ab+/ wrap");
+        assert_eq!(r.block_options.lang, "");
+        assert_eq!(r.inline_markers.len(), 1);
     }
 }

@@ -6,6 +6,8 @@
   border: var(--kz-inline-mark-border-width) solid var(--kz-inline-mark-border);
   border-radius: var(--kz-inline-mark-radius);
   padding: var(--kz-inline-mark-padding);
+  /* Browsers color <mark> black, which hides it on a dark theme. */
+  color: inherit;
   text-decoration: none;
 }
 .kazari-block ins {

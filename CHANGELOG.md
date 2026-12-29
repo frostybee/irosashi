@@ -7,6 +7,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`kazari process` keeps mdBook's hidden lines hidden** (`kazari-cli`): mdBook wraps hidden
+  lines (`# ` lines in Rust blocks, and lines with a `hidelines` prefix) in
+  `<span class="boring">`. The processor recovered them as ordinary lines, so they were
+  visible in the processed page. Each run of hidden lines is now a collapsed section the
+  reader can expand, the same output as `collapse={...}` in the meta string. A
+  `data-kz-meta` attribute on the block still replaces the whole meta string.
+- **Line numbers in options count the lines as written** (`kazari-rs`): when a file name
+  comment becomes the title, `{4}`, `focus={4}` and `collapse={4-6}` no longer point at the wrong
+  line. With `startLineNumber`, the marks from `diff lang="..."` and `[!code ...]` comments, the
+  preview of a collapsed block and `collapse={...}` land on the right lines.
+- **Collapsed blocks** (`kazari-rs`): the "Show more" button appears only when lines are hidden,
+  counts only highlighted lines that exist, and has the right text on blocks that start open.
+  Hidden lines keep their links, inline marks, labels and wrap indentation. A huge range such as
+  `{2-99999999999}` no longer hangs.
+- **Links and terminal output** (`irosashi`, `kazari-rs`): a link in an `ansi` block no longer
+  panics or lands on the wrong words, an escape sequence that is not a color no longer removes
+  the text after it, and an address can hold parentheses, such as `Go_(programming_language)`.
+- **Titles** (`kazari-rs`): a `// ...` comment, and a `# README.md` heading in a Markdown block,
+  stay in the code instead of becoming the title. A shell block with a file name comment gets the
+  editor frame.
+- **Diffs** (`kazari-rs`): the changed and unchanged lines of a `diff lang="..."` block line up.
+  The copied text leaves out patch headers and is never empty.
+- **Copying shell blocks** (`kazari-rs`): comments are left out of the copied text when the
+  terminal frame was detected, as they already were with `frame=terminal`. A block with nothing
+  but comments is copied as it is.
+- **Fence options** (`kazari-rs`): `languageAliases` work in fences and ignore case, numbers can be
+  quoted, options such as `showLineNumbers=true` take a value, `title=src/main.go` is a title, and
+  a `/regex/` in first place is not the language.
+- **An unknown theme in `theme=`** (`kazari-rs`) keeps the page's theme and calls the warning
+  handler. It made the whole block fail before.
+- **Windows line endings** (`kazari-rs`): code with CRLF renders like code with LF.
+- **Italic and bold in the dark theme** (`kazari-rs`) come from the dark theme, not from the light
+  one.
+- **Display** (`kazari-rs`): the page no longer shows through title bars and output panels, and a
+  terminal with its own `theme=` has that theme's background. Marked text is readable on dark
+  themes. Collapsed blocks inside code tabs are collapsed, and tab labels use the code theme's
+  color. File icons keep their size on pages with a `border-box` reset. A long terminal title
+  stays clear of the dots. Tooltips no longer make the page scroll sideways, and the fade of a
+  collapsed block no longer covers the scrollbar. The Wrap button indents wrapped lines, and the
+  theme button works on the first click when dark mode follows both a selector and the system.
+- **`kazari process` keeps the text around code** (`kazari-cli`): a caption, a second block in the
+  same wrapper, and text next to a `<code>` inside a `<pre>` were deleted. On pages without
+  `<head>` and `<body>` the stylesheet link goes after the doctype, so browsers stay out of quirks
+  mode.
+- **Docs:** the engine table listed mdBook as a site that renders with syntect. mdBook
+  highlights with highlight.js in the browser.
+
+### Changed
+
+- **`themes` in the config file** (`kazari-rs`): a key that is left out keeps its default, so
+  `themes: { light: nord }` still has the `github-dark` dark theme. Use `dark: ""` for a single
+  theme. The `kazari` binary already worked this way for the omitted key. In Rust,
+  `FileConfig::themes` holds `light` as an `Option<String>`.
+- **`--kz-terminal-bg`, `--kz-terminal-titlebar-bg` and `--kz-group-tab-fg`** (`kazari-rs`) are no
+  longer set on the page. They still work when a site sets them, and otherwise follow the block.
+
 ## [0.5.0] - 2026-12-23
 
 Token output changes for the grammars and themes that changed upstream (see Changed).

@@ -111,7 +111,7 @@ pub fn generate_vars(cfg: &Config, light: &ThemeInfo, dark: Option<&ThemeInfo>) 
 pub fn token_switching_css(cfg: &Config) -> String {
     let mut sb = String::with_capacity(512);
 
-    sb.push_str(&token_switch_rule(".kazari-block", "--sl", "--slbg"));
+    sb.push_str(&light_token_rule(".kazari-block"));
     sb.push_str(&themed_rule(
         ".kazari-block.kz-themed",
         OverrideSlot::Light,
@@ -124,7 +124,7 @@ pub fn token_switching_css(cfg: &Config) -> String {
     }
 
     // The dark themed rule stays on one line: `write_scoped_rules` prefixes lines.
-    let dark_rules = token_switch_rule(".kazari-block", "--sd", "--sdbg")
+    let dark_rules = dark_token_rule(".kazari-block")
         + &themed_rule(".kazari-block.kz-themed", OverrideSlot::Dark, false, cfg);
 
     match &cfg.dark_mode {
@@ -227,10 +227,35 @@ fn write_override_prefixed(sb: &mut String, prefix: &str, vars: &[Var]) {
     }
 }
 
-fn token_switch_rule(selector: &str, color_var: &str, bg_var: &str) -> String {
+fn light_token_rule(selector: &str) -> String {
+    token_rule(
+        selector,
+        ["var(--sl, inherit)", "var(--slbg, transparent)"],
+        [
+            "var(--sfs, inherit)",
+            "var(--sfw, inherit)",
+            "var(--std, inherit)",
+        ],
+    )
+}
+
+/// The dark theme uses the light theme's font style unless a token has its own.
+fn dark_token_rule(selector: &str) -> String {
+    token_rule(
+        selector,
+        ["var(--sd, inherit)", "var(--sdbg, transparent)"],
+        [
+            "var(--sdfs, var(--sfs, inherit))",
+            "var(--sdfw, var(--sfw, inherit))",
+            "var(--sdtd, var(--std, inherit))",
+        ],
+    )
+}
+
+fn token_rule(selector: &str, [color, bg]: [&str; 2], font: [&str; 3]) -> String {
+    let [style, weight, decoration] = font;
     format!(
-        "{} .kz-line span[style^=\"--\"] {{ color: var({}, inherit); background-color: var({}, transparent); font-style: var(--sfs, inherit); font-weight: var(--sfw, inherit); text-decoration: var(--std, inherit); }}\n",
-        selector, color_var, bg_var,
+        "{selector} .kz-line span[style^=\"--\"] {{ color: {color}; background-color: {bg}; font-style: {style}; font-weight: {weight}; text-decoration: {decoration}; }}\n",
     )
 }
 
@@ -273,16 +298,8 @@ pub fn theme_toggle_css(cfg: &Config, light: &ThemeInfo, dark: Option<&ThemeInfo
         &light_vars,
     );
     sb.push_str(".kazari-block[data-kz-theme] { --kz-terminal-bg: var(--kz-editor-bg); --kz-terminal-titlebar-bg: var(--kz-toolbar-bg); }\n");
-    sb.push_str(&token_switch_rule(
-        ".kazari-block[data-kz-theme=\"dark\"]",
-        "--sd",
-        "--sdbg",
-    ));
-    sb.push_str(&token_switch_rule(
-        ".kazari-block[data-kz-theme=\"light\"]",
-        "--sl",
-        "--slbg",
-    ));
+    sb.push_str(&dark_token_rule(".kazari-block[data-kz-theme=\"dark\"]"));
+    sb.push_str(&light_token_rule(".kazari-block[data-kz-theme=\"light\"]"));
     sb.push_str(&themed_rule(
         ".kazari-block.kz-themed[data-kz-theme=\"dark\"]",
         OverrideSlot::Dark,
@@ -497,8 +514,6 @@ fn build_static_vars(cfg: &Config) -> Vec<Var> {
         nv("--kz-tooltip-offset", "6px"),
         nv("--kz-tooltip-shadow", "0 2px 6px rgba(0,0,0,0.25)"),
         nv("--kz-tooltip-arrow-size", "5px"),
-        nv("--kz-terminal-bg", "var(--kz-editor-bg)"),
-        nv("--kz-terminal-titlebar-bg", "var(--kz-toolbar-bg)"),
         nv("--kz-terminal-dot-red", "#ff5f57"),
         nv("--kz-terminal-dot-yellow", "#febc2e"),
         nv("--kz-terminal-dot-green", "#28c840"),
@@ -558,7 +573,6 @@ fn build_static_vars(cfg: &Config) -> Vec<Var> {
     if cfg.code_groups {
         vars.extend([
             nv("--kz-group-tab-bg", "transparent"),
-            nv("--kz-group-tab-fg", "inherit"),
             nv("--kz-group-tab-active-border", "#007acc"),
             nv("--kz-group-tab-padding", "0.5rem 1rem"),
             nv("--kz-group-border-width", "1px"),

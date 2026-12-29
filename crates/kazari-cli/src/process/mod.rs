@@ -318,7 +318,7 @@ impl<'a> Processor<'a> {
             CandidateKind::Wrapper => DIV_WRAPPER_CHAIN,
             CandidateKind::BarePre => BARE_PRE_CHAIN,
         };
-        let Some((region, _)) = unwrap::run_chain(chain, c.tokens) else {
+        let Some((region, _, bytes)) = unwrap::run_chain(chain, c.tokens) else {
             // A site component using a trigger class must not swallow a genuine code
             // block nested inside it: re-offer the contents once, one level deep only.
             if c.kind == CandidateKind::Wrapper && allow_reoffer && c.tokens.len() > 2 {
@@ -341,8 +341,8 @@ impl<'a> Processor<'a> {
         match self.cfg.engine.render_with_meta(&region.code, &region.meta) {
             Ok(rendered) => {
                 edits.push(Edit {
-                    start: c.byte_start,
-                    end: c.byte_end,
+                    start: bytes.start,
+                    end: bytes.end,
                     replacement: rendered.into_bytes(),
                 });
                 fr.blocks_rewritten += 1;

@@ -1,5 +1,7 @@
 .kazari-block .kz-terminal-header.kz-dots-minimal {
   min-height: 2rem;
+  /* The dots are drawn on top, so the title has to start after them. */
+  padding-inline-start: calc(var(--kz-code-padding-inline) + 2.1rem);
 }
 .kazari-block .kz-terminal-header.kz-dots-minimal::before {
   content: '';
@@ -7,7 +9,7 @@
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
-  left: var(--kz-code-padding-inline);
+  inset-inline-start: var(--kz-code-padding-inline);
   width: 2.1rem;
   height: 0.56rem;
   /* Fallbacks keep the dots visible on multi-engine pages where the page

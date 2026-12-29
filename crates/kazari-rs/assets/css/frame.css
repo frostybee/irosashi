@@ -4,6 +4,15 @@
   border-radius: var(--kz-radius);
   box-shadow: var(--kz-shadow);
   border: var(--kz-border);
+  /* The toolbar colors and the output panel are translucent. Without the code
+     background behind them the page shows through. Clipping keeps that
+     background out from under the border. */
+  background: var(--kz-editor-bg);
+  background-clip: padding-box;
+}
+.kazari-block .frame.is-terminal {
+  background: var(--kz-terminal-bg, var(--kz-editor-bg));
+  background-clip: padding-box;
 }
 .kazari-block .frame > :first-child {
   border-radius: var(--kz-radius) var(--kz-radius) 0 0;
@@ -13,12 +22,6 @@
 }
 .kazari-block .frame > :last-child:not(pre) {
   overflow: hidden;
-}
-/* Themed blocks need their own backdrop: the translucent toolbar colors
-   composite over the frame, which otherwise shows the page background. */
-.kazari-block.kz-themed .frame,
-.kazari-block[data-kz-theme] .frame {
-  background: var(--kz-editor-bg);
 }
 .kazari-block .sr-only {
   position: absolute;

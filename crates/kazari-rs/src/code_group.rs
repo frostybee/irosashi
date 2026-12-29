@@ -73,7 +73,7 @@ fn tab_label(engine: &Kazari, info: &str, code: &str) -> String {
         return parsed.block_options.title;
     }
     let lang = parsed.block_options.lang;
-    if let Some((title, _)) = frame::extract_file_name(code, &lang) {
+    if let Some(frame::FileName { title, .. }) = frame::extract_file_name(code, &lang) {
         return title;
     }
     let mut chars = lang.chars();

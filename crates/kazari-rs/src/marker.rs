@@ -81,6 +81,8 @@ pub struct InlineAnnotation {
     pub open_start: bool,
     pub open_end: bool,
     pub link: Option<String>,
+    /// The link goes on after this segment.
+    pub link_open_end: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -186,20 +188,19 @@ fn apply_links_to_segmented(
                         parts.push(Segment {
                             start: pos,
                             end: l_start,
-                            marker: seg.marker.clone(),
+                            marker: marker_part(&seg.marker, pos > seg.start, true),
                         });
                     }
-                    let mut ann = InlineAnnotation {
-                        kind: None,
-                        open_start: l.start < seg.start,
-                        open_end: l.end > seg.end,
-                        link: Some(l.url.clone()),
-                    };
-                    if let Some(m) = &seg.marker {
-                        ann.kind = m.kind;
-                        ann.open_start |= m.open_start;
-                        ann.open_end |= m.open_end;
-                    }
+                    let mut ann = marker_part(&seg.marker, l_start > seg.start, l_end < seg.end)
+                        .unwrap_or(InlineAnnotation {
+                            kind: None,
+                            open_start: l.start < seg.start,
+                            open_end: l.end > seg.end,
+                            link: None,
+                            link_open_end: false,
+                        });
+                    ann.link = Some(l.url.clone());
+                    ann.link_open_end = l.end > seg.end;
                     parts.push(Segment {
                         start: l_start,
                         end: l_end,
@@ -216,7 +217,7 @@ fn apply_links_to_segmented(
                     parts.push(Segment {
                         start: pos,
                         end: seg.end,
-                        marker: seg.marker.clone(),
+                        marker: marker_part(&seg.marker, pos > seg.start, false),
                     });
                 }
                 if parts.is_empty() {
@@ -230,6 +231,18 @@ fn apply_links_to_segmented(
             }
         })
         .collect()
+}
+
+/// The marker for a piece of a marked segment that a link cuts up.
+fn marker_part(
+    marker: &Option<InlineAnnotation>,
+    open_start: bool,
+    open_end: bool,
+) -> Option<InlineAnnotation> {
+    let mut part = marker.clone()?;
+    part.open_start |= open_start;
+    part.open_end |= open_end;
+    Some(part)
 }
 
 fn find_all_matches(text: &str, markers: &[InlineMarker]) -> Vec<InlineMatch> {
@@ -249,6 +262,9 @@ fn find_all_matches(text: &str, markers: &[InlineMarker]) -> Vec<InlineMatch> {
                             let g0 = caps.get(0).unwrap();
                             (g0.start(), g0.end())
                         };
+                        if start == end {
+                            continue;
+                        }
                         matches.push(InlineMatch {
                             start,
                             end,
@@ -258,7 +274,7 @@ fn find_all_matches(text: &str, markers: &[InlineMarker]) -> Vec<InlineMatch> {
                         });
                     }
                 } else {
-                    for mat in re.find_iter(text) {
+                    for mat in re.find_iter(text).filter(|m| !m.is_empty()) {
                         matches.push(InlineMatch {
                             start: mat.start(),
                             end: mat.end(),
@@ -391,6 +407,7 @@ fn split_tokens(token_ranges: &[(usize, usize)], matches: &[InlineMatch]) -> Vec
                     open_start: m.start < tok_start,
                     open_end: m.end > tok_end,
                     link: m.link.clone(),
+                    link_open_end: m.link.is_some() && m.end > tok_end,
                 }),
             });
 
@@ -749,7 +766,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             describe(text, &out),
-            ["a", "b[@/x>]", "cd[Mark@/x<]", "e[Mark]", "fg", "h[@/y]"]
+            ["a", "b[@/x>]", "cd[Mark@/x>]", "e[Mark<]", "fg", "h[@/y]"]
         );
     }
 

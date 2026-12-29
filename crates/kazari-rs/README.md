@@ -325,9 +325,9 @@ Per-block overrides go after the language in the opening fence:
 |---|---|---|
 | `title="..."` | `title="config.rs"` | Title bar text |
 | `showLineNumbers` | | Enable line numbers |
-| `startLineNumber=N` | `startLineNumber=10` | First line number |
+| `startLineNumber=N` | `startLineNumber=10` | First line number; ranges in the other options then use the displayed numbers |
 | `frame=` | `frame=terminal` | `code`, `terminal`, `none`, `auto` |
-| `theme="..."` | `theme="dracula"` | Per-block theme override |
+| `theme="..."` | `theme="dracula"` | Per-block theme override; an unknown name keeps the page's theme |
 | `wrap` | | Enable word wrap |
 | `preserveIndent=false` | | Do not indent wrapped lines |
 | `hangingIndent=N` | `hangingIndent=4` | Extra indent on wrapped lines |
@@ -347,6 +347,9 @@ Per-block overrides go after the language in the opening fence:
 | `collapseStyle="..."` | `collapseStyle="collapsible-auto"` | Collapse style |
 | `withOutput` | | Split on `---output---` into code and output panel |
 | `lang=` | `lang="rust"` (on `diff`) | Diff+syntax hybrid |
+
+Ranges count the lines as you wrote them, also when a file name comment in the first lines becomes
+the title.
 
 The same options are available programmatically through `Options` and `render()`:
 

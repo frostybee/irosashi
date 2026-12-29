@@ -199,13 +199,28 @@ mod tests {
         assert!(html.contains("@startuml"));
     }
 
+    struct FailingHighlighter;
+
+    impl crate::highlighter::Highlighter for FailingHighlighter {
+        fn tokenize(
+            &self,
+            _: &str,
+            _: &str,
+            _: &str,
+            _: Option<&str>,
+        ) -> Result<crate::highlighter::Highlighted, crate::Error> {
+            Err(crate::Error::Highlight("broken".to_owned()))
+        }
+
+        fn theme_info(&self, _: &str) -> Result<crate::ThemeInfo, crate::Error> {
+            Ok(crate::ThemeInfo::default())
+        }
+    }
+
     #[test]
     fn engine_error_aborts_conversion() {
-        let err = render_markdown(
-            &engine(),
-            "```js theme=\"no-such-theme\"\nx\n```\n",
-            Options::empty(),
-        );
+        let kz = Kazari::builder(FailingHighlighter).build().unwrap();
+        let err = render_markdown(&kz, "```js\nx\n```\n", Options::empty());
         assert!(err.is_err());
     }
 
@@ -312,7 +327,7 @@ mod tests {
 
     #[test]
     fn assets_follow_the_flag() {
-        assert!(!engine().css().contains(".kz-group"));
+        assert!(!engine().css().contains(".kz-group-tabs"));
         assert!(!engine().js().contains(".kz-group"));
         assert!(group_engine().css().contains(".kz-group"));
         assert!(group_engine().js().contains(".kz-group"));

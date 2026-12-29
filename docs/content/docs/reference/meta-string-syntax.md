@@ -17,14 +17,16 @@ This produces a Rust code block with a `main.rs` title tab, lines 2 and 4 throug
 
 The language must be the first token. It must not contain `=` or start with `{`, `"`, or `'`.
 
-Values after `=` accept double quotes, single quotes, or bare words: `title="My Title"`, `title='My Title'`, and `title=MyTitle` are all valid.
+Values after `=` accept double quotes, single quotes, or bare words: `title="My Title"`, `title='My Title'`, and `title=MyTitle` are all valid. Numbers can be quoted too, and options without a value accept `=true`.
+
+Line ranges count the lines as you wrote them, also when a file name comment becomes the title. With `startLineNumber`, they use the displayed numbers: `startLineNumber=10 {12}` highlights the third line.
 
 | Token | Description | Example |
 |-------|-------------|---------|
 | *language* | First bare word sets the language | `rust`, `typescript`, `bash` |
 | `title="..."` | Title shown in the frame title bar | `title="main.rs"` |
 | `frame=` | Frame type: `code`, `terminal`, `none`, `auto` | `frame=terminal` |
-| `theme="..."` | Override the theme for this block: a bundled name or a [named custom theme](/docs/styling/themes-and-dark-mode#named-custom-themes), or `light,dark` for a pair | `theme="dracula"` |
+| `theme="..."` | Override the theme for this block: a bundled name or a [named custom theme](/docs/styling/themes-and-dark-mode#named-custom-themes), or `light,dark` for a pair. An unknown name keeps the page's theme | `theme="dracula"` |
 | `showLineNumbers` | Enable line numbers | `showLineNumbers` |
 | `showLineNumbers=false` | Disable line numbers (overrides the engine default) | `showLineNumbers=false` |
 | `startLineNumber=N` | First displayed line number | `startLineNumber=10` |
@@ -118,4 +120,4 @@ Use `diff` as the fence language with `lang=` to strip diff prefixes and apply i
 
 Lines starting with `+` receive insertion markers, lines starting with `-` receive deletion markers, and lines starting with a space are unmarked. The `lang=` token sets the language for syntax highlighting after the prefixes are stripped.
 
-The copy button copies the code after the change: prefixes are stripped and lines starting with `-` are left out. With `notationComments` enabled, lines annotated with `[!code --]` are left out of the copied text in the same way. A plain `diff` fence without `lang=` is copied verbatim, so it stays a valid patch.
+The copy button copies the code after the change: prefixes are stripped, and patch headers and lines starting with `-` are left out. A block with nothing but removed lines is copied with those lines. With `notationComments` enabled, lines annotated with `[!code --]` are left out of the copied text in the same way. A plain `diff` fence without `lang=` is copied verbatim, so it stays a valid patch.

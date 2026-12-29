@@ -33,6 +33,21 @@
   visibility: hidden;
   z-index: 10;
 }
+/* The last button sits at the edge of the block, where a centered tooltip can
+   reach past the page and make it scroll sideways, even while hidden. */
+.kazari-block .kz-toolbar-right > [data-tooltip]:last-of-type::after,
+.kazari-block .kz-terminal-actions > [data-tooltip]:last-of-type::after,
+.kazari-block:not(:has(.frame)) .kz-copy-btn::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+/* Physical sides, because the copy button always reads left to right. */
+.kazari-block:dir(rtl) .kz-toolbar-right > [data-tooltip]:last-of-type::after,
+.kazari-block:dir(rtl) .kz-terminal-actions > [data-tooltip]:last-of-type::after {
+  left: 0;
+  right: auto;
+}
 .kazari-block [data-tooltip]:hover::after,
 .kazari-block [data-tooltip]:hover::before,
 .kazari-block [data-tooltip]:focus-visible::after,

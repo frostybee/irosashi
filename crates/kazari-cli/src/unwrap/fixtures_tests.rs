@@ -49,7 +49,7 @@ fn load(dir: &Path) -> (Vec<u8>, Expectation) {
 #[test]
 fn every_fixture_recovers_the_expected_region() {
     let dirs = fixture_dirs();
-    assert_eq!(dirs.len(), 31);
+    assert_eq!(dirs.len(), 33);
     for dir in dirs {
         let name = dir.file_name().unwrap().to_string_lossy().into_owned();
         let (src, want) = load(&dir);
@@ -79,7 +79,7 @@ fn every_fixture_recovers_the_expected_region() {
         };
         match run_chain(chain, c.tokens) {
             None => assert!(!want.matched, "{name}: expected a match"),
-            Some((region, unwrapper)) => {
+            Some((region, unwrapper, _)) => {
                 assert!(want.matched, "{name}: unexpected match by {unwrapper}");
                 assert_eq!(region.lang, want.lang, "{name}: lang");
                 assert_eq!(region.meta, want.meta, "{name}: meta");

@@ -7,9 +7,9 @@
 
   function isPageDark(btn) {
     var mode = btn.getAttribute("data-kz-dark-mode");
-    if (mode === "media") {
-      return window.matchMedia("(prefers-color-scheme: dark)").matches;
-    }
+    var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (mode === "media") return systemDark;
+    if (mode === "both" && systemDark) return true;
     var sel = btn.getAttribute("data-kz-dark-selector") || ".dark";
     return document.documentElement.matches(sel) || document.body.matches(sel);
   }

@@ -6,10 +6,12 @@
 
 .kazari-block .kz-collapse-gradient {
     position: absolute;
-    bottom: 0;
+    /* Ends above the bottom padding, so the scrollbar of long lines stays
+       visible. */
+    bottom: var(--kz-code-padding-block);
     left: 0;
     right: 0;
-    height: 4em;
+    height: calc(4em - var(--kz-code-padding-block));
     background: linear-gradient(
         to bottom,
         var(--kz-collapse-gradient-start),
@@ -27,6 +29,19 @@
     background: var(--kz-editor-bg);
     position: relative;
     z-index: 2;
+}
+
+/* The bar closes the block unless an output panel follows it. The frame rule
+   for the last child misses it, because a screen reader line comes after. */
+.kazari-block .kz-collapse-bar {
+    border-radius: 0 0 var(--kz-radius) var(--kz-radius);
+}
+.kazari-block .kz-collapse-bar:has(~ .kz-output) {
+    border-radius: 0;
+}
+.kazari-block > .kz-collapse-content > pre {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
 }
 
 .kazari-block .kz-collapse-btn {
@@ -49,6 +64,9 @@
 }
 
 /* --- Toolbar collapse toggle --- */
+
+/* Rules for open blocks leave out the wrapper of code tabs, which would match
+   for the closed blocks inside it. */
 
 .kazari-block .kz-collapse-toggle {
     display: flex;
@@ -74,7 +92,7 @@
     transition: transform 0.2s ease;
 }
 
-.kazari-block:not(.kz-collapsed) .kz-collapse-toggle-icon {
+.kazari-block:not(.kz-collapsed, .kz-group) .kz-collapse-toggle-icon {
     transform: rotate(180deg);
 }
 
@@ -87,16 +105,16 @@
     display: none;
 }
 
-.kazari-block:not(.kz-collapsed) .kz-hidden {
+.kazari-block:not(.kz-collapsed, .kz-group) .kz-hidden {
     display: grid;
 }
 
-.kazari-block:not(.kz-collapsed) .kz-collapse-gradient {
+.kazari-block:not(.kz-collapsed, .kz-group) .kz-collapse-gradient {
     opacity: 0;
     pointer-events: none;
 }
 
-.kazari-block:not(.kz-collapsed) .kz-gap {
+.kazari-block:not(.kz-collapsed, .kz-group) .kz-gap {
     display: none;
 }
 

@@ -220,6 +220,8 @@ Flags override the file. `maxFileBytes` (default 32 MiB) skips pages larger than
   `{% highlight %}` tag are both recognized, with or without `linenos`.
 - **mdBook:** `mdbook build` then `kazari process ./book`. Blocks come out as plain
   `pre > code.language-x`; mdBook's own highlight.js styling is replaced.
+  Hidden lines (`# ` in Rust, or a `hidelines` prefix) become collapsed sections the reader
+  can expand. The playground run button is not carried over.
 - **Sphinx:** `make html` then `kazari process ./_build/html`. `:linenos:` tables are handled.
 - **Eleventy:** with the syntax highlight plugin, `kazari process ./_site`.
 - **Zola:** `zola build` then `kazari process ./public`. Requires `highlight_code = true` in

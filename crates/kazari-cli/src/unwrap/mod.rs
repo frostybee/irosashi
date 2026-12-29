@@ -12,6 +12,7 @@ mod rouge;
 pub mod scan;
 mod shiki;
 mod skip;
+mod textloss;
 mod textwalk;
 mod zola;
 
@@ -21,6 +22,8 @@ mod fixtures_tests;
 pub use classlist::{attr_value, class_with_prefix, has_class};
 pub use skip::{has_reserved_class, skip_reason};
 pub use textwalk::{is_void, recover_text};
+
+use std::ops::Range;
 
 use crate::html::{Attr, Token, TokenKind};
 
@@ -106,18 +109,26 @@ impl Unwrapper {
     }
 }
 
-/// Tries each unwrapper in order and returns the first match with its name. When the
+/// Tries each unwrapper in order and returns the first match with its name and the bytes
+/// of the page it replaces. A match that would delete other text of the page is limited to
+/// the code, or passed over when that is not possible. When the
 /// region carries a `data-kz-meta` attribute, its value replaces the synthesized meta
 /// string verbatim; source recovery and language detection are unaffected.
-pub fn run_chain(chain: &[Unwrapper], tokens: &[Token]) -> Option<(Region, &'static str)> {
+pub fn run_chain(
+    chain: &[Unwrapper],
+    tokens: &[Token],
+) -> Option<(Region, &'static str, Range<usize>)> {
     for u in chain {
         let Some(mut region) = u.matches(tokens) else {
+            continue;
+        };
+        let Some(bytes) = textloss::limit_to_code(tokens, &region) else {
             continue;
         };
         if let Some(meta) = kz_meta_attr(tokens) {
             region.meta = meta.to_owned();
         }
-        return Some((region, u.name()));
+        return Some((region, u.name(), bytes));
     }
     None
 }
@@ -218,7 +229,7 @@ mod tests {
     #[test]
     fn chain_applies_meta_override() {
         let t = tokenize(b"<pre><code class=\"language-go\" data-kz-meta=\"go title=&quot;m.go&quot;\">x</code></pre>");
-        let (r, name) = run_chain(BARE_PRE_CHAIN, &t).unwrap();
+        let (r, name, _) = run_chain(BARE_PRE_CHAIN, &t).unwrap();
         assert_eq!(name, "plain");
         assert_eq!(r.lang, "go");
         assert_eq!(r.meta, "go title=\"m.go\"");

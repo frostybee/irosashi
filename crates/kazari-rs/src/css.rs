@@ -245,7 +245,7 @@ mod tests {
     #[test]
     fn code_group_css_gated() {
         let off = generate(&plain(), &light(), None);
-        assert!(!off.contains(".kz-group"));
+        assert!(!off.contains(".kz-group-tabs"));
         assert!(!off.contains("--kz-group-tab-bg"));
         let on = generate(
             &Config {
@@ -258,5 +258,32 @@ mod tests {
         assert!(on.contains(".kz-group"));
         assert!(on.contains("--kz-group-tab-bg: transparent;"));
         assert!(on.contains("--kz-group-tab-active-fg: #24292f;"));
+    }
+
+    #[test]
+    fn terminal_and_tab_colors_follow_the_block() {
+        let cfg = Config {
+            code_groups: true,
+            ..plain()
+        };
+        let css = generate(&cfg, &light(), None).replace(' ', "");
+        assert!(css.contains("var(--kz-terminal-bg,var(--kz-editor-bg))"));
+        assert!(css.contains("var(--kz-group-tab-fg,var(--kz-editor-fg))"));
+        for name in [
+            "--kz-terminal-bg:",
+            "--kz-terminal-titlebar-bg:",
+            "--kz-group-tab-fg:",
+        ] {
+            assert!(
+                !css.contains(name),
+                "{name} on the page hides a theme= block's color"
+            );
+        }
+    }
+
+    #[test]
+    fn rules_for_open_blocks_skip_the_wrapper_of_code_tabs() {
+        assert!(COLLAPSIBLE.contains(":not(.kz-collapsed, .kz-group)"));
+        assert!(!COLLAPSIBLE.contains(":not(.kz-collapsed) "));
     }
 }

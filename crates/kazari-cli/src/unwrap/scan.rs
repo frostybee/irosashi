@@ -16,7 +16,6 @@ pub struct Candidate<'a> {
     pub kind: CandidateKind,
     pub tokens: &'a [Token],
     pub byte_start: usize,
-    pub byte_end: usize,
     pub malformed: bool,
 }
 
@@ -45,7 +44,9 @@ pub struct Page<'a> {
     /// Content of `meta name="generator"`, empty if absent.
     pub generator: String,
     /// Where a stylesheet link belongs: before the head close tag, else right after the
-    /// body start tag, else the start of content (byte 3 after a UTF-8 BOM).
+    /// body start tag, else right after the last of the doctype, html and head start tags,
+    /// else the start of content (byte 3 after a UTF-8 BOM). A tag before the doctype would
+    /// switch browsers to quirks mode.
     pub link_insert: usize,
     /// Where the script tag belongs: before the body close tag, else before the html close
     /// tag, else EOF.
@@ -61,6 +62,7 @@ pub struct Page<'a> {
 pub fn discover<'a>(src: &[u8], tokens: &'a [Token]) -> Page<'a> {
     let mut page = Page::default();
     let (mut head_end, mut body_after, mut body_end, mut html_end) = (None, None, None, None);
+    let mut preamble_end = None;
 
     let mut depth: usize = 0;
     let mut suppress_at: Option<usize> = None;
@@ -79,6 +81,11 @@ pub fn discover<'a>(src: &[u8], tokens: &'a [Token]) -> Page<'a> {
                         {
                             page.generator =
                                 attr_value(&tok.attrs, "content").unwrap_or("").to_owned();
+                        }
+                    }
+                    "html" | "head" => {
+                        if depth <= 1 && page.candidates.is_empty() {
+                            preamble_end = Some(tok.end());
                         }
                     }
                     "body" => {
@@ -175,6 +182,10 @@ pub fn discover<'a>(src: &[u8], tokens: &'a [Token]) -> Page<'a> {
                 }
                 i += 1;
             }
+            TokenKind::Doctype => {
+                preamble_end.get_or_insert(tok.end());
+                i += 1;
+            }
             _ => i += 1,
         }
     }
@@ -187,7 +198,10 @@ pub fn discover<'a>(src: &[u8], tokens: &'a [Token]) -> Page<'a> {
     } else {
         0
     };
-    page.link_insert = head_end.or(body_after).unwrap_or(content_start);
+    page.link_insert = head_end
+        .or(body_after)
+        .or(preamble_end)
+        .unwrap_or(content_start);
     page.script_insert = body_end.or(html_end).unwrap_or(src.len());
     page
 }
@@ -224,7 +238,6 @@ fn make_candidate(tokens: &[Token], i: usize, kind: CandidateKind) -> (Candidate
                 kind,
                 tokens: &tokens[i..i + 1],
                 byte_start: root.raw.start,
-                byte_end: root.end(),
                 malformed: true,
             },
             i + 1,
@@ -235,7 +248,6 @@ fn make_candidate(tokens: &[Token], i: usize, kind: CandidateKind) -> (Candidate
                 kind,
                 tokens: &tokens[i..=j],
                 byte_start: root.raw.start,
-                byte_end: tokens[j].end(),
                 malformed: false,
             },
             j + 1,
@@ -269,6 +281,10 @@ mod tests {
     use super::*;
     use crate::html::tokenize;
 
+    fn end(c: &Candidate) -> usize {
+        c.tokens.last().unwrap().end()
+    }
+
     fn page(src: &str) -> (Vec<Token>, String) {
         (tokenize(src.as_bytes()), src.to_owned())
     }
@@ -281,16 +297,16 @@ mod tests {
         assert_eq!(p.candidates.len(), 3);
         assert_eq!(p.candidates[0].kind, CandidateKind::Wrapper);
         assert_eq!(
-            &s[p.candidates[0].byte_start..p.candidates[0].byte_end],
+            &s[p.candidates[0].byte_start..end(&p.candidates[0])],
             "<div class=\"highlight\"><pre><code>a</code></pre></div>"
         );
         assert_eq!(p.candidates[1].kind, CandidateKind::BarePre);
         assert_eq!(
-            &s[p.candidates[1].byte_start..p.candidates[1].byte_end],
+            &s[p.candidates[1].byte_start..end(&p.candidates[1])],
             "<pre><code>b</code></pre>"
         );
         assert_eq!(
-            &s[p.candidates[2].byte_start..p.candidates[2].byte_end],
+            &s[p.candidates[2].byte_start..end(&p.candidates[2])],
             "<pre>c</pre>"
         );
         assert!(p.candidates.iter().all(|c| !c.malformed));
@@ -302,12 +318,28 @@ mod tests {
     }
 
     #[test]
+    fn link_goes_after_the_doctype_without_head_or_body() {
+        let pre = "<pre><code>a</code></pre>";
+        for (before, after) in [
+            ("<!DOCTYPE html>", "\n<title>x</title>"),
+            ("\n<!-- built -->\n<!doctype html>", "\n<title>x</title>"),
+            ("\u{feff}<!DOCTYPE html>", "<p>x</p>"),
+            ("<!DOCTYPE html>\n<html lang=\"en\">", "<title>x</title>"),
+            ("<!DOCTYPE html><html><head>", "<title>x</title><p>x</p>"),
+            ("", "<p>x</p>"),
+        ] {
+            let (t, s) = page(&format!("{before}{after}{pre}"));
+            assert_eq!(discover(s.as_bytes(), &t).link_insert, before.len(), "{s}");
+        }
+    }
+
+    #[test]
     fn nested_candidates_are_consumed_by_the_outer() {
         let (t, s) =
             page("<div class=\"highlight\"><div class=\"highlight\"><pre>x</pre></div></div>");
         let p = discover(s.as_bytes(), &t);
         assert_eq!(p.candidates.len(), 1);
-        assert_eq!(p.candidates[0].byte_end, s.len());
+        assert_eq!(end(&p.candidates[0]), s.len());
     }
 
     #[test]
@@ -330,7 +362,7 @@ mod tests {
         assert!(!p.suppressed_unclosed);
         assert_eq!(p.candidates.len(), 1);
         assert_eq!(
-            &s[p.candidates[0].byte_start..p.candidates[0].byte_end],
+            &s[p.candidates[0].byte_start..end(&p.candidates[0])],
             "<pre>b</pre>"
         );
 

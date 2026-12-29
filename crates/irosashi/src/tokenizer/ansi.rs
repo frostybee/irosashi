@@ -63,8 +63,18 @@ impl Scanner<'_> {
     }
 }
 
-/// Splits `code` into lines of tokens by its SGR escape sequences (`ESC [ ... m`).
-/// Returns the text with the sequences removed and, per line, byte ranges into it.
+/// The index of the final byte of the control sequence whose parameters start at `start`,
+/// or `None` when it is malformed or cut off.
+fn sequence_end(bytes: &[u8], start: usize) -> Option<usize> {
+    let len = bytes[start..]
+        .iter()
+        .position(|b| !(0x20..=0x3f).contains(b))?;
+    let end = start + len;
+    (0x40..=0x7e).contains(&bytes[end]).then_some(end)
+}
+
+/// Splits `code` into lines of tokens by its SGR escape sequences (`ESC [ ... m`). Other
+/// control sequences, such as cursor movement, are removed without an effect. Returns the text with the sequences removed and, per line, byte ranges into it.
 /// Style carries across lines; empty and escape-only input yield no lines.
 pub(crate) fn tokenize_ansi(code: &str) -> (String, Vec<AnsiLine>) {
     let bytes = code.as_bytes();
@@ -93,10 +103,12 @@ pub(crate) fn tokenize_ansi(code: &str) -> (String, Vec<AnsiLine>) {
             0x1b if bytes.get(i + 1) == Some(&b'[') => {
                 s.push_run(run_start..i);
                 s.flush();
-                match code[i + 2..].find('m') {
+                match sequence_end(bytes, i + 2) {
                     Some(end) => {
-                        apply_sgr(&code[i + 2..i + 2 + end], &mut s.style);
-                        i += 2 + end + 1;
+                        if bytes[end] == b'm' {
+                            apply_sgr(&code[i + 2..end], &mut s.style);
+                        }
+                        i = end + 1;
                     }
                     None => i += 1,
                 }
@@ -284,11 +296,20 @@ mod tests {
         assert_eq!(tokens("line1\nline2\nline3").1.len(), 3);
         assert_eq!(tokens("a\n").1.len(), 2);
 
-        // Without a closing `m` the ESC byte is dropped and the rest is text.
-        let (cleaned, lines) = tokens("a\x1b[31 no end");
-        assert_eq!(cleaned, "a[31 no end");
+        // Without a final byte the ESC byte is dropped and the rest is text.
+        let (cleaned, lines) = tokens("a\x1b[31\u{e9} no end m");
+        assert_eq!(cleaned, "a[31\u{e9} no end m");
         assert_eq!(lines[0].len(), 2);
-        // The next `m` anywhere closes the sequence, as in Nuri.
-        assert_eq!(tokens("a\x1b[31 no m").0, "a");
+        assert_eq!(tokens("a\x1b[31").0, "a[31");
+        assert_eq!(tokens("a\x1b[31\nm").0, "a[31\nm");
+    }
+
+    #[test]
+    fn other_control_sequences_are_removed_without_losing_text() {
+        let (cleaned, lines) = tokens("\x1b[01m\x1b[Kmain.c:\x1b[m\x1b[K error");
+        assert_eq!(cleaned, "main.c: error");
+        assert_eq!(lines[0][0].1.font_style, FontStyle::BOLD);
+        assert_eq!(tokens("\x1b[2J\x1b[1;1Htop\x1b[?25l m").0, "top m");
+        assert_eq!(tokens("a\x1b[2A\nm").0, "a\nm");
     }
 }

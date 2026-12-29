@@ -1,3 +1,7 @@
+use std::sync::LazyLock;
+
+use regex::Regex;
+
 use crate::types::Frame;
 
 static TERMINAL_LANGUAGES: &[&str] = &[
@@ -21,6 +25,14 @@ static TERMINAL_LANGUAGES: &[&str] = &[
     "shellsession",
     "zsh",
 ];
+
+/// Languages in which a line that starts with `#` is a heading, except in frontmatter.
+static MARKDOWN_LANGUAGES: &[&str] = &["markdown", "md", "mdx"];
+
+/// Dotfiles (`.gitignore`) and relative paths (`./cmd/run`), but not the dots that
+/// stand for omitted code.
+static DOT_PATH: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^(\.[A-Za-z_]|(\.\.?[/\\])+\.?[^./\\])").unwrap());
 
 static KNOWN_EXTENSIONS: &[&str] = &[
     ".go",
@@ -126,39 +138,86 @@ pub fn detect_frame_type(code: &str, lang: &str, frame_default: Frame) -> Frame 
     Frame::Terminal
 }
 
-pub fn extract_file_name(code: &str, _lang: &str) -> Option<(String, String)> {
-    let lines: Vec<&str> = code.split('\n').collect();
-    let limit = lines.len().min(4);
+/// A file name comment that became the block title.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileName {
+    pub title: String,
+    /// The code without the lines in `removed`.
+    pub code: String,
+    /// 1-based numbers of the lines that went away with the comment, ascending.
+    pub removed: Vec<usize>,
+}
 
-    for i in 0..limit {
+pub fn extract_file_name(code: &str, lang: &str) -> Option<FileName> {
+    let lines: Vec<&str> = code.split('\n').collect();
+    let is_markdown = MARKDOWN_LANGUAGES
+        .iter()
+        .any(|l| l.eq_ignore_ascii_case(lang));
+
+    for i in 0..lines.len().min(4) {
         let trimmed = lines[i].trim();
+        if is_markdown && trimmed.starts_with('#') && !in_frontmatter(&lines, i) {
+            continue;
+        }
         if let Some(title) = extract_from_comment(trimmed) {
-            let modified = remove_line_from_code(&lines, i);
-            let modified = remove_empty_frontmatter(&modified);
-            return Some((title, modified));
+            let removed = file_name_lines(&lines, i);
+            let code = lines
+                .iter()
+                .enumerate()
+                .filter(|(j, _)| !removed.contains(&(j + 1)))
+                .map(|(_, line)| *line)
+                .collect::<Vec<_>>()
+                .join("\n");
+            return Some(FileName {
+                title,
+                code,
+                removed,
+            });
         }
     }
 
     None
 }
 
-fn remove_empty_frontmatter(code: &str) -> String {
-    let lines: Vec<&str> = code.split('\n').collect();
-    if lines.len() < 2 {
-        return code.to_owned();
+fn is_frontmatter_delimiter(line: &str) -> bool {
+    matches!(line.trim(), "---" | "+++")
+}
+
+fn in_frontmatter(lines: &[&str], index: usize) -> bool {
+    index > 0
+        && is_frontmatter_delimiter(lines[0])
+        && !lines[1..index]
+            .iter()
+            .any(|line| line.trim() == lines[0].trim())
+}
+
+/// The comment, one blank line after it, and a frontmatter block at the top that is
+/// empty without the comment, with one blank line after that block.
+fn file_name_lines(lines: &[&str], comment: usize) -> Vec<usize> {
+    let is_blank = |i: usize| lines.get(i).is_some_and(|line| line.trim().is_empty());
+
+    let mut removed = vec![comment + 1];
+    if is_blank(comment + 1) {
+        removed.push(comment + 2);
     }
-    let delim = lines[0].trim();
-    if delim != "---" && delim != "+++" {
-        return code.to_owned();
+
+    let top: Vec<usize> = (0..lines.len())
+        .filter(|i| !removed.contains(&(i + 1)))
+        .take(3)
+        .collect();
+    if let [first, second, ..] = top[..]
+        && is_frontmatter_delimiter(lines[first])
+        && lines[first].trim() == lines[second].trim()
+    {
+        removed.extend([first + 1, second + 1]);
+        if let Some(&third) = top.get(2)
+            && is_blank(third)
+        {
+            removed.push(third + 1);
+        }
     }
-    if lines[1].trim() != delim {
-        return code.to_owned();
-    }
-    let mut rest = &lines[2..];
-    if !rest.is_empty() && rest[0].trim().is_empty() {
-        rest = &rest[1..];
-    }
-    rest.join("\n")
+    removed.sort_unstable();
+    removed
 }
 
 fn has_file_indicator(code: &str) -> bool {
@@ -221,7 +280,7 @@ fn is_file_path(s: &str) -> bool {
         return false;
     }
 
-    if s.starts_with('.') && s.len() > 1 {
+    if DOT_PATH.is_match(s) {
         return true;
     }
 
@@ -252,23 +311,13 @@ pub fn strip_terminal_comments(code: &str) -> String {
     kept.join("\n").trim_end_matches('\n').to_owned()
 }
 
-fn remove_line_from_code(lines: &[&str], index: usize) -> String {
-    let mut result = Vec::with_capacity(lines.len() - 1);
-    for (i, line) in lines.iter().enumerate() {
-        if i == index {
-            continue;
-        }
-        if i == index + 1 && line.trim().is_empty() {
-            continue;
-        }
-        result.push(*line);
-    }
-    result.join("\n")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn extract(code: &str, lang: &str) -> Option<(String, String)> {
+        extract_file_name(code, lang).map(|f| (f.title, f.code))
+    }
 
     #[test]
     fn non_auto_default_returns_as_is() {
@@ -331,81 +380,81 @@ mod tests {
 
     #[test]
     fn extract_file_name_from_double_slash_comment() {
-        let (title, code) = extract_file_name("// main.go\npackage main", "go").unwrap();
+        let (title, code) = extract("// main.go\npackage main", "go").unwrap();
         assert_eq!(title, "main.go");
         assert_eq!(code, "package main");
     }
 
     #[test]
     fn extract_file_name_from_hash_comment() {
-        let (title, code) = extract_file_name("# config.yaml\nkey: value", "yaml").unwrap();
+        let (title, code) = extract("# config.yaml\nkey: value", "yaml").unwrap();
         assert_eq!(title, "config.yaml");
         assert_eq!(code, "key: value");
     }
 
     #[test]
     fn extract_file_name_from_html_comment() {
-        let (title, code) = extract_file_name("<!-- index.html -->\n<div></div>", "html").unwrap();
+        let (title, code) = extract("<!-- index.html -->\n<div></div>", "html").unwrap();
         assert_eq!(title, "index.html");
         assert_eq!(code, "<div></div>");
     }
 
     #[test]
     fn extract_file_name_from_c_comment() {
-        let (title, code) = extract_file_name("/* main.c */\nint main() {}", "c").unwrap();
+        let (title, code) = extract("/* main.c */\nint main() {}", "c").unwrap();
         assert_eq!(title, "main.c");
         assert_eq!(code, "int main() {}");
     }
 
     #[test]
     fn extract_file_name_with_prefix_label() {
-        let (title, _) = extract_file_name("// filename: app.ts\ncode", "ts").unwrap();
+        let (title, _) = extract("// filename: app.ts\ncode", "ts").unwrap();
         assert_eq!(title, "app.ts");
     }
 
     #[test]
     fn extract_file_name_not_found() {
-        assert!(extract_file_name("let x = 1\nlet y = 2", "js").is_none());
+        assert!(extract("let x = 1\nlet y = 2", "js").is_none());
     }
 
     #[test]
     fn extract_file_name_rejects_urls() {
-        assert!(extract_file_name("// https://example.com", "js").is_none());
+        assert!(extract("// https://example.com", "js").is_none());
     }
 
     #[test]
     fn extract_file_name_rejects_sentences() {
-        assert!(extract_file_name("// This is a comment", "js").is_none());
+        assert!(extract("// This is a comment", "js").is_none());
     }
 
     #[test]
     fn extract_file_name_dotfile() {
-        let (title, _) = extract_file_name("# .gitignore\n*.log", "sh").unwrap();
+        let (title, _) = extract("# .gitignore\n*.log", "sh").unwrap();
         assert_eq!(title, ".gitignore");
     }
 
     #[test]
     fn extract_file_name_special_name() {
-        let (title, _) = extract_file_name("# Makefile\nall:", "sh").unwrap();
+        let (title, _) = extract("# Makefile\nall:", "sh").unwrap();
         assert_eq!(title, "Makefile");
     }
 
     #[test]
     fn extract_file_name_removes_following_blank_line() {
-        let (_, code) = extract_file_name("// main.go\n\npackage main", "go").unwrap();
+        let (_, code) = extract("// main.go\n\npackage main", "go").unwrap();
         assert_eq!(code, "package main");
     }
 
     #[test]
     fn extract_file_name_with_path() {
-        let (title, _) = extract_file_name("// src/lib.rs\nfn main() {}", "rust").unwrap();
+        let (title, _) = extract("// src/lib.rs\nfn main() {}", "rust").unwrap();
         assert_eq!(title, "src/lib.rs");
     }
 
     #[test]
     fn extract_file_name_removes_empty_frontmatter() {
         let code = "---\n# config.yaml\n---\nkey: value";
-        let (title, modified) = extract_file_name(code, "yaml").unwrap();
+        let (title, modified) = extract(code, "yaml").unwrap();
         assert_eq!(title, "config.yaml");
         assert_eq!(modified, "key: value");
     }
@@ -446,12 +495,33 @@ mod tests {
 
     #[test]
     fn shebang_not_treated_as_hash_comment() {
-        assert!(extract_file_name("#!/bin/bash\necho hi", "bash").is_none());
+        assert!(extract("#!/bin/bash\necho hi", "bash").is_none());
     }
 
     #[test]
     fn only_scans_first_four_lines() {
         let code = "line1\nline2\nline3\nline4\n// main.go\ncode";
-        assert!(extract_file_name(code, "go").is_none());
+        assert!(extract(code, "go").is_none());
+    }
+
+    #[test]
+    fn is_file_path_leading_dot() {
+        for s in [
+            ".gitignore",
+            ".env.local",
+            ".github/workflows/ci.yml",
+            "./src/main.go",
+            "../Makefile",
+            "./scripts/run",
+            "../../.npmrc",
+            ".config/fish",
+        ] {
+            assert!(is_file_path(s), "{s}");
+        }
+        for s in [
+            ".", "..", "...", "....", "./...", "../..", "./", ".5", "...rest",
+        ] {
+            assert!(!is_file_path(s), "{s}");
+        }
     }
 }

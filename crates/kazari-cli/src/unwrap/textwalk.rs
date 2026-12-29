@@ -26,7 +26,7 @@ pub fn is_void(name: &str) -> bool {
     VOID_ELEMENTS.contains(&name)
 }
 
-fn is_gutter_element(attrs: &[Attr]) -> bool {
+pub fn is_gutter_element(attrs: &[Attr]) -> bool {
     class_list(attrs).any(|c| GUTTER_CLASSES.contains(&c))
 }
 
@@ -34,6 +34,11 @@ fn is_gutter_element(attrs: &[Attr]) -> bool {
 /// gutter element. A br element becomes a newline. Comments are ignored. Callers trim
 /// trailing newlines once.
 pub fn recover_text(tokens: &[Token]) -> String {
+    recover_text_except(tokens, |tok| is_gutter_element(&tok.attrs))
+}
+
+/// `recover_text` with a custom choice of the elements whose text is left out.
+pub fn recover_text_except(tokens: &[Token], skip: impl Fn(&Token) -> bool) -> String {
     let mut out = String::new();
     let mut depth: usize = 0;
     let mut skip_above: Option<usize> = None;
@@ -50,7 +55,7 @@ pub fn recover_text(tokens: &[Token]) -> String {
                     continue;
                 }
                 depth += 1;
-                if skip_above.is_none() && is_gutter_element(&tok.attrs) {
+                if skip_above.is_none() && skip(tok) {
                     skip_above = Some(depth - 1);
                 }
             }

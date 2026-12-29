@@ -11,8 +11,8 @@ use crate::config::{
 use crate::escape::{escape_attr, escape_text};
 use crate::highlighter::{FontStyle, Token};
 use crate::locale::UIStrings;
-use crate::marker::{self, ResolvedLine, Segment};
-use crate::tokenize::Tokens;
+use crate::marker::{self, InlineAnnotation, ResolvedLine, Segment};
+use crate::tokenize::{Tokens, format_font_style};
 use crate::types::{Frame, LinkAnnotation, MarkerType, TerminalDotStyle};
 
 const EXTERNAL_LINK_SVG: &str = r#"<svg class="kz-link-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>"#;
@@ -308,14 +308,19 @@ fn render_collapse_bar(
     } else {
         texts.expand.to_owned()
     };
+    let (expanded, text) = if initially_collapsed(cfg) {
+        ("false", expand.as_str())
+    } else {
+        ("true", texts.collapse)
+    };
     write!(
         sb,
-        "<div class=\"kz-collapse-bar\"><button class=\"kz-collapse-btn\" aria-expanded=\"false\" data-expand=\"{}\" data-collapse=\"{}\" data-expanded-msg=\"{}\" data-collapsed-msg=\"{}\">{}</button></div><div class=\"kz-sr-announce\" aria-live=\"polite\"></div>",
+        "<div class=\"kz-collapse-bar\"><button class=\"kz-collapse-btn\" aria-expanded=\"{expanded}\" data-expand=\"{}\" data-collapse=\"{}\" data-expanded-msg=\"{}\" data-collapsed-msg=\"{}\">{}</button></div><div class=\"kz-sr-announce\" aria-live=\"polite\"></div>",
         escape_attr(&expand),
         escape_attr(texts.collapse),
         escape_attr(texts.expanded),
         escape_attr(texts.collapsed),
-        escape_text(&expand),
+        escape_text(text),
     )
     .unwrap();
 }
@@ -585,14 +590,31 @@ fn render_wrap_button(sb: &mut String, resolved: &ResolvedBlock, strings: &UIStr
     } else {
         ("false", strings.wrap_enable_label.as_str())
     };
+    // Lines of a block that starts without wrapping carry no indentation, so the script
+    // works it out. It assumes the default options.
+    let mut indent_attrs = String::new();
+    if !resolved.wrap {
+        if !resolved.preserve_indent {
+            indent_attrs.push_str(" data-kz-preserve=\"false\"");
+        }
+        if resolved.hanging_indent > 0 {
+            write!(
+                indent_attrs,
+                " data-kz-hanging=\"{}\"",
+                resolved.hanging_indent
+            )
+            .unwrap();
+        }
+    }
     write!(
         sb,
-        "<button class=\"kz-wrap-btn\" aria-pressed=\"{}\" aria-label=\"{}\" data-tooltip=\"{}\" data-enable=\"{}\" data-disable=\"{}\">",
+        "<button class=\"kz-wrap-btn\" aria-pressed=\"{}\" aria-label=\"{}\" data-tooltip=\"{}\" data-enable=\"{}\" data-disable=\"{}\"{}>",
         pressed,
         escape_attr(title),
         escape_attr(title),
         escape_attr(&strings.wrap_enable_label),
         escape_attr(&strings.wrap_disable_label),
+        indent_attrs,
     )
     .unwrap();
     sb.push_str(WRAP_SVG);
@@ -729,7 +751,7 @@ fn render_pre_code(
             if line_num == cr.start {
                 render_collapse_range_open(sb, resolved, cr, cfg, strings);
             }
-            render_line(sb, tokens, i, line_num, &lctx);
+            render_line(sb, tokens, i, line_num, false, &lctx);
             if line_num == cr.end {
                 render_collapse_range_close(sb, cr);
             }
@@ -751,11 +773,11 @@ fn render_pre_code(
                     render_gap_indicator(sb, resolved);
                 }
             }
-            render_hidden_line(sb, tokens, i, line_num, &lctx);
+            render_line(sb, tokens, i, line_num, true, &lctx);
             continue;
         }
 
-        render_line(sb, tokens, i, line_num, &lctx);
+        render_line(sb, tokens, i, line_num, false, &lctx);
     }
 
     sb.push_str("</code></pre>");
@@ -772,32 +794,6 @@ fn render_gap_indicator(sb: &mut String, resolved: &ResolvedBlock) {
     render_empty_gutter(sb, resolved);
     sb.push_str("<div class=\"kz-code\"><span class=\"kz-gap-indicator\" aria-hidden=\"true\">\u{22ee}</span><span class=\"sr-only\">Lines hidden</span></div>");
     sb.push_str("</div>");
-}
-
-/// A line outside the threshold preview: same markup as a visible line minus the
-/// wrap indent and inline annotations, so expanding it needs no re-render.
-fn render_hidden_line(
-    sb: &mut String,
-    tokens: &Tokens,
-    line_idx: usize,
-    line_num: usize,
-    lctx: &LineCtx<'_>,
-) {
-    lctx.set_current_line(line_num);
-    let (extra, _label_attr) = marker_and_focus_classes(line_num, lctx);
-    write!(sb, "<div class=\"kz-line kz-hidden{}\">", extra).unwrap();
-    if lctx.resolved.line_numbers {
-        write!(
-            sb,
-            "<div class=\"kz-gutter\"><div class=\"kz-ln\" aria-hidden=\"true\">{}</div></div>",
-            line_num
-        )
-        .unwrap();
-    }
-    sb.push_str("<div class=\"kz-code\">");
-    let line_text = tokens.line_text(line_idx);
-    render_plain_tokens(sb, tokens.tokens(line_idx), line_text, 0, lctx);
-    sb.push_str("</div></div>");
 }
 
 fn render_summary_line(
@@ -907,11 +903,13 @@ fn render_line(
     tokens: &Tokens,
     line_idx: usize,
     line_num: usize,
+    hidden: bool,
     lctx: &LineCtx<'_>,
 ) {
     lctx.set_current_line(line_num);
     let (extra, label_attr) = marker_and_focus_classes(line_num, lctx);
-    let classes = format!("kz-line{extra}");
+    let hidden_class = if hidden { " kz-hidden" } else { "" };
+    let classes = format!("kz-line{hidden_class}{extra}");
 
     let line_text = tokens.line_text(line_idx);
     let line_tokens = tokens.tokens(line_idx);
@@ -1118,17 +1116,27 @@ fn close_anchor(sb: &mut String, with_icon: bool) {
     sb.push_str("</a>");
 }
 
-fn marker_element(mt: MarkerType) -> &'static str {
-    match mt {
-        MarkerType::Ins => "ins",
-        MarkerType::Del => "del",
-        MarkerType::Mark => "mark",
-        MarkerType::Error => "mark class=\"error\"",
-        MarkerType::Warning => "mark class=\"warning\"",
+/// The start tag of a marked piece of text. `open-start` and `open-end` remove the
+/// border where the marker goes on in the next piece.
+fn open_marker(sb: &mut String, kind: MarkerType, ann: &InlineAnnotation) {
+    let classes: Vec<&str> = [
+        (kind == MarkerType::Error, "error"),
+        (kind == MarkerType::Warning, "warning"),
+        (ann.open_start, "open-start"),
+        (ann.open_end, "open-end"),
+    ]
+    .into_iter()
+    .filter_map(|(on, class)| on.then_some(class))
+    .collect();
+    let elem = marker_element(kind);
+    if classes.is_empty() {
+        write!(sb, "<{elem}>").unwrap();
+    } else {
+        write!(sb, "<{elem} class=\"{}\">", classes.join(" ")).unwrap();
     }
 }
 
-fn marker_close(mt: MarkerType) -> &'static str {
+fn marker_element(mt: MarkerType) -> &'static str {
     match mt {
         MarkerType::Ins => "ins",
         MarkerType::Del => "del",
@@ -1170,23 +1178,8 @@ fn render_annotated_token(
         }
         match ann.kind {
             Some(kind) => {
-                let mut classes = String::new();
-                if ann.open_start {
-                    classes.push_str("open-start");
-                }
-                if ann.open_end {
-                    if !classes.is_empty() {
-                        classes.push(' ');
-                    }
-                    classes.push_str("open-end");
-                }
-                match kind {
-                    MarkerType::Error => classes.insert_str(0, "error "),
-                    MarkerType::Warning => classes.insert_str(0, "warning "),
-                    _ => {}
-                }
-                let elem = marker_close(kind);
-                write!(sb, "<{} class=\"{}\">", elem, classes.trim_end()).unwrap();
+                let elem = marker_element(kind);
+                open_marker(sb, kind, ann);
                 open_styled_span(sb, token, lctx);
                 write_text(sb, &plain_text[seg.start..seg.end], lctx.cfg);
                 sb.push_str("</span>");
@@ -1199,7 +1192,7 @@ fn render_annotated_token(
             }
         }
         if ann.link.is_some() {
-            close_anchor(sb, !ann.open_end);
+            close_anchor(sb, !ann.link_open_end);
         }
         return;
     }
@@ -1214,14 +1207,14 @@ fn render_annotated_token(
                 }
                 match ann.kind {
                     Some(kind) => {
-                        write!(sb, "<{}>", marker_element(kind)).unwrap();
+                        open_marker(sb, kind, ann);
                         write_text(sb, text, lctx.cfg);
-                        write!(sb, "</{}>", marker_close(kind)).unwrap();
+                        write!(sb, "</{}>", marker_element(kind)).unwrap();
                     }
                     None => write_text(sb, text, lctx.cfg),
                 }
                 if ann.link.is_some() {
-                    close_anchor(sb, !ann.open_end);
+                    close_anchor(sb, !ann.link_open_end);
                 }
             }
             None => write_text(sb, text, lctx.cfg),
@@ -1248,6 +1241,20 @@ fn split_leading_whitespace<'a>(line_text: &'a str, tokens: &[Token]) -> (&'a st
     (&line_text[..ws_end], first_non_ws_idx)
 }
 
+/// The variables of a token's font style, weight and decoration under the light and the
+/// dark theme, and the value that undoes the light theme's.
+const FONT_STYLE_VARS: [(&str, &str, &str); 3] = [
+    ("--sfs", "--sdfs", "normal"),
+    ("--sfw", "--sdfw", "normal"),
+    ("--std", "--sdtd", "none"),
+];
+
+/// The CSS values for `FONT_STYLE_VARS`, empty when unset.
+fn font_style_values(fs: FontStyle) -> [&'static str; 3] {
+    let (style, weight, decoration) = format_font_style(fs);
+    [style, weight, decoration]
+}
+
 fn build_token_style(token: &Token, lctx: &LineCtx<'_>) -> String {
     let light = &token.light;
 
@@ -1271,23 +1278,24 @@ fn build_token_style(token: &Token, lctx: &LineCtx<'_>) -> String {
         }
     }
 
-    let fs = light.font_style;
-    if fs.contains(FontStyle::ITALIC) {
-        parts.push("--sfs:italic".to_owned());
-    }
-    if fs.contains(FontStyle::BOLD) {
-        parts.push("--sfw:bold".to_owned());
-    }
-    let has_underline = fs.contains(FontStyle::UNDERLINE);
-    let has_strike = fs.contains(FontStyle::STRIKETHROUGH);
-    if has_underline || has_strike {
-        let dec = match (has_underline, has_strike) {
-            (true, true) => "underline line-through",
-            (true, false) => "underline",
-            (false, true) => "line-through",
-            _ => unreachable!(),
-        };
-        parts.push(format!("--std:{}", dec));
+    // The dark theme uses the light theme's font style unless it has its own.
+    let light_values = font_style_values(light.font_style);
+    let dark_values = match &token.dark {
+        Some(dark) if lctx.is_dual => font_style_values(dark.font_style),
+        _ => light_values,
+    };
+    for ((light, dark), (light_var, dark_var, initial)) in light_values
+        .into_iter()
+        .zip(dark_values)
+        .zip(FONT_STYLE_VARS)
+    {
+        if !light.is_empty() {
+            parts.push(format!("{light_var}:{light}"));
+        }
+        if dark != light {
+            let value = if dark.is_empty() { initial } else { dark };
+            parts.push(format!("{dark_var}:{value}"));
+        }
     }
 
     if parts.is_empty() {

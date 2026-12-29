@@ -1,0 +1,7 @@
+{
+  "match": true,
+  "lang": "python",
+  "meta": "python collapse={1,3}",
+  "code": "import os\nprint(os.getcwd())\nos.exit(0)",
+  "skip": ""
+}

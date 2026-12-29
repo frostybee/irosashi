@@ -85,6 +85,24 @@ fn rewrites_blocks_writes_assets_and_injects_tags() {
 }
 
 #[test]
+fn mdbook_hidden_lines_become_a_collapsed_range() {
+    let page = "<!DOCTYPE html><html><head><title>x</title></head><body>\n<pre class=\"playground\"><code class=\"language-rust\"><span class=\"boring\">use std::fmt;\n</span>fn main() {}\n</code></pre>\n</body></html>";
+    let fs = MemFs::with(&[("book/index.html", page)]);
+    let mut p = Processor::new(config(&fs));
+    p.run(Path::new("book")).unwrap();
+    let out = fs.get("book/index.html").unwrap();
+    assert!(!out.contains("boring"), "{out}");
+    let section = out
+        .find("<details class=\"kz-section\">")
+        .expect("collapsed section");
+    let close = section + out[section..].find("</details>").unwrap();
+    assert!(out[section..close].contains("1 collapsed line"), "{out}");
+    assert!(out[section..close].contains(">use<"), "{out}");
+    assert!(!out[section..close].contains(">main<"), "{out}");
+    assert!(out[close..].contains(">main<"), "{out}");
+}
+
+#[test]
 fn check_mode_reports_without_writing() {
     let fs = MemFs::with(&[("site/index.html", PAGE)]);
     let mut cfg = config(&fs);
@@ -307,5 +325,58 @@ fn corpus_matches_goldens_and_reruns_are_noops() {
             r.assets.iter().all(|a| a.action == AssetAction::Unchanged),
             "{name}"
         );
+    }
+}
+
+/// Processes one page body twice and returns the visible text of the result with the
+/// number of rewritten blocks.
+fn process_body(body: &str) -> (String, usize) {
+    let page = format!("<html><head></head><body>{body}</body></html>");
+    let fs = MemFs::with(&[("site/index.html", &page)]);
+    let r = Processor::new(config(&fs)).run(Path::new("site")).unwrap();
+    let out = fs.get("site/index.html").unwrap();
+    Processor::new(config(&fs)).run(Path::new("site")).unwrap();
+    assert_eq!(
+        fs.get("site/index.html").unwrap(),
+        out,
+        "second run changed it"
+    );
+    let tokens = crate::html::tokenize(&out.as_bytes()[out.find("<body>").unwrap()..]);
+    let mut text = String::new();
+    let mut skipping = false;
+    for t in &tokens {
+        match t.kind {
+            crate::html::TokenKind::Start if t.name == "button" => skipping = true,
+            crate::html::TokenKind::End if t.name == "button" => skipping = false,
+            crate::html::TokenKind::Text if !skipping => text.push_str(&t.data),
+            _ => {}
+        }
+    }
+    (text, r.files[0].blocks_rewritten)
+}
+
+#[test]
+fn no_page_text_is_lost() {
+    let pre = "<pre><code class=\"language-go\">";
+    let cases: Vec<(String, &[&str], usize)> = vec![
+        ("<pre>Usage: <code>foo</code> [options] <code>bar</code></pre>".into(), &["Usage: foo [options] bar"], 0),
+        ("<pre>see <code>foo</code> now</pre>".into(), &["see foo now"], 0),
+        ("<pre><code>line one</code>\n<code>line two</code></pre>".into(), &["line one", "line two"], 1),
+        ("<pre class=\"language-go\"><code class=\"language-go\">one</code>\n<code class=\"language-go\">two</code></pre>".into(), &["one", "two"], 1),
+        (format!("<figure class=\"highlight\"><figcaption>Listing 1</figcaption>{pre}a</code></pre></figure>"), &["Listing 1", "a"], 1),
+        (format!("<div class=\"highlight\">{pre}first</code></pre><p>between</p>{pre}second</code></pre></div>"), &["first", "between", "second"], 2),
+        ("<div class=\"language-go highlighter-rouge\"><p>Caption</p><div class=\"highlight\"><pre class=\"highlight\"><code>a</code></pre></div></div>".into(), &["Caption", "a"], 1),
+        (format!("<div class=\"highlight\">{pre}a</code><button>Copy</button></pre></div>"), &["a"], 1),
+        ("<pre><code class=\"language-rust\"><span class=\"boring\">use a;\n</span>fn main() {}\n</code><button>Run</button></pre>".into(), &["use a;", "fn main() {}"], 1),
+    ];
+    for (body, want, rewritten) in cases {
+        let (text, n) = process_body(&body);
+        for w in want {
+            assert!(
+                text.contains(w),
+                "{w:?} is missing from {text:?} for {body}"
+            );
+        }
+        assert_eq!(n, rewritten, "{body}: {text}");
     }
 }

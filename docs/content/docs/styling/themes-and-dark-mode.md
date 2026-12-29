@@ -174,7 +174,7 @@ darkMode:
 
 ## Per-block theme override
 
-The `theme=` meta token overrides the theme for a single block. Pass one theme name for a single-theme block, or two comma-separated names for a dual-theme block.
+The `theme=` meta token overrides the theme for a single block. Pass one theme name for a single-theme block, or two comma-separated names for a dual-theme block. A name that does not exist keeps the page's theme and calls the warning handler.
 
 ````
 ```rust theme="dracula"

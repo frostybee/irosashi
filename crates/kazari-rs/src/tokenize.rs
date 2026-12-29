@@ -48,7 +48,6 @@ pub fn expand_tabs(code: &str, tab_width: usize) -> String {
     code.replace('\t', &spaces)
 }
 
-#[allow(dead_code)]
 pub fn format_font_style(fs: FontStyle) -> (&'static str, &'static str, &'static str) {
     let font_style = if fs.contains(FontStyle::ITALIC) {
         "italic"

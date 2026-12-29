@@ -20,7 +20,7 @@
   border-radius: 0;
 }
 .kazari-block .frame.is-terminal pre {
-  background: var(--kz-terminal-bg);
+  background: var(--kz-terminal-bg, var(--kz-editor-bg));
 }
 .kazari-block pre code {
   display: block;

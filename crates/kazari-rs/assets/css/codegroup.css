@@ -16,7 +16,7 @@
 .kazari-block .kz-group-tabs button[role="tab"] {
   padding: var(--kz-group-tab-padding);
   background: var(--kz-group-tab-bg);
-  color: var(--kz-group-tab-fg);
+  color: var(--kz-group-tab-fg, var(--kz-editor-fg));
   border: none;
   border-bottom: 2px solid transparent;
   cursor: pointer;
@@ -49,8 +49,8 @@
   box-shadow: none;
 }
 
-/* Remove figure border-radius and shadow inside group */
+/* Remove the figure shadow inside a group. The radius stays, so the frame
+   background follows the rounded corners of the bar and the code. */
 .kazari-block .kz-group-panels .frame {
-  border-radius: 0;
   box-shadow: none;
 }

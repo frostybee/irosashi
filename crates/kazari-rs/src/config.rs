@@ -525,9 +525,6 @@ impl Config {
         }
 
         if let Some(opts) = block_opts {
-            if !opts.lang.is_empty() {
-                resolved.lang = opts.lang.clone();
-            }
             if !opts.title.is_empty() {
                 resolved.title = opts.title.clone();
             }
@@ -568,10 +565,13 @@ impl Config {
 
     pub fn resolve_language(&self, lang: &str) -> String {
         let lower = lang.to_lowercase();
-        if let Some(canonical) = self.language_aliases.get(&lower) {
-            return canonical.clone();
-        }
-        lower
+        let canonical = self.language_aliases.get(&lower).or_else(|| {
+            self.language_aliases
+                .iter()
+                .find(|(alias, _)| alias.to_lowercase() == lower)
+                .map(|(_, canonical)| canonical)
+        });
+        canonical.cloned().unwrap_or(lower)
     }
 
     pub fn warn(&self, msg: &str) {
@@ -590,9 +590,12 @@ fn matches_language_key(key: &str, lang: &str) -> bool {
 // YAML file config
 // ---------------------------------------------------------------------------
 
+/// The page themes. A key that is left out keeps the engine's theme, and an empty
+/// `dark` means a single theme.
 #[derive(Debug, Deserialize)]
 pub struct ThemesFile {
-    pub light: String,
+    #[serde(default)]
+    pub light: Option<String>,
     #[serde(default)]
     pub dark: Option<String>,
 }
@@ -759,8 +762,12 @@ impl FileConfig {
 
     pub fn apply(self, cfg: &mut Config) -> Result<(), Error> {
         if let Some(themes) = self.themes {
-            cfg.light_theme = themes.light;
-            cfg.dark_theme = themes.dark;
+            if let Some(light) = themes.light {
+                cfg.light_theme = light;
+            }
+            if let Some(dark) = themes.dark {
+                cfg.dark_theme = (!dark.is_empty()).then_some(dark);
+            }
         }
         if let Some(dm) = self.dark_mode {
             cfg.dark_mode = parse_dark_mode_file(&dm)?;
@@ -974,9 +981,9 @@ impl FileConfig {
             )));
         }
         if let Some(themes) = &self.themes
-            && themes.light.is_empty()
+            && themes.light.as_deref() == Some("")
         {
-            return Err(Error::Config("themes.light is required".into()));
+            return Err(Error::Config("themes.light must not be empty".into()));
         }
         if let Some(c) = &self.collapsible {
             if c.line_threshold == Some(0) {
@@ -1265,7 +1272,7 @@ languageAliases:
         let orig_copy = cfg.copy_button;
         fc.apply(&mut cfg).unwrap();
         assert_eq!(cfg.light_theme, "dracula");
-        assert!(cfg.dark_theme.is_none());
+        assert_eq!(cfg.dark_theme.as_deref(), Some("github-dark"));
         assert_eq!(cfg.copy_button, orig_copy);
     }
 
@@ -1669,5 +1676,22 @@ styleOverrides:
     fn file_config_themes_light_required() {
         let yaml = "themes:\n  light: \"\"\n";
         assert!(FileConfig::from_yaml(yaml).is_err());
+    }
+
+    #[test]
+    fn omitted_theme_keys_keep_the_default() {
+        for (yaml, light, dark) in [
+            ("themes:\n  light: nord\n", "nord", Some("github-dark")),
+            ("themes:\n  dark: nord\n", "github-light", Some("nord")),
+            ("themes:\n  light: nord\n  dark: \"\"\n", "nord", None),
+        ] {
+            let mut cfg = Config::default();
+            FileConfig::from_yaml(yaml)
+                .unwrap()
+                .apply(&mut cfg)
+                .unwrap();
+            assert_eq!(cfg.light_theme, light, "{yaml}");
+            assert_eq!(cfg.dark_theme.as_deref(), dark, "{yaml}");
+        }
     }
 }

@@ -10,6 +10,7 @@ use crate::diff;
 use crate::error::Error;
 use crate::frame;
 use crate::highlighter::Highlighter;
+use crate::lines;
 use crate::link;
 use crate::locale::{self, UIStrings};
 use crate::meta;
@@ -30,8 +31,10 @@ pub type ThemeCustomizer = Box<dyn Fn(&str, ThemeInfo) -> ThemeInfo + Send + Syn
 /// Rewrites the rendered HTML of a block; callbacks run in registration order.
 pub type PostRender = Box<dyn Fn(String, &BlockInfo) -> String + Send + Sync>;
 
-#[derive(Clone, Default)]
+#[derive(Clone)]
 struct OverrideEntry {
+    /// The override with the page's themes in place of the unknown ones.
+    themes: Themes,
     style: String,
     light: Option<ThemeInfo>,
     dark: Option<ThemeInfo>,
@@ -205,10 +208,18 @@ impl Kazari {
         themes
     }
 
-    fn apply_theme_override(&self, resolved: &mut ResolvedBlock) {
+    fn page_themes(&self) -> Themes {
+        Themes {
+            light: self.config.light_theme.clone(),
+            dark: self.config.dark_theme.clone(),
+        }
+    }
+
+    /// Sets the block's override colours and returns the themes to highlight it with.
+    fn apply_theme_override(&self, resolved: &mut ResolvedBlock) -> Themes {
         let themes = self.resolve_themes(&resolved.theme);
-        if themes.light == self.config.light_theme && themes.dark == self.config.dark_theme {
-            return;
+        if themes == self.page_themes() {
+            return themes;
         }
         let cached = self
             .overrides
@@ -219,7 +230,7 @@ impl Kazari {
         let entry = match cached {
             Some(entry) => entry,
             None => {
-                let entry = self.build_override_entry(&themes);
+                let entry = self.build_override_entry(themes);
                 self.overrides
                     .write()
                     .unwrap_or_else(|e| e.into_inner())
@@ -236,36 +247,49 @@ impl Kazari {
                 resolved.contrast_dark = entry.dark;
             }
         }
+        entry.themes
     }
 
-    fn build_override_entry(&self, themes: &Themes) -> OverrideEntry {
+    fn build_override_entry(&self, mut themes: Themes) -> OverrideEntry {
         let Ok(light) = self.extract_theme_info(&themes.light) else {
             self.config.warn(&format!(
                 "kazari: unknown theme {:?} in per-block override, keeping page colors",
                 themes.light
             ));
-            return OverrideEntry::default();
+            return OverrideEntry {
+                themes: self.page_themes(),
+                style: String::new(),
+                light: None,
+                dark: None,
+            };
         };
         let dark = match (&self.config.dark_theme, &themes.dark) {
-            (Some(_), Some(name)) => match self.extract_theme_info(name) {
+            (Some(page_dark), Some(name)) => match self.extract_theme_info(name) {
                 Ok(info) => Some(info),
                 Err(_) => {
                     self.config.warn(&format!(
                         "kazari: unknown theme {name:?} in per-block override, keeping page colors for dark mode"
                     ));
+                    themes.dark = Some(page_dark.clone());
                     None
                 }
             },
+            (None, Some(name)) if self.highlighter.theme_info(name).is_err() => {
+                self.config.warn(&format!(
+                    "kazari: unknown theme {name:?} in per-block override, ignoring it"
+                ));
+                themes.dark = None;
+                None
+            }
             _ => None,
         };
         let style = theme_css::block_override_style(&self.config, &light, dark.as_ref());
-        if style.is_empty() {
-            return OverrideEntry::default();
-        }
+        let usable = !style.is_empty();
         OverrideEntry {
+            themes,
             style,
-            light: Some(light),
-            dark,
+            light: usable.then_some(light),
+            dark: dark.filter(|_| usable),
         }
     }
 
@@ -374,14 +398,29 @@ impl Kazari {
         resolved: &mut ResolvedBlock,
         single_theme: bool,
     ) -> Result<Tokens, Error> {
-        let mut code = expand_tabs(code, self.config.tab_width);
+        let mut code = expand_tabs(&code.replace("\r\n", "\n"), self.config.tab_width);
+        resolved.start_line_number = resolved
+            .start_line_number
+            .min(usize::MAX.saturating_sub(code.len() + 1));
 
+        let code_lang = if resolved.lang == "diff" && !resolved.diff_lang.is_empty() {
+            &resolved.diff_lang
+        } else {
+            &resolved.lang
+        };
+        let mut titled_by_comment = false;
         if self.config.file_name_extraction
             && resolved.title.is_empty()
-            && let Some((title, modified)) = frame::extract_file_name(&code, &resolved.lang)
+            && let Some(file) = frame::extract_file_name(&code, code_lang)
         {
-            resolved.title = title;
-            code = modified;
+            resolved.title = file.title;
+            code = file.code;
+            titled_by_comment = true;
+            // Line numbers in the options count the lines as written. A block that sets
+            // its first line number uses the displayed numbers instead.
+            if resolved.start_line_number == 1 {
+                lines::skip_removed(resolved, &file.removed);
+            }
         }
 
         if resolved.with_output && self.config.output_panel {
@@ -392,8 +431,11 @@ impl Kazari {
         // removed lines.
         let (code, lang, copy_text) = if resolved.lang == "diff" && !resolved.diff_lang.is_empty() {
             let (stripped, markers) = diff::process_diff_block(&code);
-            let copy_text = diff::drop_deleted_lines(&stripped, &markers);
-            resolved.line_markers.extend(markers);
+            let copy_text = diff::new_code(&code, &stripped);
+            resolved.line_markers.extend(lines::displayed_markers(
+                markers,
+                resolved.start_line_number,
+            ));
             resolved.lang = self.config.resolve_language(&resolved.diff_lang);
             (stripped, resolved.lang.clone(), copy_text)
         } else {
@@ -401,20 +443,35 @@ impl Kazari {
             (code, resolved.lang.clone(), copy_text)
         };
 
-        resolved.raw_code =
-            if self.config.terminal_comment_stripping && resolved.frame == Frame::Terminal {
-                frame::strip_terminal_comments(&copy_text)
-            } else {
-                copy_text
-            };
+        if resolved.frame == Frame::Auto {
+            if titled_by_comment {
+                resolved.frame = Frame::Code;
+            } else if self.config.frame_detection {
+                resolved.frame = frame::detect_frame_type(&code, &lang, resolved.frame);
+            }
+        }
+
+        resolved.raw_code = copy_text;
+        if self.config.terminal_comment_stripping && resolved.frame == Frame::Terminal {
+            // A block of nothing but comments is meant to be copied as it is.
+            let commands = frame::strip_terminal_comments(&resolved.raw_code);
+            if !commands.trim().is_empty() {
+                resolved.raw_code = commands;
+            }
+        }
 
         let code = if self.config.notation_comments {
             let n = notation::process_notation(&code);
             for warning in &n.warnings {
                 self.config.warn(warning);
             }
-            resolved.line_markers.extend(n.line_markers);
-            resolved.focus_lines.extend(n.focus_lines);
+            let first = resolved.start_line_number;
+            resolved
+                .line_markers
+                .extend(lines::displayed_markers(n.line_markers, first));
+            resolved
+                .focus_lines
+                .extend(lines::displayed(&n.focus_lines, first));
             resolved.inline_markers.extend(n.inline_markers);
             let copy = notation::process_notation(&resolved.raw_code);
             resolved.raw_code = diff::drop_deleted_lines(&copy.code, &copy.line_markers);
@@ -432,20 +489,13 @@ impl Kazari {
             code
         };
 
-        if self.config.frame_detection {
-            resolved.frame = frame::detect_frame_type(&code, &lang, resolved.frame);
-        }
-
-        let mut themes = self.resolve_themes(&resolved.theme);
-        if single_theme {
-            themes.dark = None;
-        }
         if self.config.min_contrast > 0.0 {
             resolved.contrast_light = Some(self.light_info.clone());
             resolved.contrast_dark = self.dark_info.clone();
         }
-        if !resolved.theme.is_empty() {
-            self.apply_theme_override(resolved);
+        let mut themes = self.apply_theme_override(resolved);
+        if single_theme {
+            themes.dark = None;
         }
 
         let tokens = tokenize::tokenize(self.highlighter.as_ref(), &code, &lang, &themes)?;
@@ -454,22 +504,55 @@ impl Kazari {
                 .map(|i| tokens.line_text(i))
                 .collect::<Vec<_>>()
                 .join("\n");
+            let shown = (0..tokens.line_count()).map(|i| tokens.line_text(i));
+            for ((links, line), shown) in resolved.links.iter_mut().zip(code.split('\n')).zip(shown)
+            {
+                link::shift_for_stripped(links, line, shown);
+            }
         }
 
-        let collapse = collapsible::resolve_collapse(
-            tokens.line_count(),
-            resolved.collapse_spec.as_ref(),
+        lines::keep_existing(resolved, tokens.line_count());
+        self.resolve_collapse(&code, tokens.line_count(), resolved);
+
+        Ok(tokens)
+    }
+
+    /// Markers, focus lines and collapse ranges use the displayed line numbers, and so
+    /// does the renderer. `collapsible` counts lines from 1.
+    fn resolve_collapse(&self, code: &str, line_count: usize, resolved: &mut ResolvedBlock) {
+        let first = resolved.start_line_number;
+        let spec = resolved.collapse_spec.as_ref().map(|spec| CollapseSpec {
+            ranges: lines::counted_from_one(&spec.ranges, first),
+            ..spec.clone()
+        });
+        let markers: Vec<LineMarker> = resolved
+            .line_markers
+            .iter()
+            .map(|m| LineMarker {
+                lines: lines::counted_from_one(&m.lines, first),
+                ..m.clone()
+            })
+            .collect();
+        let mut collapse = collapsible::resolve_collapse(
+            line_count,
+            spec.as_ref(),
             self.config.collapsible.as_ref(),
-            &code,
-            &resolved.line_markers,
-            &resolved.focus_lines,
+            code,
+            &markers,
+            &lines::counted_from_one(&resolved.focus_lines, first),
         );
+        for segment in &mut collapse.preview_segments {
+            segment.start = lines::displayed_line(segment.start, first);
+            segment.end = lines::displayed_line(segment.end, first);
+        }
+        for range in &mut collapse.ranges {
+            range.start = lines::displayed_line(range.start, first);
+            range.end = lines::displayed_line(range.end, first);
+        }
         resolved.collapse_threshold = collapse.threshold;
         resolved.collapse_segments = collapse.preview_segments;
         resolved.collapse_beyond_cap = collapse.beyond_cap_count;
         resolved.collapse_ranges = collapse.ranges;
-
-        Ok(tokens)
     }
 
     /// Splits `code` at the first line equal to the output separator; the rest
@@ -1097,9 +1180,10 @@ mod tests {
             .warning_handler(move |m| sink.lock().unwrap().push(m.to_owned()))
             .build()
             .unwrap();
-        let err = kz.render_with_meta("x", "text theme=\"no-such-theme\"");
-        assert!(err.is_err(), "tokenizing with an unknown theme still fails");
-        let _ = kz.render_with_meta("x", "text theme=\"no-such-theme\"");
+        let html = kz
+            .render_with_meta("x", "text theme=\"no-such-theme\"")
+            .unwrap();
+        assert_eq!(html, kz.render_with_meta("x", "text").unwrap());
         let warnings = warnings.lock().unwrap();
         assert_eq!(warnings.len(), 1, "{warnings:?}");
         assert!(warnings[0].contains("unknown theme \"no-such-theme\""));
@@ -1109,8 +1193,10 @@ mod tests {
             .themes("github-light", Some("github-dark"))
             .build()
             .unwrap();
-        let html = kz2.render_with_meta("x", "text theme=\"dracula,no-such-theme\"");
-        assert!(html.is_err());
+        let html = kz2
+            .render_with_meta("x", "text theme=\"dracula,no-such-theme\"")
+            .unwrap();
+        assert!(html.contains("--kz-ovl-editor-bg:#282A36"), "{html}");
     }
 
     #[test]
@@ -2036,7 +2122,7 @@ mod tests {
             .render_with_meta(src, "python withOutput")
             .unwrap();
         assert!(!off.contains("kz-output"));
-        assert!(!test_engine().css().contains(".kz-output"));
+        assert!(!test_engine().css().contains(".kz-output-toggle"));
     }
 
     #[test]
@@ -2132,9 +2218,15 @@ mod tests {
         let html = kz
             .render_with_meta("ab @[cd](/x) ef", "text \"b cd e\"")
             .unwrap();
-        assert!(html.contains("<mark>b </mark>"), "{html}");
-        assert!(html.contains("<a class=\"kz-link\" href=\"/x\" target=\"_blank\" rel=\"noopener noreferrer\"><mark>cd</mark><svg class=\"kz-link-icon\""), "{html}");
-        assert!(html.contains("</a><mark> e</mark>"), "{html}");
+        assert!(
+            html.contains("<mark class=\"open-end\">b </mark>"),
+            "{html}"
+        );
+        assert!(html.contains("<a class=\"kz-link\" href=\"/x\" target=\"_blank\" rel=\"noopener noreferrer\"><mark class=\"open-start open-end\">cd</mark><svg class=\"kz-link-icon\""), "{html}");
+        assert!(
+            html.contains("</a><mark class=\"open-start\"> e</mark>"),
+            "{html}"
+        );
     }
 
     #[test]
@@ -2229,9 +2321,8 @@ mod tests {
             .unwrap();
         assert!(!off.contains("kz-collapse"), "{off}");
         let forced = kz.render_with_meta(&numbered(3), "text collapse").unwrap();
-        assert!(forced.contains("kz-collapse-bar"), "{forced}");
         assert!(
-            !forced.contains("kz-hidden"),
+            !forced.contains("kz-collapse") && !forced.contains("kz-hidden"),
             "everything fits the preview: {forced}"
         );
 

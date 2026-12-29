@@ -17,6 +17,7 @@ pub(crate) mod frame;
 pub(crate) mod hash;
 pub(crate) mod highlighter;
 pub(crate) mod js;
+pub(crate) mod lines;
 pub(crate) mod link;
 pub(crate) mod locale;
 #[cfg(feature = "markdown")]

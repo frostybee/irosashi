@@ -169,26 +169,29 @@ impl EngineArgs {
 
         let config_dir = config_path.as_deref().and_then(Path::parent);
         let mut light = DEFAULT_LIGHT_THEME.to_owned();
-        let mut dark = DEFAULT_DARK_THEME.to_owned();
+        let mut dark = Some(DEFAULT_DARK_THEME.to_owned());
         if let Some(themes) = file.as_ref().and_then(|f| f.themes.as_ref()) {
-            if !themes.light.is_empty() {
-                light = crate::themes::resolve_theme_value(&themes.light, config_dir);
+            if let Some(l) = &themes.light {
+                light = crate::themes::resolve_theme_value(l, config_dir);
             }
-            if let Some(d) = themes.dark.as_ref().filter(|d| !d.is_empty()) {
-                dark = crate::themes::resolve_theme_value(d, config_dir);
+            match themes.dark.as_deref() {
+                Some("") => dark = None,
+                Some(d) => dark = Some(crate::themes::resolve_theme_value(d, config_dir)),
+                None => {}
             }
         }
         if let Some(t) = &self.theme_light {
             light = t.clone();
         }
         if let Some(t) = &self.theme_dark {
-            dark = t.clone();
+            dark = Some(t.clone());
         }
-        crate::themes::load_theme_files(&backend, &light, &dark).map_err(Fail::new)?;
+        let dark_or_light = dark.as_deref().unwrap_or(&light);
+        crate::themes::load_theme_files(&backend, &light, dark_or_light).map_err(Fail::new)?;
         // syntect maps any name to one of its bundled themes, so only Irosashi's exact
         // name set is validated. Theme files loaded above are in that set.
         if backend.kind() == EngineKind::Irosashi {
-            crate::themes::validate_theme_names(&backend.themes(), &light, &dark)
+            crate::themes::validate_theme_names(&backend.themes(), &light, dark_or_light)
                 .map_err(Fail::new)?;
         }
 
@@ -208,7 +211,7 @@ impl EngineArgs {
         configure(&mut config);
         let kazari = Kazari::builder(backend.into_highlighter())
             .config(config)
-            .themes(&light, Some(&dark))
+            .themes(&light, dark.as_deref())
             .warning_handler(|msg| eprintln!("{msg}"))
             .build()
             .map_err(|e| Fail::new(e.to_string()))?;
@@ -338,7 +341,7 @@ mod tests {
         .unwrap();
         let l = load_file_config(None, tmp.path()).ok().flatten().unwrap();
         assert_eq!(l.path, tmp.path().join("kazari.config.yml"));
-        assert_eq!(l.file.themes.unwrap().light, "nord");
+        assert_eq!(l.file.themes.unwrap().light.as_deref(), Some("nord"));
     }
 
     #[test]

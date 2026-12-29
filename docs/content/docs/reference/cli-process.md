@@ -91,6 +91,10 @@ To leave a block untouched, add `data-kazari="ignore"` to its root element:
 <pre data-kazari="ignore"><code class="language-go">// left as-is</code></pre>
 ```
 
+## Text around the code
+
+Page text inside a recognized shape that is not code, such as a caption or a paragraph between two blocks, stays on the page: only the element that holds the code is replaced. A `pre` that mixes text with inline `code` elements is left untouched.
+
 ## Skipped and suppressed blocks
 
 Blocks are skipped (left untouched) when:
@@ -162,6 +166,10 @@ kazari process ./book
 ```
 
 mdBook emits plain `pre > code.language-x` blocks. Its built-in highlight.js styling is replaced by Kazari's.
+
+Lines that mdBook hides (`# ` lines in Rust blocks, and lines with a `hidelines` prefix in other languages) stay hidden: each run of hidden lines becomes a collapsed section that the reader can expand, as with [`collapse={...}`](/docs/reference/meta-string-syntax). The copy button copies the hidden lines too.
+
+The processor replaces the whole block, so the playground run button that mdBook adds to Rust blocks is not in the processed page.
 
 ### Sphinx
 

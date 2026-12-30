@@ -49,8 +49,12 @@ fn initially_collapsed(cfg: &Config) -> bool {
     cfg.collapsible.as_ref().is_none_or(|c| c.default_collapsed)
 }
 
-/// In auto mode the bar appears only where it carries a title or terminal dots.
+/// In auto mode the bar appears only where it carries a title or terminal dots. The bar is
+/// part of the frame, so `frame=none` never has one.
 fn shows_title_bar(resolved: &ResolvedBlock) -> bool {
+    if resolved.frame == Frame::None {
+        return false;
+    }
     match resolved.title_bar {
         TitleBarMode::Always => true,
         TitleBarMode::Never => false,
@@ -272,16 +276,16 @@ pub fn render_block(
     sb.push_str(">\n");
 
     match resolved.frame {
-        Frame::None => render_no_frame(&mut sb, tokens, resolved, cfg, strings),
         Frame::Terminal => render_terminal_frame(&mut sb, tokens, resolved, cfg, strings),
-        _ => render_framed_block(&mut sb, tokens, resolved, cfg, strings),
+        _ => render_editor_block(&mut sb, tokens, resolved, cfg, strings),
     }
 
     sb.push_str("</div>");
     sb
 }
 
-fn render_framed_block(
+/// Also draws `frame=none` blocks, whose class takes the frame away.
+fn render_editor_block(
     sb: &mut String,
     tokens: &Tokens,
     resolved: &ResolvedBlock,
@@ -308,9 +312,14 @@ fn open_figure(sb: &mut String, base_class: &str, resolved: &ResolvedBlock) {
     } else {
         " kz-no-bar"
     };
+    let frame = if resolved.frame == Frame::None {
+        " kz-no-frame"
+    } else {
+        ""
+    };
     write!(
         sb,
-        "<figure class=\"{base_class}{title}{bar}\" data-lang=\"{}\">",
+        "<figure class=\"{base_class}{title}{bar}{frame}\" data-lang=\"{}\">",
         escape_attr(&resolved.lang)
     )
     .unwrap();
@@ -405,20 +414,6 @@ fn render_terminal_frame(
     render_output_panel(sb, resolved, strings);
 
     sb.push_str("</figure>\n");
-}
-
-fn render_no_frame(
-    sb: &mut String,
-    tokens: &Tokens,
-    resolved: &ResolvedBlock,
-    cfg: &Config,
-    strings: &UIStrings,
-) {
-    render_code_area(sb, tokens, resolved, cfg, strings);
-    render_output_panel(sb, resolved, strings);
-    if cfg.copy_button {
-        render_copy_button(sb, &resolved.raw_code, strings);
-    }
 }
 
 fn render_output_panel(sb: &mut String, resolved: &ResolvedBlock, strings: &UIStrings) {

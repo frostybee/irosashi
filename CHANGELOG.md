@@ -76,6 +76,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`frame=none` hides only the frame** (`kazari-rs`): these blocks now keep the language badge,
+  the title and every toolbar button, and follow `toolbarButtons` like other blocks. The title
+  bar, dots, border and shadow stay hidden. Existing `frame=none` blocks become one row taller, and
+  their HTML now has a `<figure class="frame kz-no-bar kz-no-frame">`. A file name comment that
+  became the title was not shown anywhere on these blocks before. To show only the code, turn off
+  `languageBadge` and the button options.
 - **Quieter code blocks by default** (`kazari-rs`): existing sites look different after an upgrade.
   Editor blocks without a title have no title bar, the copy button is at the far right, and the
   other buttons appear on hover. For the earlier look, set `titleBar: always` and

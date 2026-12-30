@@ -302,7 +302,12 @@ mod tests {
     #[test]
     fn title_bar_and_hover_rules_always_ship() {
         let css = generate(&plain(), &light(), None);
-        for want in [".kz-no-bar", ".kz-hover-buttons", ".kz-toolbar-more"] {
+        for want in [
+            ".kz-no-bar",
+            ".kz-no-frame",
+            ".kz-hover-buttons",
+            ".kz-toolbar-more",
+        ] {
             assert!(css.contains(want), "{want}");
         }
     }

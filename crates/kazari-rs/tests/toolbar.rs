@@ -54,9 +54,43 @@ fn title_bar_modes() {
     };
     let html = builder().build().unwrap().render("x", &options).unwrap();
     assert!(!html.contains("kz-no-bar"), "{html}");
+}
 
-    let html = render(builder().title_bar(Never), "x", "go frame=none");
-    assert!(!html.contains("kz-no-bar") && !html.contains("kz-toolbar\""));
+#[test]
+fn no_frame_keeps_the_label_title_and_buttons() {
+    use TitleBarMode::{Always, Auto, Never};
+    for mode in [Always, Auto, Never] {
+        let html = render(
+            builder().title_bar(mode),
+            "x",
+            "bash title=\"a.sh\" frame=none",
+        );
+        for want in [
+            "<figure class=\"frame has-title kz-no-bar kz-no-frame\" data-lang=\"bash\">",
+            "class=\"kz-lang\"",
+            "<span class=\"kz-title\">a.sh</span>",
+            "kz-wrap-btn",
+            "kz-fs-btn",
+            "kz-copy-btn",
+        ] {
+            assert!(html.contains(want), "{mode:?} {want}: {html}");
+        }
+        assert!(!html.contains("kz-terminal"), "{mode:?}: {html}");
+    }
+
+    let html = render(builder(), "// main.go\nx", "go frame=none");
+    assert!(
+        html.contains("<span class=\"kz-title\">main.go</span>"),
+        "{html}"
+    );
+    let html = render(builder(), "x", "frame=none");
+    assert!(html.contains("kz-toolbar-float"), "{html}");
+    let html = render(builder().title_bar(Never), "x", "go");
+    assert!(!html.contains("kz-no-frame"), "{html}");
+
+    let collapsible = builder().collapsible(CollapsibleConfig::default());
+    let html = render(collapsible, &"x\n".repeat(30), "go frame=none");
+    assert!(html.contains("kz-collapse-toggle"), "{html}");
 }
 
 #[test]
@@ -133,7 +167,7 @@ fn unknown_config_values_are_errors() {
 }
 
 #[test]
-fn line_numbers_button_needs_line_numbers_and_a_frame() {
+fn line_numbers_button_needs_line_numbers() {
     for (enabled, meta, button) in [
         (true, "go showLineNumbers", true),
         (true, "go showLineNumbers frame=terminal", true),
@@ -141,7 +175,7 @@ fn line_numbers_button_needs_line_numbers_and_a_frame() {
         (false, "go showLineNumbers frame=terminal", false),
         (true, "go", false),
         (true, "go frame=terminal", false),
-        (true, "go showLineNumbers frame=none", false),
+        (true, "go showLineNumbers frame=none", true),
     ] {
         let html = render(builder().line_numbers_button(enabled), "x", meta);
         assert_eq!(

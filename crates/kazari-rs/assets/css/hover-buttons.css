@@ -38,7 +38,3 @@
     opacity: 1;
   }
 }
-/* Blocks without a frame have only the copy button. */
-.kazari-block.kz-hover-buttons:not(:has(.frame)) .kz-copy-btn {
-  opacity: 1;
-}

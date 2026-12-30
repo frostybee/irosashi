@@ -62,6 +62,9 @@ fn engine(light: &str, dark: &str, min_contrast: f64) -> Result<Kazari, Error> {
     Kazari::builder(hl)
         .themes(light, Some(dark))
         .min_contrast(min_contrast)
+        .language_badge(false)
+        .wrap_button(false)
+        .fullscreen_button(false)
         .build()
 }
 

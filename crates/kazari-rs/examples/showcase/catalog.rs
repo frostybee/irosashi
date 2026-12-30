@@ -1022,7 +1022,7 @@ const DESCRIPTIONS: &[(&str, &str)] = &[
     ),
     (
         "no-frame",
-        "Removes the surrounding window chrome while preserving syntax highlighting and code structure.",
+        "Removes the surrounding window chrome and keeps the language badge and the buttons.",
     ),
     (
         "line-numbers",

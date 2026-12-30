@@ -36,8 +36,7 @@
 /* The last button sits at the edge of the block, where a centered tooltip can
    reach past the page and make it scroll sideways, even while hidden. */
 .kazari-block .kz-toolbar-right > [data-tooltip]:last-of-type::after,
-.kazari-block .kz-terminal-actions > [data-tooltip]:last-of-type::after,
-.kazari-block:not(:has(.frame)) .kz-copy-btn::after {
+.kazari-block .kz-terminal-actions > [data-tooltip]:last-of-type::after {
   left: auto;
   right: 0;
   transform: none;

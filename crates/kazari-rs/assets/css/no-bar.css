@@ -1,4 +1,4 @@
-/* Title bar hidden by titleBar: auto or never. The label row keeps its place
+/* Title bar hidden by titleBar: auto or never, or by frame=none. The label row keeps its place
    and shares the code background, so the block reads as one surface. */
 .kazari-block .kz-no-bar .kz-toolbar,
 .kazari-block .kz-no-bar .kz-terminal-header {
@@ -35,6 +35,10 @@
   padding-inline: 0.25rem 0.5rem;
   background: var(--kz-editor-bg);
 }
+/* Every button turned off: no strip to draw. */
+.kazari-block .kz-no-bar .kz-toolbar-float .kz-toolbar-right:empty {
+  display: none;
+}
 /* In hover mode the strip covers only the copy button until the others show. */
 .kazari-block.kz-hover-buttons .kz-no-bar .kz-toolbar-float .kz-toolbar-right {
   padding-inline-start: 0;
@@ -50,4 +54,15 @@
 .kazari-block .kz-no-bar .kz-toolbar-float + .kz-collapse-content pre {
   border-start-start-radius: var(--kz-radius);
   border-start-end-radius: var(--kz-radius);
+}
+/* frame=none also drops the shadow and the border. The extra class outranks
+   the shadow that fullscreen adds. */
+.kazari-block .frame.kz-no-bar.kz-no-frame {
+  border: none;
+  box-shadow: none;
+}
+@media print {
+  .kazari-block .kz-no-frame .kz-toolbar-right {
+    display: none;
+  }
 }

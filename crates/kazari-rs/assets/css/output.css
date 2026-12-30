@@ -1,8 +1,3 @@
-/* A block without a frame has no backdrop for its translucent output panel. */
-.kazari-block:has(> .kz-output) {
-    background: var(--kz-editor-bg);
-    border-radius: var(--kz-radius) var(--kz-radius) 0 0;
-}
 .kazari-block .kz-output {
     background: var(--kz-output-bg, var(--kz-editor-bg));
     color: var(--kz-output-fg, var(--kz-editor-fg));

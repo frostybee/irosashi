@@ -42,10 +42,6 @@
 .kazari-block .kz-collapse-bar:has(~ .kz-output) {
     border-radius: 0;
 }
-.kazari-block > .kz-collapse-content > pre {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-}
 
 /* While closed, the bar takes no space, so the button sits over the faded
    lines. Clicks beside the button still reach the code. */

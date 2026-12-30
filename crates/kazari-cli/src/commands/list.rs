@@ -32,15 +32,21 @@ impl ListArgs {
 }
 
 pub fn run_themes(args: ListArgs) -> Result<u8, Fail> {
+    let mut names = String::new();
     for name in args.backend()?.themes() {
-        println!("{name}");
+        names.push_str(&name);
+        names.push('\n');
     }
+    super::print(&names)?;
     Ok(0)
 }
 
 pub fn run_languages(args: ListArgs) -> Result<u8, Fail> {
+    let mut names = String::new();
     for name in args.backend()?.languages() {
-        println!("{name}");
+        names.push_str(&name);
+        names.push('\n');
     }
+    super::print(&names)?;
     Ok(0)
 }

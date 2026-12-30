@@ -86,15 +86,16 @@ pub fn run(args: ProcessArgs) -> Result<u8, Fail> {
         }
     }
 
+    let mut report = String::new();
     if args.check {
         for a in &result.assets {
             if a.action != AssetAction::Unchanged {
-                println!("{}", a.path.display());
+                report.push_str(&format!("{}\n", a.path.display()));
             }
         }
         for f in &result.files {
             if f.changed {
-                println!("{}", f.path.display());
+                report.push_str(&format!("{}\n", f.path.display()));
             }
         }
     }
@@ -104,12 +105,13 @@ pub fn run(args: ProcessArgs) -> Result<u8, Fail> {
         rewritten += f.blocks_rewritten;
         skipped += f.blocks_skipped.len();
     }
-    println!(
-        "{} files, {rewritten} blocks upgraded, {skipped} skipped, {} suppressed, {} changed",
+    report.push_str(&format!(
+        "{} files, {rewritten} blocks upgraded, {skipped} skipped, {} suppressed, {} changed\n",
         result.files.len(),
         result.suppressed,
         result.changed_count
-    );
+    ));
+    super::print(&report)?;
 
     Ok(if failed {
         2

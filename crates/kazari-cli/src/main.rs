@@ -84,8 +84,7 @@ fn main() -> ExitCode {
         Command::Themes(args) => commands::list::run_themes(args),
         Command::Languages(args) => commands::list::run_languages(args),
         Command::Version => {
-            println!("kazari {}", env!("CARGO_PKG_VERSION"));
-            Ok(0)
+            commands::print(concat!("kazari ", env!("CARGO_PKG_VERSION"), "\n")).map(|()| 0)
         }
     };
     match result {

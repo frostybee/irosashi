@@ -5,7 +5,7 @@ pub mod process;
 pub mod render;
 pub mod typst;
 
-use std::io::Read;
+use std::io::{ErrorKind, Read, Write};
 use std::path::Path;
 
 use crate::Fail;
@@ -20,6 +20,21 @@ pub fn read_input(path: &Path) -> Result<String, Fail> {
         return Ok(s);
     }
     std::fs::read_to_string(path).map_err(|e| Fail::new(format!("reading {}: {e}", path.display())))
+}
+
+/// Writes a command's output to stdout. A reader that stops early, as `head` does, is not an
+/// error, while `print!` panics on it.
+pub fn print(text: &str) -> Result<(), Fail> {
+    let mut stdout = std::io::stdout().lock();
+    match stdout
+        .write_all(text.as_bytes())
+        .and_then(|()| stdout.flush())
+    {
+        Err(e) if e.kind() != ErrorKind::BrokenPipe => {
+            Err(Fail::new(format!("writing output: {e}")))
+        }
+        _ => Ok(()),
+    }
 }
 
 /// Wraps rendered fragments in a standalone page with the assets inlined.

@@ -67,6 +67,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   same wrapper, and text next to a `<code>` inside a `<pre>` were deleted. On pages without
   `<head>` and `<body>` the stylesheet link goes after the doctype, so browsers stay out of quirks
   mode.
+- **`kazari` no longer crashes when its output is cut short** (`kazari-cli`): a command piped to a
+  program that stops reading early, such as `kazari languages | head -1`, ended with a Rust panic
+  and exit status 101. It now keeps its normal exit status. Any other failure to write the output,
+  such as a full disk, is reported as an error with exit status 2.
 - **Docs:** the engine table listed mdBook as a site that renders with syntect. mdBook
   highlights with highlight.js in the browser.
 

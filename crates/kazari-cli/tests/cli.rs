@@ -24,12 +24,15 @@ fn run_in(dir: Option<&std::path::Path>, args: &[&str], stdin: Option<&str>) -> 
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child
+    let sent = child
         .stdin
         .take()
         .unwrap()
-        .write_all(stdin.unwrap_or("").as_bytes())
-        .unwrap();
+        .write_all(stdin.unwrap_or("").as_bytes());
+    // A command that rejects its flags exits without reading stdin.
+    if let Err(e) = sent {
+        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "{e}");
+    }
     let out = child.wait_with_output().unwrap();
     Output {
         code: out.status.code().unwrap_or(-1),
@@ -272,6 +275,39 @@ fn process_reads_config_from_the_target_dir() {
     );
     assert_eq!(o.code, 2);
     assert!(o.stderr.starts_with("kazari: config "), "{}", o.stderr);
+}
+
+#[test]
+fn a_reader_that_stops_early_is_not_an_error() {
+    let tmp = site(&[("index.html", PLAIN_PAGE), ("main.rs", "fn main() {}\n")]);
+    let source = tmp.path().join("main.rs");
+    let (dir, source) = (tmp.path().to_str().unwrap(), source.to_str().unwrap());
+    for (args, code) in [
+        (vec!["version"], 0),
+        (vec!["css"], 0),
+        (vec!["js"], 0),
+        (vec!["themes"], 0),
+        (vec!["languages"], 0),
+        (vec!["render", source], 0),
+        (vec!["render", source, "--page"], 0),
+        (vec!["markdown", source], 0),
+        (vec!["typst", source], 0),
+        (vec!["process", "--check", dir], 1),
+        (vec!["process", dir], 0),
+    ] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_kazari"))
+            .args(&args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        drop(child.stdout.take());
+        let out = child.wait_with_output().unwrap();
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(code), "{args:?}: {stderr}");
+        assert!(stderr.is_empty(), "{args:?}: {stderr}");
+    }
 }
 
 #[test]

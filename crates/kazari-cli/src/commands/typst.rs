@@ -84,8 +84,8 @@ pub fn run(args: TypstArgs) -> Result<u8, Fail> {
     })?;
     let block = engine.kazari.render_with_meta_typst(&code, &meta)?;
     if !args.no_preamble {
-        println!("{}", kazari_rs::typst_preamble());
+        super::print(&format!("{}\n", kazari_rs::typst_preamble()))?;
     }
-    println!("{block}");
+    super::print(&format!("{block}\n"))?;
     Ok(0)
 }

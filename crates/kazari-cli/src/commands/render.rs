@@ -68,12 +68,14 @@ pub fn run(args: RenderArgs) -> Result<u8, Fail> {
             .and_then(|n| n.to_str())
             .filter(|n| *n != "-")
             .unwrap_or("kazari");
-        print!(
-            "{}",
-            super::standalone_page(title, &engine.kazari.css(), &engine.kazari.js(), &html)
-        );
+        super::print(&super::standalone_page(
+            title,
+            &engine.kazari.css(),
+            &engine.kazari.js(),
+            &html,
+        ))?;
     } else {
-        println!("{html}");
+        super::print(&format!("{html}\n"))?;
     }
     Ok(0)
 }

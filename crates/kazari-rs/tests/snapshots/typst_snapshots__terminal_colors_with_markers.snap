@@ -1,0 +1,9 @@
+---
+source: crates/kazari-rs/tests/typst_snapshots.rs
+expression: "render(\"\\x1b[37mwhite\\x1b[0m \\x1b[41;31mred\\x1b[0m \\x1b[38;5;16mblack\\nplain\\n\\x1b[93mbright\",\n\"ansi {1} ins={3}\")"
+---
+#code-block(lang: "ansi", fg: rgb("#24292e"), bg: rgb("#fff"), mode: "light", lines: 3)[
+#code-line(mark: "mark")[#text(fill: rgb("#e5e5e5"))[`white`]` `#highlight(fill: rgb("#cd3131"))[#text(fill: rgb("#cd3131"))[`red`]]` `#text(fill: rgb("#000000"))[`black`]]
+#code-line[#text(fill: rgb("#000000"))[`plain`]]
+#code-line(mark: "ins")[#text(fill: rgb("#f5f543"))[`bright`]]
+]

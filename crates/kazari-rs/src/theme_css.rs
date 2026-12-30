@@ -27,8 +27,6 @@ const DEL_SIGN_COLOR: &str = "rgba(248,81,73,0.8)";
 /// The default opacity of the line numbers on marked lines.
 const LINE_NUMBER_HIGHLIGHT_OPACITY: f64 = 0.9;
 
-/// The `--kz-ansi-*` variables an ANSI block's standard colours resolve through,
-/// in SGR order (30 to 37, then 90 to 97). The defaults are the Tango palette.
 /// The 16 standard colours as VS Code's terminal draws them, the values an `ansi`
 /// block's tokens carry; index-aligned with `ANSI_PALETTE`.
 pub(crate) const ANSI_STANDARD_COLORS: [&str; 16] = [
@@ -36,6 +34,9 @@ pub(crate) const ANSI_STANDARD_COLORS: [&str; 16] = [
     "#666666", "#f14c4c", "#23d18b", "#f5f543", "#3b8eea", "#d670d6", "#29b8db", "#e5e5e5",
 ];
 
+/// The `--kz-ansi-*` variables an ANSI block's standard colours resolve through,
+/// in SGR order (30 to 37, then 90 to 97), and the Tango colours they stand for.
+/// Tokens write these colours as `var()` fallbacks; the stylesheet does not set them.
 pub(crate) const ANSI_PALETTE: [(&str, &str); 16] = [
     ("black", "#000000"),
     ("red", "#cc0000"),
@@ -592,7 +593,7 @@ fn build_static_vars(cfg: &Config) -> Vec<Var> {
         nv("--kz-inline-ins-border", "rgba(46,160,67,0.5)"),
         nv("--kz-inline-del-bg", "rgba(248,81,73,0.2)"),
         nv("--kz-inline-del-border", "rgba(248,81,73,0.5)"),
-        nv("--kz-focus-dimmed-opacity", "0.35"),
+        nv("--kz-focus-dimmed-opacity", "0.7"),
         nv("--kz-focus-ring", "rgb(59,130,246)"),
         nv("--kz-toolbar-padding", "0.125rem 1rem"),
         nv("--kz-terminal-header-padding", "0.125rem 1rem"),
@@ -600,9 +601,9 @@ fn build_static_vars(cfg: &Config) -> Vec<Var> {
         nv("--kz-lang-font-weight", "500"),
         nv("--kz-separator-color", "rgba(161, 161, 170, 0.3)"),
         nv("--kz-copy-radius", "0.375rem"),
-        nv("--kz-copy-success-bg", "rgba(34, 197, 94, 0.9)"),
+        nv("--kz-copy-success-bg", "#15803d"),
         nv("--kz-copy-success-fg", "#ffffff"),
-        nv("--kz-copy-success-border", "rgba(34, 197, 94, 0.8)"),
+        nv("--kz-copy-success-border", "#15803d"),
         nv("--kz-tooltip-bg", "rgba(30,30,30,0.92)"),
         nv("--kz-tooltip-fg", "#ffffff"),
         nv("--kz-tooltip-font-size", "0.75rem"),
@@ -664,12 +665,6 @@ fn build_static_vars(cfg: &Config) -> Vec<Var> {
     if cfg.fullscreen_button {
         vars.push(nv("--kz-fs-font-scale", "1"));
     }
-
-    vars.extend(
-        ANSI_PALETTE
-            .iter()
-            .map(|(name, value)| nv(format!("--kz-ansi-{name}"), *value)),
-    );
 
     if cfg.code_groups {
         vars.extend([
@@ -838,7 +833,7 @@ mod tests {
     }
 
     #[test]
-    fn ansi_palette_is_always_emitted() {
+    fn ansi_colors_are_left_to_the_site() {
         let cfg = Config {
             dark_theme: None,
             ..Default::default()
@@ -849,9 +844,8 @@ mod tests {
             ..Default::default()
         };
         let css = generate_vars(&cfg, &light, None);
-        assert!(css.contains("  --kz-ansi-red: #cc0000;\n"));
-        assert!(css.contains("  --kz-ansi-bright-white: #eeeeec;\n"));
-        assert_eq!(css.matches("--kz-ansi-").count(), 16);
+        // A default would win over the corrected colour that each token falls back to.
+        assert!(!css.contains("--kz-ansi-"));
     }
 
     #[test]

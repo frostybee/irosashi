@@ -28,6 +28,7 @@ static COLLAPSIBLE: &str = include_str!("../assets/css/collapsible.css");
 static FILE_ICONS: &str = include_str!("../assets/css/file-icons.css");
 static LANG_ICONS: &str = include_str!("../assets/css/lang-icons.css");
 static CODEGROUP: &str = include_str!("../assets/css/codegroup.css");
+static FORCED_COLORS: &str = include_str!("../assets/css/forced-colors.css");
 static HOVER_BUTTONS: &str = include_str!("../assets/css/hover-buttons.css");
 
 fn write_theme_css(sb: &mut String, cfg: &Config, light: &ThemeInfo, dark: Option<&ThemeInfo>) {
@@ -102,6 +103,8 @@ pub fn generate(cfg: &Config, light: &ThemeInfo, dark: Option<&ThemeInfo>) -> St
     // Never gated: the rules are keyed to a class that only hover engines write, so a
     // page that mixes engines stays styled.
     sb.push_str(HOVER_BUTTONS);
+    // Last, so that it wins over the rules above.
+    sb.push_str(FORCED_COLORS);
 
     finalize(sb, cfg)
 }

@@ -71,11 +71,13 @@ Inline markers highlight text spans within a line. Bare quoted strings at any po
 | `add="text"` | ins | Alias for `ins="text"` | `add="added"` |
 | `rem="text"` | del | Alias for `del="text"` | `rem="removed"` |
 
+In HTML output, inserted text is underlined and deleted text is struck through.
+
 Use `\/` to escape literal slashes inside regex patterns: `/\/path\//` matches `/path/`.
 
 ## Focus
 
-Focus dims every line outside the specified ranges. The focused lines keep full opacity.
+Focus dims every line outside the specified ranges. The focused lines keep full opacity. In HTML output, the whole block shows at full opacity while it is hovered or has keyboard focus.
 
 | Token | Description | Example |
 |-------|-------------|---------|

@@ -60,3 +60,12 @@
 .kazari-block .kz-group-panels .kz-no-bar .kz-toolbar-float + .kz-collapse-content pre {
   border-radius: 0;
 }
+/* Windows high contrast shows transparent borders, so every tab looked selected. */
+@media (forced-colors: active) {
+  .kazari-block .kz-group-tabs button[role="tab"] {
+    border-bottom-color: Canvas;
+  }
+  .kazari-block .kz-group-tabs button[role="tab"][aria-selected="true"] {
+    border-bottom-color: Highlight;
+  }
+}

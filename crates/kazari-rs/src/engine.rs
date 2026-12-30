@@ -1410,19 +1410,19 @@ mod tests {
                 "ansi",
             )
             .unwrap();
-        assert!(html.contains("--sl:var(--kz-ansi-red);"), "{html}");
-        assert!(html.contains("--sd:var(--kz-ansi-red)"));
-        assert!(html.contains("--sl:var(--kz-ansi-bright-red)"));
-        assert!(html.contains("--slbg:var(--kz-ansi-green)"));
-        assert!(html.contains("--sdbg:var(--kz-ansi-green)"));
+        assert!(html.contains("--sl:var(--kz-ansi-red,#cc0000);"), "{html}");
+        assert!(html.contains("--sd:var(--kz-ansi-red,#cc0000)"));
+        assert!(html.contains("--sl:var(--kz-ansi-bright-red,#ef2929)"));
+        assert!(html.contains("--slbg:var(--kz-ansi-green,#4e9a06)"));
+        assert!(html.contains("--sdbg:var(--kz-ansi-green,#4e9a06)"));
         assert!(html.contains("--sl:#ff0000"), "256-colour cube stays hex");
         assert!(
-            html.contains("--sl:var(--kz-ansi-white)"),
+            html.contains("--sl:var(--kz-ansi-white,#d3d7cf)"),
             "bright white shares white"
         );
         assert!(!html.contains("--sl:#cd3131"));
-        assert!(kz.css().contains("--kz-ansi-red: #cc0000;"));
-        assert!(kz.theme_css().contains("--kz-ansi-bright-red: #ef2929;"));
+        assert!(!kz.css().contains("--kz-ansi-"));
+        assert!(!kz.theme_css().contains("--kz-ansi-"));
 
         let text = kz.render_with_meta("plain", "text").unwrap();
         assert!(!text.contains("--kz-ansi-"));
@@ -1430,7 +1430,7 @@ mod tests {
         let contrast = contrast_engine(Some("github-dark"))
             .render_with_meta("\x1b[31mred", "ansi")
             .unwrap();
-        assert!(contrast.contains("--sl:var(--kz-ansi-red)"));
+        assert!(contrast.contains("--sl:var(--kz-ansi-red,#cc0000)"));
     }
 
     #[test]
@@ -1870,9 +1870,131 @@ mod tests {
         let html = kz
             .render_with_meta("\x1b[31mred\x1b[0m plain", "ansi")
             .unwrap();
-        assert!(html.contains("--sl:var(--kz-ansi-red)"));
+        assert!(html.contains("--sl:var(--kz-ansi-red,#cc0000)"));
         assert!(html.contains(">red</span>"));
         assert!(!html.contains('\x1b'));
+    }
+
+    /// Every pair of text colour and background in the light (`l`) or dark (`d`) theme.
+    fn ansi_pairs(html: &str, theme: char, editor_bg: &str) -> Vec<(String, String)> {
+        let value = |style: &str, var: &str| {
+            style.split(';').find_map(|part| {
+                let hex = part.strip_prefix(var)?;
+                Some(hex[hex.find('#')?..].trim_end_matches(')').to_owned())
+            })
+        };
+        html.split("style=\"")
+            .skip(1)
+            .filter_map(|rest| {
+                let style = &rest[..rest.find('"')?];
+                let fg = value(style, &format!("--s{theme}:"))?;
+                let bg = value(style, &format!("--s{theme}bg:"));
+                Some((fg, bg.unwrap_or_else(|| editor_bg.to_owned())))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn ansi_text_is_readable_on_its_own_background() {
+        let mut code = String::new();
+        for i in 0..8 {
+            code += &format!("\x1b[3{i}mnamed\x1b[0m \x1b[9{i}mbright\x1b[0m ");
+            code += &format!("\x1b[4{i}mplain\x1b[0m \x1b[3{i};4{i}msame\x1b[0m ");
+        }
+        code += "\x1b[38;5;16mcube\x1b[0m \x1b[48;5;16mcube\x1b[0m ";
+        code += "\x1b[38;2;250;250;250;48;2;255;255;255mtrue\x1b[0m";
+        let html = contrast_engine(Some("github-dark"))
+            .render_with_meta(&code, "ansi")
+            .unwrap();
+        for (theme, editor_bg) in [('l', "#ffffff"), ('d', "#24292e")] {
+            let pairs = ansi_pairs(&html, theme, editor_bg);
+            assert!(pairs.len() >= 32, "{}: {html}", pairs.len());
+            for (fg, bg) in pairs {
+                let ratio = crate::color::visible_contrast(&fg, 1.0, &[&bg]);
+                assert!(ratio >= 5.5, "{theme}: {fg} on {bg} has {ratio:.2}");
+            }
+        }
+        assert!(html.contains("--sl:var(--kz-ansi-white,#"));
+    }
+
+    #[test]
+    fn marked_lines_name_the_start_of_each_run() {
+        let words = |kz: &Kazari, meta: &str| -> Vec<String> {
+            let html = kz.render_with_meta("a\nb\nc\nd\ne\nf", meta).unwrap();
+            html.split("<div class=\"kz-line")
+                .skip(1)
+                .map(|line| {
+                    let tag = &line[..line.find('>').unwrap()];
+                    tag.split("data-kz-mark=\"")
+                        .nth(1)
+                        .map_or_else(String::new, |w| w.trim_end_matches('"').to_owned())
+                })
+                .collect()
+        };
+        let kz = test_engine();
+        for (meta, want) in [
+            (
+                "text {1-2,4}",
+                ["Highlighted", "", "", "Highlighted", "", ""],
+            ),
+            (
+                "text ins={1-2} del={3-4}",
+                ["Added", "", "Removed", "", "", ""],
+            ),
+            (
+                "text ins={1-2} ins={\"New\":3-4}",
+                ["Added", "", "Added", "", "", ""],
+            ),
+            (
+                "text startLineNumber=0 {0-1}",
+                ["Highlighted", "", "", "", "", ""],
+            ),
+            ("text", ["", "", "", "", "", ""]),
+        ] {
+            assert_eq!(words(&kz, meta), want, "{meta}");
+        }
+    }
+
+    #[test]
+    fn error_and_warning_lines_have_their_own_words() {
+        let kz = Kazari::builder(irosashi::Highlighter::new().unwrap())
+            .notation_comments(true)
+            .locale("fr-FR")
+            .build()
+            .unwrap();
+        let code = "x = 1 // [!code error]\ny = 2 // [!code warning]\nz = 3";
+        let html = kz.render_with_meta(code, "javascript").unwrap();
+        assert!(html.contains("data-kz-mark=\"Erreur\""), "{html}");
+        assert!(html.contains("data-kz-mark=\"Avertissement\""), "{html}");
+        assert_eq!(html.matches("data-kz-mark").count(), 2);
+    }
+
+    #[test]
+    fn css_and_js_have_the_accessibility_rules() {
+        let kz = Kazari::builder(irosashi::Highlighter::new().unwrap())
+            .minify(false)
+            .collapsible(CollapsibleConfig::default())
+            .output_panel(true)
+            .build()
+            .unwrap();
+        let css = kz.css();
+        for want in [
+            "@media (forced-colors: active)",
+            "text-decoration: underline;",
+            "text-decoration: line-through;",
+            "content: var(--kz-ins-indicator) \" \" attr(data-label);",
+            "content: attr(data-kz-mark);",
+            "--kz-focus-dimmed-opacity: 0.7;",
+            ".kazari-block:hover code.has-focus",
+            ".kazari-block:has(:focus-visible) code.has-focus",
+            "--kz-copy-success-bg: #15803d;",
+            "--kz-copy-success-border: #15803d;",
+        ] {
+            assert!(css.contains(want), "no {want:?} in the CSS");
+        }
+        let toggle = css.split(".kz-output-toggle {").nth(1).unwrap();
+        assert!(!toggle[..toggle.find('}').unwrap()].contains("opacity"));
+        assert!(kz.js().contains("scrollIntoView({ behavior: 'instant' })"));
     }
 
     #[test]
@@ -2390,11 +2512,13 @@ mod tests {
         assert!(html.contains("<div class=\"kz-line kz-gap\"><div class=\"kz-code\"><span class=\"kz-gap-indicator\" aria-hidden=\"true\">⋮</span><span class=\"sr-only\">Lines hidden</span></div></div>"), "{html}");
         assert_eq!(html.matches("kz-gap\"").count(), 1, "{html}");
         assert!(
-            html.contains("<div class=\"kz-line highlight ins\">"),
+            html.contains("<div class=\"kz-line highlight ins\" data-kz-mark=\"Added\">"),
             "line 12 visible and marked: {html}"
         );
         assert!(
-            html.contains("<div class=\"kz-line kz-hidden highlight mark\">"),
+            html.contains(
+                "<div class=\"kz-line kz-hidden highlight mark\" data-kz-mark=\"Highlighted\">"
+            ),
             "line 20 hidden but marked: {html}"
         );
         assert!(

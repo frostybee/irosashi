@@ -39,6 +39,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dark or white text, whichever is easier to read. It uses the solid form of the marker's border
   colour, such as `--kz-mark-border`. `--kz-label-fg` still sets the text colour, but no longer has
   a default value.
+- **Readable terminal colours** (`kazari-rs`): text in `ansi` blocks reaches `minContrast` in HTML
+  output, also on its own background colour. Many of the 16 named colours change, such as bright
+  yellow on a white background, which becomes olive. The `--kz-ansi-*` variables still set these
+  colours but no longer have a default value, so custom CSS that reads them needs a fallback.
+  `minContrast: 0` keeps the original colours.
+- **Lighter dimming of unfocused lines** (`kazari-rs`): `--kz-focus-dimmed-opacity` is `0.7`
+  instead of `0.35`, and the whole block shows at full opacity while it is hovered or has keyboard
+  focus. Typst output does not change.
+- **Added and removed words** (`kazari-rs`): inline `ins` markers are underlined and `del` markers
+  are struck through, so they differ by more than colour. To remove the lines, set
+  `text-decoration: none` on `.kazari-block ins` and `.kazari-block del`.
+- **Signs on labeled ranges** (`kazari-rs`): the label of an `ins` or `del` range starts with `+`
+  or `-`. Before, the label replaced the sign.
+- **Darker green after copying** (`kazari-rs`): `--kz-copy-success-bg` and
+  `--kz-copy-success-border` are `#15803d`, so the white check mark is easier to see.
 - **`js()` is never empty** (`kazari-rs`): it always contains the script that lets the keyboard
   scroll long lines. A page that left the script out because all buttons were off needs it for that.
 
@@ -53,6 +68,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lost. The row now stays as a slim line with a collapse icon.
 - **Names of open sections** (`kazari-rs`): screen readers announce the text of an open section,
   such as "5 collapsed lines", in every collapse style.
+- **Windows high contrast mode** (`kazari-rs`): only the selected code group tab is underlined.
+  Marked and focused lines have a bar, and range labels, marked words, tooltips and the collapse
+  icons are visible.
+- **Marked lines in screen readers** (`kazari-rs`): each run of marked lines starts with
+  "Highlighted", "Added", "Removed", "Error" or "Warning". The word is not visible or copied.
+  Change it with the `marker.mark`, `marker.ins`, `marker.del`, `marker.error` and
+  `marker.warning` UI strings.
+- **Position after "Show less"** (`kazari-rs`): closing a long block no longer leaves the reader
+  far below it. If the top of the block is above the screen, the page moves to it.
+  `scroll-padding-top` on the page is respected.
+- **Contrast of the Output label** (`kazari-rs`): the label of the output panel is no longer faded.
 - **Contrast on marked lines** (`kazari-rs`): code on the first line of a labeled range, and on
   error and warning lines, is measured against the background of that line, so it meets
   `minContrast` too.

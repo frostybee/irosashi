@@ -71,6 +71,7 @@ no framework dependency, no Node, no WASM.
   to meet a minimum ratio, including against marker backgrounds. Line numbers and diff signs reach
   4.5:1. `0` turns both off
 - Code that is wider than its block can be reached and scrolled with the keyboard
+- Windows high contrast mode support
 - ARIA labels, live regions, screen reader announcements
 - `all: revert` style reset isolates blocks from page CSS
 

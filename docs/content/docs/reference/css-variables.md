@@ -158,8 +158,30 @@ let kz = Kazari::builder(hl)
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `--kz-focus-dimmed-opacity` | `0.35` | Opacity of unfocused lines |
+| `--kz-focus-dimmed-opacity` | `0.7` | Opacity of unfocused lines. The block shows at full opacity while it is hovered or has keyboard focus |
 | `--kz-focus-ring` | `rgb(59,130,246)` | Focus ring colour for keyboard navigation |
+
+## Terminal colours
+
+`ansi` blocks use these variables for the 16 standard colours. The stylesheet does not set them. When one is unset, Kazari uses the colour below, made darker or lighter to reach `minContrast` on the background behind the text. A value that you set is used as it is. Bright white uses `--kz-ansi-white`.
+
+| Variable | Colour when unset |
+|----------|-------------------|
+| `--kz-ansi-black` | `#000000` |
+| `--kz-ansi-red` | `#cc0000` |
+| `--kz-ansi-green` | `#4e9a06` |
+| `--kz-ansi-yellow` | `#c4a000` |
+| `--kz-ansi-blue` | `#3465a4` |
+| `--kz-ansi-magenta` | `#75507b` |
+| `--kz-ansi-cyan` | `#06989a` |
+| `--kz-ansi-white` | `#d3d7cf` |
+| `--kz-ansi-bright-black` | `#555753` |
+| `--kz-ansi-bright-red` | `#ef2929` |
+| `--kz-ansi-bright-green` | `#8ae234` |
+| `--kz-ansi-bright-yellow` | `#fce94f` |
+| `--kz-ansi-bright-blue` | `#729fcf` |
+| `--kz-ansi-bright-magenta` | `#ad7fa8` |
+| `--kz-ansi-bright-cyan` | `#34e2e2` |
 
 ## Toolbar
 
@@ -176,9 +198,9 @@ let kz = Kazari::builder(hl)
 | `--kz-copy-fg-hover` | from theme | Copy button hover colour |
 | `--kz-copy-bg-hover` | from theme | Copy button hover background |
 | `--kz-copy-radius` | `0.375rem` | Copy button border radius |
-| `--kz-copy-success-bg` | `rgba(34,197,94,0.9)` | Copy success tooltip background |
+| `--kz-copy-success-bg` | `#15803d` | Copy success tooltip background |
 | `--kz-copy-success-fg` | `#ffffff` | Copy success tooltip text colour |
-| `--kz-copy-success-border` | `rgba(34,197,94,0.8)` | Copy success tooltip border |
+| `--kz-copy-success-border` | `#15803d` | Copy success tooltip border |
 
 ## Tooltip
 

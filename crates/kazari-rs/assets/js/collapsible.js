@@ -31,5 +31,9 @@ document.addEventListener('click', function(e) {
             toggleBtn.setAttribute('data-tooltip', toggleBtn.getAttribute('data-expand') || '');
         }
         if (announce && bottomBtn) announce.textContent = bottomBtn.getAttribute('data-collapsed-msg') || '';
+        // The closed block can end up above the screen, or behind the sticky
+        // header that a site makes room for with scroll-padding-top.
+        var covered = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        if (block.getBoundingClientRect().top < covered) block.scrollIntoView({ behavior: 'instant' });
     }
 });

@@ -31,12 +31,8 @@
     background: none;
     border: none;
     border-radius: 0;
-    opacity: 0.85;
     box-sizing: border-box;
     line-height: inherit;
-}
-.kazari-block .kz-output-toggle:hover {
-    opacity: 1;
 }
 .kazari-block .kz-output-toggle::before {
     content: "";

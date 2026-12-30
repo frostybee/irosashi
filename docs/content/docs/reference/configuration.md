@@ -216,6 +216,18 @@ The button of a collapsed block says how many lines are hidden, such as "Show 24
 
 `{}` stands for the number. The `en-US`, `fr-FR`, and `ja-JP` locales include all of these texts.
 
+## Words for marked lines
+
+Screen readers hear a word where each run of marked lines starts. The word is not visible, and is not part of selected or copied text. Change it with `uiStrings`:
+
+| Key | Default (en-US) |
+|-----|-----------------|
+| `marker.mark` | `Highlighted` |
+| `marker.ins` | `Added` |
+| `marker.del` | `Removed` |
+| `marker.error` | `Error` |
+| `marker.warning` | `Warning` |
+
 ## Typst options
 
 The `typst` section applies to Typst output only. HTML output ignores it.

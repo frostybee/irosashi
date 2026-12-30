@@ -1,0 +1,50 @@
+/* Windows high contrast replaces colors, and removes shadows and gradients. */
+@media (forced-colors: active) {
+  .kazari-block .kz-line.highlight,
+  .kazari-block .kz-line.focused {
+    position: relative;
+  }
+  .kazari-block .kz-line.highlight::after,
+  .kazari-block .kz-line.focused::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--kz-mark-border-width);
+    background: Highlight;
+  }
+  .kazari-block code.has-focus .kz-line:not(.focused),
+  .kazari-block code.has-focus .kz-line.highlight:not(.focused),
+  .kazari-block .kz-line .kz-ln,
+  .kazari-block .kz-line.highlight .kz-ln,
+  .kazari-block .kz-output {
+    opacity: 1;
+  }
+  .kazari-block .kz-line.tm-label .kz-code::before {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
+  .kazari-block mark,
+  .kazari-block ins,
+  .kazari-block del {
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+  .kazari-block .kz-collapse-btn::after {
+    background: ButtonText;
+  }
+  .kazari-block .kz-section .expand::after,
+  .kazari-block .kz-section .collapse::after,
+  .kazari-block .kz-terminal-header.kz-dots-minimal::before {
+    background-color: CanvasText;
+    opacity: 1;
+  }
+  .kazari-block [data-tooltip]::after {
+    border: 1px solid CanvasText;
+  }
+  .kazari-block [data-tooltip]::before {
+    display: none;
+  }
+}

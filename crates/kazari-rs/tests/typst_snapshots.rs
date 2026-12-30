@@ -52,6 +52,15 @@ fn focus_lines_dim_the_rest() {
     ));
 }
 
+/// Typst has no CSS variables, so terminal colours stay plain and unchanged.
+#[test]
+fn terminal_colors_with_markers() {
+    insta::assert_snapshot!(render(
+        "\x1b[37mwhite\x1b[0m \x1b[41;31mred\x1b[0m \x1b[38;5;16mblack\nplain\n\x1b[93mbright",
+        "ansi {1} ins={3}"
+    ));
+}
+
 #[test]
 fn title_from_meta() {
     insta::assert_snapshot!(render("fn main() {}", r#"rust title="app.rs""#));

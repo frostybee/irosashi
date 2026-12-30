@@ -5,3 +5,11 @@
 .kazari-block code.has-focus .kz-line.highlight:not(.focused) {
   opacity: var(--kz-focus-dimmed-opacity);
 }
+/* Full color while the reader uses the block. The rules are apart because a
+   browser without :has() drops the second one. */
+.kazari-block:hover code.has-focus .kz-line:not(.focused) {
+  opacity: 1;
+}
+.kazari-block:has(:focus-visible) code.has-focus .kz-line:not(.focused) {
+  opacity: 1;
+}

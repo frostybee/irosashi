@@ -32,6 +32,12 @@ pub struct UIStrings {
     pub theme_toggle_label: String,
     pub theme_toggle_announcement: String,
     pub output_label: String,
+    /// Words spoken where a run of marked lines starts, one per marker type.
+    pub marked_lines: String,
+    pub added_lines: String,
+    pub removed_lines: String,
+    pub error_lines: String,
+    pub warning_lines: String,
     /// Name of a code area that scrolls sideways, with `{}` for the title or language.
     pub scroll_label: String,
 }
@@ -70,6 +76,11 @@ fn en_us() -> UIStrings {
         theme_toggle_label: "Toggle theme".into(),
         theme_toggle_announcement: "Theme toggled".into(),
         output_label: "Output".into(),
+        marked_lines: "Highlighted".into(),
+        added_lines: "Added".into(),
+        removed_lines: "Removed".into(),
+        error_lines: "Error".into(),
+        warning_lines: "Warning".into(),
         scroll_label: "{}, scrollable".into(),
     }
 }
@@ -102,6 +113,11 @@ fn fr_fr() -> UIStrings {
         theme_toggle_label: "Basculer le thème".into(),
         theme_toggle_announcement: "Thème basculé".into(),
         output_label: "Sortie".into(),
+        marked_lines: "En surbrillance".into(),
+        added_lines: "Ajouté".into(),
+        removed_lines: "Supprimé".into(),
+        error_lines: "Erreur".into(),
+        warning_lines: "Avertissement".into(),
         scroll_label: "{}, défilable".into(),
     }
 }
@@ -134,6 +150,11 @@ fn ja_jp() -> UIStrings {
         theme_toggle_label: "テーマ切替".into(),
         theme_toggle_announcement: "テーマを切り替えました".into(),
         output_label: "出力".into(),
+        marked_lines: "ハイライト".into(),
+        added_lines: "追加".into(),
+        removed_lines: "削除".into(),
+        error_lines: "エラー".into(),
+        warning_lines: "警告".into(),
         scroll_label: "{}（スクロール可能）".into(),
     }
 }
@@ -192,6 +213,11 @@ fn apply_override(s: &mut UIStrings, key: &str, val: &str) {
         "theme.toggle" => &mut s.theme_toggle_label,
         "theme.toggle.announcement" => &mut s.theme_toggle_announcement,
         "output.label" => &mut s.output_label,
+        "marker.mark" => &mut s.marked_lines,
+        "marker.ins" => &mut s.added_lines,
+        "marker.del" => &mut s.removed_lines,
+        "marker.error" => &mut s.error_lines,
+        "marker.warning" => &mut s.warning_lines,
         "scroll.label" => &mut s.scroll_label,
         _ => return,
     };
@@ -278,6 +304,11 @@ mod tests {
             "theme.toggle",
             "theme.toggle.announcement",
             "output.label",
+            "marker.mark",
+            "marker.ins",
+            "marker.del",
+            "marker.error",
+            "marker.warning",
             "scroll.label",
         ];
         let overrides: HashMap<String, String> = keys
@@ -316,6 +347,12 @@ mod tests {
                 &base.theme_toggle_announcement,
             ),
             (&s.output_label, &base.output_label),
+            (&s.marked_lines, &base.marked_lines),
+            (&s.added_lines, &base.added_lines),
+            (&s.removed_lines, &base.removed_lines),
+            (&s.error_lines, &base.error_lines),
+            (&s.warning_lines, &base.warning_lines),
+            (&s.scroll_label, &base.scroll_label),
         ];
         for (got, original) in fields {
             assert_ne!(got, original);
@@ -412,6 +449,37 @@ mod tests {
             ("ja-JP", "{}（スクロール可能）"),
         ] {
             assert_eq!(resolve(locale, &HashMap::new()).scroll_label, want);
+        }
+    }
+
+    #[test]
+    fn marker_words_in_every_locale() {
+        for (locale, want) in [
+            (
+                "en-US",
+                ["Highlighted", "Added", "Removed", "Error", "Warning"],
+            ),
+            (
+                "fr-FR",
+                [
+                    "En surbrillance",
+                    "Ajouté",
+                    "Supprimé",
+                    "Erreur",
+                    "Avertissement",
+                ],
+            ),
+            ("ja-JP", ["ハイライト", "追加", "削除", "エラー", "警告"]),
+        ] {
+            let s = resolve(locale, &HashMap::new());
+            let got = [
+                &s.marked_lines,
+                &s.added_lines,
+                &s.removed_lines,
+                &s.error_lines,
+                &s.warning_lines,
+            ];
+            assert_eq!(got, want);
         }
     }
 }

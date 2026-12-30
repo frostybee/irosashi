@@ -148,7 +148,7 @@ fn copied(html: &str) -> String {
 /// The text of the lines with the given highlight class, joined by commas.
 fn marked_text(html: &str, class: &str) -> String {
     let line = Regex::new(&format!(
-        r#"(?s)<div class="kz-line highlight {class}[^"]*">.*?<div class="kz-code"[^>]*>(.*?)</div>"#
+        r#"(?s)<div class="kz-line highlight {class}[^"]*"[^>]*>.*?<div class="kz-code"[^>]*>(.*?)</div>"#
     ))
     .unwrap();
     line.captures_iter(html)
@@ -158,7 +158,7 @@ fn marked_text(html: &str, class: &str) -> String {
 }
 
 fn numbers(html: &str, hidden: bool) -> String {
-    let line = Regex::new(r#"class="kz-line( kz-hidden)?[^"]*"><div class="kz-gutter"><div class="kz-ln" aria-hidden="true">(\d+)<"#).unwrap();
+    let line = Regex::new(r#"class="kz-line( kz-hidden)?[^"]*"[^>]*><div class="kz-gutter"><div class="kz-ln" aria-hidden="true">(\d+)<"#).unwrap();
     line.captures_iter(html)
         .filter(|c| c.get(1).is_some() == hidden)
         .map(|c| c[2].to_owned())

@@ -107,6 +107,12 @@
 .kazari-block .kz-line.warning.tm-label .kz-code::before {
   --cs-label-accent: var(--kz-warning-border);
 }
+.kazari-block .kz-line.ins.tm-label .kz-code::before {
+  content: var(--kz-ins-indicator) " " attr(data-label);
+}
+.kazari-block .kz-line.del.tm-label .kz-code::before {
+  content: var(--kz-del-indicator) " " attr(data-label);
+}
 /* The badge is the solid form of the accent color, with dark or white text by
    its lightness, so a changed accent color keeps a readable label. Browsers
    without relative colors show the accent color as it is. */
@@ -114,5 +120,34 @@
   .kazari-block .kz-line.tm-label .kz-code::before {
     color: var(--kz-label-fg, oklch(from var(--cs-label-accent) clamp(0.1776, (0.6 - l) * 1000, 1) 0 0 / 1));
     background: rgb(from var(--cs-label-accent) r g b / 1);
+  }
+}
+
+/* The word at the start of a run of marked lines, for screen readers only. */
+.kazari-block .kz-line[data-kz-mark] {
+  position: relative;
+}
+.kazari-block .kz-line[data-kz-mark]::before {
+  content: attr(data-kz-mark);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The word already says what the first sign of the run means. */
+@supports (content: "+" / attr(data-label)) {
+  .kazari-block .kz-line.ins[data-kz-mark] .kz-code::before {
+    content: var(--kz-ins-indicator) / "";
+  }
+  .kazari-block .kz-line.del[data-kz-mark] .kz-code::before {
+    content: var(--kz-del-indicator) / "";
+  }
+  .kazari-block .kz-line.ins.tm-label[data-kz-mark] .kz-code::before {
+    content: var(--kz-ins-indicator) " " attr(data-label) / attr(data-label);
+  }
+  .kazari-block .kz-line.del.tm-label[data-kz-mark] .kz-code::before {
+    content: var(--kz-del-indicator) " " attr(data-label) / attr(data-label);
   }
 }

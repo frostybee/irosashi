@@ -13,12 +13,12 @@
 .kazari-block ins {
   background: var(--kz-inline-ins-bg);
   border-color: var(--kz-inline-ins-border);
-  text-decoration: none;
+  text-decoration: underline;
 }
 .kazari-block del {
   background: var(--kz-inline-del-bg);
   border-color: var(--kz-inline-del-border);
-  text-decoration: none;
+  text-decoration: line-through;
 }
 
 /* Multi-token spanning — remove borders/radius at joins */

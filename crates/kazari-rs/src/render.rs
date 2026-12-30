@@ -113,6 +113,7 @@ fn collapse_texts<'a>(
 struct LineCtx<'a> {
     resolved: &'a ResolvedBlock,
     cfg: &'a Config,
+    strings: &'a UIStrings,
     is_dual: bool,
     resolved_markers: Option<HashMap<usize, ResolvedLine>>,
     focus_set: Option<HashSet<usize>>,
@@ -139,6 +140,15 @@ struct ContrastCtx {
 }
 
 impl ContrastCtx {
+    /// The background behind the current line in one of the themes.
+    fn line_bg(&self, dark: bool) -> Option<&str> {
+        if dark {
+            self.effective_bg(&self.dark_bg, self.dark_marker_bgs.as_ref())
+        } else {
+            self.effective_bg(&self.light_bg, self.light_marker_bgs.as_ref())
+        }
+    }
+
     fn new(resolved: &ResolvedBlock, cfg: &Config) -> Option<Self> {
         if cfg.min_contrast <= 0.0 {
             return None;
@@ -209,37 +219,78 @@ impl LineCtx<'_> {
         }
     }
 
-    /// A token colour as written in the style attribute: ANSI blocks resolve the
-    /// standard palette through `var(--kz-ansi-*)`, everything else is adjusted for
-    /// contrast when that is on.
-    fn token_color(&self, color: &str, dark: bool) -> String {
-        if self.resolved.lang == "ansi"
-            && let Some(var) = ansi_var(color)
-        {
-            return var;
-        }
-        let Some(ctx) = &self.contrast else {
-            return color.to_owned();
+    /// A token colour as written in the style attribute, adjusted for contrast when
+    /// that is on. A token of an ANSI block is measured on its own background `own_bg`
+    /// when it has one, and a standard colour becomes the fallback of its
+    /// `var(--kz-ansi-*)`, so a value that a site sets still wins.
+    fn token_color(&self, color: &str, own_bg: Option<&str>, dark: bool) -> String {
+        let named = self.ansi_color(color);
+        let color = named.map_or(color, |(_, hex)| hex);
+        let own_bg = own_bg
+            .filter(|_| self.resolved.lang == "ansi")
+            .map(|bg| self.ansi_color(bg).map_or(bg, |(_, hex)| hex));
+        let readable = match (&self.contrast, own_bg) {
+            (None, _) => color.to_owned(),
+            (Some(ctx), Some(bg)) => ctx.adjust(color, bg, self.cfg.min_contrast),
+            (Some(ctx), None) => match ctx.line_bg(dark) {
+                Some(bg) => ctx.adjust(color, bg, self.cfg.min_contrast),
+                None => color.to_owned(),
+            },
         };
-        let bg = if dark {
-            ctx.effective_bg(&ctx.dark_bg, ctx.dark_marker_bgs.as_ref())
-        } else {
-            ctx.effective_bg(&ctx.light_bg, ctx.light_marker_bgs.as_ref())
-        };
-        match bg {
-            Some(bg) => ctx.adjust(color, bg, self.cfg.min_contrast),
-            None => color.to_owned(),
+        match named {
+            Some((name, _)) => ansi_var(name, &readable),
+            None => readable,
         }
     }
 
     /// Background colours are never contrast-adjusted; ANSI blocks still map them.
     fn token_bg(&self, color: &str) -> String {
-        if self.resolved.lang == "ansi"
-            && let Some(var) = ansi_var(color)
-        {
-            return var;
+        match self.ansi_color(color) {
+            Some((name, hex)) => ansi_var(name, hex),
+            None => color.to_owned(),
         }
-        color.to_owned()
+    }
+
+    /// The name and the palette colour behind a standard colour of an ANSI block, matched
+    /// by the value that Irosashi writes. White and bright white share one, so both are
+    /// `white`.
+    fn ansi_color(&self, color: &str) -> Option<(&'static str, &'static str)> {
+        if self.resolved.lang != "ansi" {
+            return None;
+        }
+        let index = crate::theme_css::ANSI_STANDARD_COLORS
+            .iter()
+            .position(|c| c.eq_ignore_ascii_case(color))?;
+        Some(crate::theme_css::ANSI_PALETTE[index])
+    }
+
+    /// The `data-kz-mark` attribute with the word that screen readers hear where a run of
+    /// marked lines starts. The stylesheet shows it as generated text, which is never
+    /// selected or copied.
+    fn mark_word_attr(&self, line_num: usize) -> String {
+        let Some(markers) = &self.resolved_markers else {
+            return String::new();
+        };
+        let Some(entry) = markers.get(&line_num) else {
+            return String::new();
+        };
+        let continues_run = line_num.checked_sub(1).is_some_and(|prev| {
+            markers
+                .get(&prev)
+                .is_some_and(|p| p.marker_type == entry.marker_type)
+                && self.collapse_range_map.get(&prev) == self.collapse_range_map.get(&line_num)
+        });
+        if continues_run && entry.label.is_empty() {
+            return String::new();
+        }
+        let word = match entry.marker_type {
+            MarkerType::Mark => &self.strings.marked_lines,
+            MarkerType::Ins => &self.strings.added_lines,
+            MarkerType::Del => &self.strings.removed_lines,
+            MarkerType::Error => &self.strings.error_lines,
+            MarkerType::Warning => &self.strings.warning_lines,
+        };
+        format!(" data-kz-mark=\"{}\"", escape_attr(word))
     }
 }
 
@@ -447,17 +498,9 @@ fn block_id(code: &str) -> String {
     crate::hash::fnv1a32(code)
 }
 
-/// The `var(--kz-ansi-*)` reference for one of the 16 standard terminal colours,
-/// matched by Iro's palette value. VS Code draws white and bright white the same,
-/// so both resolve to `white`.
-fn ansi_var(hex: &str) -> Option<String> {
-    let index = crate::theme_css::ANSI_STANDARD_COLORS
-        .iter()
-        .position(|c| c.eq_ignore_ascii_case(hex))?;
-    Some(format!(
-        "var(--kz-ansi-{})",
-        crate::theme_css::ANSI_PALETTE[index].0
-    ))
+/// A standard terminal colour that a site can replace, with the colour to use otherwise.
+fn ansi_var(name: &str, hex: &str) -> String {
+    format!("var(--kz-ansi-{name},{hex})")
 }
 
 fn render_toolbar(sb: &mut String, resolved: &ResolvedBlock, cfg: &Config, strings: &UIStrings) {
@@ -815,6 +858,7 @@ fn render_pre_code(
     let mut lctx = LineCtx {
         resolved,
         cfg,
+        strings,
         is_dual: tokens.is_dual(),
         resolved_markers: marker::resolve_line_markers(&resolved.line_markers),
         focus_set: marker::resolve_focus_set(&resolved.focus_lines),
@@ -1059,7 +1103,13 @@ fn render_line(
         }
     }
 
-    write!(sb, "<div class=\"{}\">", classes).unwrap();
+    write!(
+        sb,
+        "<div class=\"{}\"{}>",
+        classes,
+        lctx.mark_word_attr(line_num)
+    )
+    .unwrap();
 
     if lctx.resolved.line_numbers {
         write!(
@@ -1478,7 +1528,14 @@ fn build_token_style(token: &Token, lctx: &LineCtx<'_>) -> String {
     let mut parts = Vec::new();
 
     if let Some(color) = &light.color {
-        parts.push(format!("--sl:{}", lctx.token_color(color, false)));
+        parts.push(format!(
+            "--sl:{}",
+            lctx.token_color(
+                color,
+                light.bg.as_deref().filter(|bg| !bg.is_empty()),
+                false
+            )
+        ));
     }
     if let Some(bg) = light.bg.as_deref().filter(|bg| !bg.is_empty()) {
         parts.push(format!("--slbg:{}", lctx.token_bg(bg)));
@@ -1488,7 +1545,10 @@ fn build_token_style(token: &Token, lctx: &LineCtx<'_>) -> String {
         && let Some(dark) = &token.dark
     {
         if let Some(color) = dark.color.as_deref().filter(|c| !c.is_empty()) {
-            parts.push(format!("--sd:{}", lctx.token_color(color, true)));
+            parts.push(format!(
+                "--sd:{}",
+                lctx.token_color(color, dark.bg.as_deref().filter(|bg| !bg.is_empty()), true)
+            ));
         }
         if let Some(bg) = dark.bg.as_deref().filter(|bg| !bg.is_empty()) {
             parts.push(format!("--sdbg:{}", lctx.token_bg(bg)));

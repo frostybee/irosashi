@@ -137,7 +137,7 @@ Each row maps a YAML key to its builder method and the default value from `Confi
 | `darkMode` | `.dark_mode(DarkMode::...)` | `Selector(".dark")` |
 | `copyButton` | `.copy_button(bool)` | `true` |
 | `wrapButton` | `.wrap_button(bool)` | `true` |
-| `lineNumbersButton` | `.line_numbers_button(bool)`. A button that hides and shows the line numbers of editor and terminal blocks that have them | `false` |
+| `lineNumbersButton` | `.line_numbers_button(bool)`. A button that hides and shows the line numbers of a block. See [Line numbers button](#line-numbers-button) | `false` |
 | `titleBar` | `.title_bar(TitleBarMode::...)`. See [Title bar and buttons](#title-bar-and-buttons) | `auto` |
 | `toolbarButtons` | `.toolbar_buttons(ToolbarButtonsMode::...)`. See [Title bar and buttons](#title-bar-and-buttons) | `hover` |
 | `fullscreenButton` | `.fullscreen_button(bool)` | `true` |
@@ -201,6 +201,44 @@ styleOverrides:
   --kz-toolbar-padding: "0.5rem 1rem"
   --kz-terminal-header-padding: "0.75rem 1rem"
 ```
+
+## Line numbers button
+
+`lineNumbersButton` adds a `#` button to the toolbar of every block that has line numbers. A click hides the numbers of that block, and another click shows them again. The button is off by default.
+
+Turn it on in the config file:
+
+```yaml title="kazari.config.yaml"
+lineNumbersButton: true
+```
+
+Or on the builder:
+
+```rust
+let kz = Kazari::builder(hl)
+    .line_numbers_button(true)
+    .build()?;
+```
+
+With the button on, the first of these two blocks has it. The second has no line numbers, so it has no button:
+
+````
+```rust title="main.rs" showLineNumbers
+fn main() {
+    println!("Hello, world!");
+}
+```
+
+```rust title="main.rs" showLineNumbers=false
+fn main() {
+    println!("Hello, world!");
+}
+```
+````
+
+By default, the button appears when the block is hovered or has keyboard focus. [`toolbarButtons: always`](#title-bar-and-buttons) keeps it visible. A block with [`copyOnly`](/docs/reference/meta-string-syntax#block-options) never has the button. The page needs the script from `js()`, and reloading the page shows the numbers again.
+
+To change the tooltip, set `lineNumbers.hide` and `lineNumbers.show` in `uiStrings`.
 
 ## Expand button text
 

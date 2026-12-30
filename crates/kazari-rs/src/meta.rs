@@ -8,6 +8,7 @@ pub struct BlockOptions {
     pub theme: String,
     pub frame: Option<Frame>,
     pub title_bar: Option<TitleBarMode>,
+    pub copy_only: Option<bool>,
     pub line_numbers: Option<bool>,
     pub start_line_number: Option<usize>,
     pub wrap: Option<bool>,
@@ -147,6 +148,7 @@ fn set_boolean(tok: &str, opts: &mut BlockOptions) -> bool {
     };
     let (target, can_turn_off) = match name {
         "showLineNumbers" => (&mut opts.line_numbers, true),
+        "copyOnly" => (&mut opts.copy_only, false),
         "wrap" => (&mut opts.wrap, false),
         "preserveIndent" => (&mut opts.preserve_indent, true),
         "withOutput" => (&mut opts.with_output, false),
@@ -722,9 +724,11 @@ mod tests {
             assert_eq!(o.line_numbers, Some(want), "{value}");
             assert_eq!(o.preserve_indent, Some(want), "{value}");
             assert_eq!(o.output_collapsed, Some(want), "{value}");
-            let o = parse(&format!("go wrap{value} withOutput{value}")).block_options;
+            let o =
+                parse(&format!("go wrap{value} withOutput{value} copyOnly{value}")).block_options;
             assert_eq!(o.wrap, want.then_some(true), "{value}");
             assert_eq!(o.with_output, want.then_some(true), "{value}");
+            assert_eq!(o.copy_only, want.then_some(true), "{value}");
         }
     }
 

@@ -333,6 +333,7 @@ Per-block overrides go after the language in the opening fence:
 | `startLineNumber=N` | `startLineNumber=10` | First line number; ranges in the other options then use the displayed numbers |
 | `frame=` | `frame=terminal` | `code`, `terminal`, `none`, `auto` |
 | `titleBar=` | `titleBar=never` | When to draw the title bar: `auto`, `always`, `never` |
+| `copyOnly` | | Leave out the language badge and every button except copy |
 | `theme="..."` | `theme="dracula"` | Per-block theme override; an unknown name keeps the page's theme |
 | `wrap` | | Enable word wrap |
 | `preserveIndent=false` | | Do not indent wrapped lines |

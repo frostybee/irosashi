@@ -94,6 +94,97 @@ fn no_frame_keeps_the_label_title_and_buttons() {
 }
 
 #[test]
+fn copy_only_leaves_one_button() {
+    let code = format!("{}---output---\ndone", "x\n".repeat(30));
+    for mode in [ToolbarButtonsMode::Hover, ToolbarButtonsMode::Always] {
+        for frame in ["code", "terminal", "none"] {
+            for title in ["", " title=\"main.go\""] {
+                let b = builder()
+                    .toolbar_buttons(mode)
+                    .line_numbers_button(true)
+                    .theme_toggle(true)
+                    .file_icons(true)
+                    .output_panel(true)
+                    .collapsible(CollapsibleConfig::default());
+                let meta = format!("go frame={frame}{title} copyOnly showLineNumbers withOutput");
+                let html = render(b, &code, &meta);
+                for unwanted in [
+                    "kz-lang",
+                    "kz-toolbar-more",
+                    "kz-wrap-btn",
+                    "kz-fs-btn",
+                    "kz-font-controls",
+                    "kz-ln-btn",
+                    "kz-theme-toggle-btn",
+                    "kz-collapse-toggle",
+                ] {
+                    assert!(
+                        !html.contains(unwanted),
+                        "{mode:?} {meta} {unwanted}: {html}"
+                    );
+                }
+                for want in [
+                    "kz-copy-btn",
+                    "data-lang=\"go\"",
+                    "kz-collapse-bar",
+                    "kz-output",
+                    "kz-ln",
+                ] {
+                    assert!(html.contains(want), "{mode:?} {meta} {want}: {html}");
+                }
+                let terminal = frame == "terminal";
+                let titled = !title.is_empty();
+                assert_eq!(
+                    html.contains("<span class=\"kz-title\">main.go</span>"),
+                    titled
+                );
+                assert_eq!(html.contains("kz-file-icon"), titled && !terminal);
+                assert_eq!(html.contains("kz-terminal-dots"), terminal);
+                assert_eq!(html.contains("kz-toolbar-float"), !titled && !terminal);
+            }
+        }
+    }
+}
+
+#[test]
+fn copy_only_with_other_settings() {
+    let html = render(
+        builder().title_bar(TitleBarMode::Always),
+        "x",
+        "go copyOnly",
+    );
+    assert!(!html.contains("kz-no-bar"), "{html}");
+    assert!(
+        html.contains("<div class=\"kz-toolbar\"><div class=\"kz-toolbar-left\"></div><div class=\"kz-toolbar-right\"><button class=\"kz-copy-btn\""),
+        "{html}"
+    );
+
+    for frame in ["code", "terminal", "none"] {
+        let meta = format!("go frame={frame} copyOnly");
+        let html = render(builder().copy_button(false), "x", &meta);
+        for unwanted in ["<button", "kz-terminal-actions", "kz-toolbar-more"] {
+            assert!(!html.contains(unwanted), "{meta} {unwanted}: {html}");
+        }
+    }
+
+    let options = Options {
+        lang: "go".to_owned(),
+        frame: Some(Frame::None),
+        copy_only: true,
+        ..Default::default()
+    };
+    assert_eq!(
+        builder().build().unwrap().render("x", &options).unwrap(),
+        render(builder(), "x", "go frame=none copyOnly")
+    );
+    let html = render(builder(), "x", "go copyOnly=false");
+    assert!(
+        html.contains("kz-lang") && html.contains("kz-wrap-btn"),
+        "{html}"
+    );
+}
+
+#[test]
 fn buttons_float_without_a_label_row() {
     let float = |b: KazariBuilder, meta| render(b, "x", meta).contains("kz-toolbar-float");
     assert!(float(builder(), ""));

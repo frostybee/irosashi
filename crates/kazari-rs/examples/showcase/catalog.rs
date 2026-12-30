@@ -257,6 +257,15 @@ pub fn build() -> Result<Catalog, Error> {
             ),
             meta_example(
                 &kz,
+                "copy-only",
+                "Copy Button Only",
+                "Copy button only",
+                no_frame_code,
+                "rust copyOnly",
+                "let html = kz.render(code, &Options {\n    lang: \"rust\".into(),\n    copy_only: true,\n    ..Default::default()\n})?;",
+            )?,
+            meta_example(
+                &kz,
                 "title-bar-auto",
                 "Title Bar (automatic)",
                 "Automatic title bar",
@@ -1023,6 +1032,10 @@ const DESCRIPTIONS: &[(&str, &str)] = &[
     (
         "no-frame",
         "Removes the surrounding window chrome and keeps the language badge and the buttons.",
+    ),
+    (
+        "copy-only",
+        "Leaves out the language badge and every button except copy. Add frame=none to drop the frame too.",
     ),
     (
         "line-numbers",

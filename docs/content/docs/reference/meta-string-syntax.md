@@ -27,6 +27,7 @@ Line ranges count the lines as you wrote them, also when a file name comment bec
 | `title="..."` | Title shown in the frame title bar | `title="main.rs"` |
 | `frame=` | Frame type: `code`, `terminal`, `none`, `auto`. `none` hides the title bar, dots, border, and shadow, and keeps the language badge, title, and buttons | `frame=terminal` |
 | `titleBar=` | When to draw the title bar: `auto`, `always`, `never`. Overrides the engine setting | `titleBar=never` |
+| `copyOnly` | Leave out the language badge and every button except copy. The frame and title stay; add `frame=none` to remove the frame too | `copyOnly` |
 | `theme="..."` | Override the theme for this block: a bundled name or a [named custom theme](/docs/styling/themes-and-dark-mode#named-custom-themes), or `light,dark` for a pair. An unknown name keeps the page's theme | `theme="dracula"` |
 | `showLineNumbers` | Enable line numbers | `showLineNumbers` |
 | `showLineNumbers=false` | Disable line numbers (overrides the engine default) | `showLineNumbers=false` |

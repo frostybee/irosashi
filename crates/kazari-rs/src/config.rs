@@ -487,6 +487,8 @@ pub struct ResolvedBlock {
     pub diff_lang: String,
     pub frame: Frame,
     pub title_bar: TitleBarMode,
+    /// Leave out the language badge and every button except copy.
+    pub copy_only: bool,
     pub line_numbers: bool,
     pub start_line_number: usize,
     pub wrap: bool,
@@ -550,6 +552,9 @@ impl Config {
             }
             if let Some(title_bar) = opts.title_bar {
                 resolved.title_bar = title_bar;
+            }
+            if let Some(v) = opts.copy_only {
+                resolved.copy_only = v;
             }
             if let Some(ln) = opts.line_numbers {
                 resolved.line_numbers = ln;

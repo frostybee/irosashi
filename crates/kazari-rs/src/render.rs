@@ -398,12 +398,7 @@ fn render_terminal_frame(
         )
         .unwrap();
     }
-    if cfg.copy_button
-        || cfg.wrap_button
-        || shows_line_numbers_button(resolved, cfg)
-        || cfg.fullscreen_button
-        || theme_toggle_active(cfg)
-    {
+    if cfg.copy_button || has_secondary_buttons(resolved, cfg) {
         sb.push_str("<div class=\"kz-terminal-actions\">");
         render_buttons(sb, resolved, cfg, strings, false);
         sb.push_str("</div>");
@@ -461,7 +456,7 @@ fn ansi_var(hex: &str) -> Option<String> {
 }
 
 fn render_toolbar(sb: &mut String, resolved: &ResolvedBlock, cfg: &Config, strings: &UIStrings) {
-    let show_lang = cfg.language_badge && !resolved.lang.is_empty();
+    let show_lang = cfg.language_badge && !resolved.lang.is_empty() && !resolved.copy_only;
     if !shows_title_bar(resolved) && !show_lang && resolved.title.is_empty() {
         sb.push_str("<div class=\"kz-toolbar kz-toolbar-float\">");
     } else {
@@ -503,7 +498,8 @@ fn render_toolbar(sb: &mut String, resolved: &ResolvedBlock, cfg: &Config, strin
 }
 
 /// The buttons of an editor toolbar or a terminal header. In hover mode the copy button
-/// comes last, so it holds the corner while the buttons beside it are hidden.
+/// comes last, so it holds the corner while the buttons beside it are hidden. A `copyOnly`
+/// block gets no other button.
 fn render_buttons(
     sb: &mut String,
     resolved: &ResolvedBlock,
@@ -512,9 +508,11 @@ fn render_buttons(
     with_collapse_toggle: bool,
 ) {
     let mut more = String::new();
-    render_secondary_buttons(&mut more, resolved, cfg, strings);
-    if with_collapse_toggle && resolved.collapse_threshold {
-        render_collapse_toggle(&mut more, resolved, cfg, strings);
+    if !resolved.copy_only {
+        render_secondary_buttons(&mut more, resolved, cfg, strings);
+        if with_collapse_toggle && resolved.collapse_threshold {
+            render_collapse_toggle(&mut more, resolved, cfg, strings);
+        }
     }
 
     match cfg.toolbar_buttons {
@@ -572,6 +570,15 @@ fn render_line_numbers_button(sb: &mut String, strings: &UIStrings) {
     .unwrap();
     sb.push_str(LINE_NUMBERS_SVG);
     sb.push_str("</button>");
+}
+
+/// Whether a terminal header needs a container for buttons other than copy.
+fn has_secondary_buttons(resolved: &ResolvedBlock, cfg: &Config) -> bool {
+    !resolved.copy_only
+        && (cfg.wrap_button
+            || shows_line_numbers_button(resolved, cfg)
+            || cfg.fullscreen_button
+            || theme_toggle_active(cfg))
 }
 
 fn render_secondary_buttons(

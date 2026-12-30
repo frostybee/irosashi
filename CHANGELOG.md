@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Line numbers button** (`kazari-rs`): `lineNumbersButton: true`, or
   `.line_numbers_button(true)`, adds a button that hides and shows the line numbers of a block.
   Off by default.
+- **Blocks with only a copy button** (`kazari-rs`): `copyOnly` in a fence, or `Options::copy_only`,
+  leaves out the language badge and every button except copy on one block. The frame and title
+  stay.
 
 ### Fixed
 
@@ -80,8 +83,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the title and every toolbar button, and follow `toolbarButtons` like other blocks. The title
   bar, dots, border and shadow stay hidden. Existing `frame=none` blocks become one row taller, and
   their HTML now has a `<figure class="frame kz-no-bar kz-no-frame">`. A file name comment that
-  became the title was not shown anywhere on these blocks before. To show only the code, turn off
-  `languageBadge` and the button options.
+  became the title was not shown anywhere on these blocks before. To keep only the copy button,
+  use `frame=none copyOnly`.
 - **Quieter code blocks by default** (`kazari-rs`): existing sites look different after an upgrade.
   Editor blocks without a title have no title bar, the copy button is at the far right, and the
   other buttons appear on hover. For the earlier look, set `titleBar: always` and

@@ -48,6 +48,8 @@ pub struct Options {
     pub frame: Option<Frame>,
     /// `None` uses the engine setting.
     pub title_bar: Option<TitleBarMode>,
+    /// Leaves out the language badge and every toolbar button except copy.
+    pub copy_only: bool,
     pub line_numbers: Option<bool>,
     pub start_line_number: Option<usize>,
     pub wrap: Option<bool>,
@@ -335,6 +337,7 @@ impl Kazari {
             theme: options.theme.clone(),
             frame: options.frame,
             title_bar: options.title_bar,
+            copy_only: options.copy_only.then_some(true),
             line_numbers: options.line_numbers,
             start_line_number: options.start_line_number,
             wrap: options.wrap,

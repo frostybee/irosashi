@@ -24,8 +24,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   leaves out the language badge and every button except copy on one block. The frame and title
   stay.
 
+### Changed
+
+- **Contrast correction is on by default** (`kazari-rs`, `kazari-cli`): `minContrast` is now `5.5`
+  instead of `0`, so token colours in HTML output that are hard to read become darker or lighter.
+  Set `minContrast: 0`, `.min_contrast(0.0)`, or `--min-contrast 0` to keep the theme's own
+  colours. Typst output and the `irosashi` highlighter do not change.
+- **Readable line numbers and diff signs** (`kazari-rs`): line numbers and the `+` and `-` signs
+  reach a contrast of 4.5:1 with every bundled theme, unless `minContrast` is `0`. Colours you set
+  with `--kz-ln-fg`, `--kz-ins-indicator-color`, or `--kz-del-indicator-color` still win. The two
+  sign variables no longer have a default value, so custom CSS that reads them needs a fallback.
+  The default of `--kz-ln-highlight-opacity` is now `0.9`.
+- **Readable range labels** (`kazari-rs`): the badge of a labeled range is a solid colour with
+  dark or white text, whichever is easier to read. It uses the solid form of the marker's border
+  colour, such as `--kz-mark-border`. `--kz-label-fg` still sets the text colour, but no longer has
+  a default value.
+- **`js()` is never empty** (`kazari-rs`): it always contains the script that lets the keyboard
+  scroll long lines. A page that left the script out because all buttons were off needs it for that.
+
 ### Fixed
 
+- **Scrolling long lines with the keyboard** (`kazari-rs`): a code area or output panel that is
+  wider than its block can be reached with Tab and scrolled with the arrow keys. It has a visible
+  focus ring, and a label for screen readers with the title or language. Blocks that fit are not
+  extra tab stops. Change the label with the `scroll.label` UI string.
+- **Closing a `collapse={N-M}` section again** (`kazari-rs`): with the default `github` style, the
+  row disappeared when a section opened. The section could not be closed, and keyboard focus was
+  lost. The row now stays as a slim line with a collapse icon.
+- **Names of open sections** (`kazari-rs`): screen readers announce the text of an open section,
+  such as "5 collapsed lines", in every collapse style.
+- **Contrast on marked lines** (`kazari-rs`): code on the first line of a labeled range, and on
+  error and warning lines, is measured against the background of that line, so it meets
+  `minContrast` too.
+- **Themes without a text colour** (`kazari-rs`): a block with such a theme in `theme=` lost all
+  colours of that theme. It gets a dark or light text colour that suits the background.
 - **`kazari process` keeps mdBook's hidden lines hidden** (`kazari-cli`): mdBook wraps hidden
   lines (`# ` lines in Rust blocks, and lines with a `hidelines` prefix) in
   `<span class="boring">`. The processor recovered them as ordinary lines, so they were

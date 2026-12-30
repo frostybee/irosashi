@@ -34,7 +34,7 @@ pub struct EngineArgs {
     #[arg(long, value_name = "NAME|PATH")]
     pub theme_dark: Option<String>,
 
-    /// Minimum WCAG contrast ratio of token colours, 0 to 21 (overrides config; 0 turns it off)
+    /// Minimum WCAG contrast ratio of token colours, 0 to 21 (default 5.5; overrides config; 0 turns it off)
     #[arg(long, value_name = "RATIO")]
     pub min_contrast: Option<f64>,
 }

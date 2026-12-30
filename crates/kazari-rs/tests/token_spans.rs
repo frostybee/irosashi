@@ -75,7 +75,7 @@ impl Highlighter for ByName {
 }
 
 fn builder() -> KazariBuilder {
-    Kazari::builder(ByName).minify(false)
+    Kazari::builder(ByName).minify(false).min_contrast(0.0)
 }
 
 /// The `<code>` element without its end tag.

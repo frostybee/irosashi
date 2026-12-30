@@ -31,7 +31,7 @@ Irosashi is for Rust programs that need Shiki-quality highlighting without a Jav
 
 **Style-to-class mode:** `StyleClassMap` maps each unique style to a deterministic hashed class name. One stylesheet covers every code block on the page.
 
-**Contrast correction:** `HighlighterBuilder::min_contrast` adjusts token foregrounds toward black or white until they meet a WCAG contrast ratio against the theme background. Off by default so fidelity output stays byte-identical to the fixtures.
+**Contrast correction:** `HighlighterBuilder::min_contrast` adjusts token foregrounds toward black or white until they meet a WCAG contrast ratio against the theme background. Off by default so fidelity output stays byte-identical to the fixtures. Kazari has its own [`minContrast`](/docs/reference/configuration#key-reference) for HTML output, which is on by default.
 
 ## The presentation layer
 

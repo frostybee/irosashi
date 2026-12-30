@@ -93,12 +93,12 @@ let kz = Kazari::builder(hl)
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `--kz-ln-fg` | from theme | Line number colour |
+| `--kz-ln-fg` | from theme | Line number colour, at least 4.5:1 on the code background |
 | `--kz-ln-highlight-fg` | from theme | Highlighted line number colour |
 | `--kz-ln-width` | `2ch` | Minimum gutter width |
 | `--kz-ln-padding-inline` | `2ch` | Horizontal padding around line numbers |
 | `--kz-ln-opacity` | `1` | Line number opacity |
-| `--kz-ln-highlight-opacity` | `0.8` | Highlighted line number opacity |
+| `--kz-ln-highlight-opacity` | `0.9` | Highlighted line number opacity |
 | `--kz-gutter-border-color` | from theme | Gutter border colour |
 | `--kz-gutter-border-width` | `1px` | Gutter border width |
 
@@ -123,8 +123,8 @@ let kz = Kazari::builder(hl)
 | `--kz-warning-bg` | `rgba(245,158,11,0.12)` | Warning background |
 | `--kz-warning-border` | `rgba(245,158,11,0.5)` | Warning left border |
 | `--kz-diff-indicator-margin` | `0.3rem` | Margin around diff indicators |
-| `--kz-ins-indicator-color` | `rgba(46,160,67,0.8)` | Insertion indicator colour |
-| `--kz-del-indicator-color` | `rgba(248,81,73,0.8)` | Deletion indicator colour |
+| `--kz-ins-indicator-color` | unset | Insertion indicator colour. When unset, a green with at least 4.5:1 on the line |
+| `--kz-del-indicator-color` | unset | Deletion indicator colour. When unset, a red with at least 4.5:1 on the line |
 
 ### Labels
 
@@ -135,7 +135,7 @@ let kz = Kazari::builder(hl)
 | `--kz-label-del-bg` | `rgba(248,81,73,0.35)` | Label background for deletions |
 | `--kz-label-error-bg` | `rgba(220,38,38,0.35)` | Label background for errors |
 | `--kz-label-warning-bg` | `rgba(245,158,11,0.35)` | Label background for warnings |
-| `--kz-label-fg` | `#ffffff` | Label text colour |
+| `--kz-label-fg` | unset | Label text colour. When unset, dark or white, whichever suits the badge. The badge uses the solid form of the marker's border colour, such as `--kz-ins-border` |
 | `--kz-label-padding` | `0.1rem 0.3rem` | Label padding |
 | `--kz-label-font-size` | `0.75rem` | Label font size |
 | `--kz-label-radius` | `0.2rem` | Label border radius |

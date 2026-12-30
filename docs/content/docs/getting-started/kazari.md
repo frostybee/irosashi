@@ -132,7 +132,7 @@ let page = format!(
 
 `css()` returns the full Kazari stylesheet, including theme variables, marker colours, toolbar
 styles, and the cascade layer. `js()` returns the scripts for the copy button, word wrap
-toggle, fullscreen, and the theme toggle. Both are minified by default.
+toggle, fullscreen, the theme toggle, and scrolling long lines with the keyboard. Both are minified by default.
 
 For long-lived caching with content-hashed filenames, use `assets()` instead:
 

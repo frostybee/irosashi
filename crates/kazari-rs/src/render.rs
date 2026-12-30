@@ -133,7 +133,8 @@ struct ContrastCtx {
     dark_bg: String,
     light_marker_bgs: Option<MarkerBgs>,
     dark_marker_bgs: Option<MarkerBgs>,
-    current_marker: Cell<Option<MarkerType>>,
+    /// The marker of the current line, and whether that line carries a label.
+    current_marker: Cell<Option<(MarkerType, bool)>>,
     cache: RefCell<HashMap<String, String>>,
 }
 
@@ -160,8 +161,7 @@ impl ContrastCtx {
         })
     }
 
-    /// The marker background on mark, ins and del lines, the editor background
-    /// otherwise; `None` when the theme has no usable background.
+    /// The marker background on marked lines, the editor background otherwise; `None` when the theme has no usable background.
     fn effective_bg<'b>(
         &self,
         editor_bg: &'b str,
@@ -171,7 +171,11 @@ impl ContrastCtx {
             return None;
         }
         match self.current_marker.get() {
-            Some(mt) => Some(marker_bgs.and_then(|m| m.bg(mt)).unwrap_or(editor_bg)),
+            Some((mt, labeled)) => Some(
+                marker_bgs
+                    .and_then(|m| m.bg(mt, labeled))
+                    .unwrap_or(editor_bg),
+            ),
             None => Some(editor_bg),
         }
     }
@@ -200,7 +204,7 @@ impl LineCtx<'_> {
                 .resolved_markers
                 .as_ref()
                 .and_then(|m| m.get(&line_num))
-                .map(|entry| entry.marker_type);
+                .map(|entry| (entry.marker_type, !entry.label.is_empty()));
             ctx.current_marker.set(mt);
         }
     }
@@ -427,10 +431,11 @@ fn render_output_panel(sb: &mut String, resolved: &ResolvedBlock, strings: &UISt
     };
     write!(
         sb,
-        "<div class=\"{}\"><div class=\"kz-output-header\"><button class=\"kz-output-toggle\" aria-expanded=\"{}\">{}</button></div><pre class=\"kz-output-pre\">{}</pre></div>",
+        "<div class=\"{}\"><div class=\"kz-output-header\"><button class=\"kz-output-toggle\" aria-expanded=\"{}\">{}</button></div><pre class=\"kz-output-pre\"{}>{}</pre></div>",
         class,
         expanded,
         escape_text(label),
+        scroll_label_attr(label, strings),
         escape_text(&resolved.output_text)
     )
     .unwrap();
@@ -762,6 +767,26 @@ fn display_lang(lang: &str) -> String {
     }
 }
 
+/// What a reader knows the code by: its title or its language.
+fn code_name(resolved: &ResolvedBlock, strings: &UIStrings) -> String {
+    if !resolved.title.is_empty() {
+        resolved.title.clone()
+    } else if !resolved.lang.is_empty() {
+        display_lang(&resolved.lang)
+    } else {
+        strings.code_group_fallback.clone()
+    }
+}
+
+/// The accessible name that the script gives a code area while its lines are too long to
+/// fit.
+fn scroll_label_attr(name: &str, strings: &UIStrings) -> String {
+    format!(
+        " data-kz-scroll-label=\"{}\"",
+        escape_attr(&strings.scroll_label.replace("{}", name))
+    )
+}
+
 fn render_pre_code(
     sb: &mut String,
     tokens: &Tokens,
@@ -808,7 +833,13 @@ fn render_pre_code(
     } else {
         sb.push_str("<pre");
     }
-    write!(sb, " data-language=\"{}\">", escape_attr(&resolved.lang)).unwrap();
+    write!(
+        sb,
+        " data-language=\"{}\"{}>",
+        escape_attr(&resolved.lang),
+        scroll_label_attr(&code_name(resolved, strings), strings)
+    )
+    .unwrap();
 
     let ln_width = if resolved.line_numbers {
         let end_num = resolved.start_line_number + tokens.line_count().saturating_sub(1);

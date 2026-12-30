@@ -1,8 +1,11 @@
 use std::fmt::Write;
 
-use crate::color::{ensure_contrast_on_background, is_light, mix, parse_hex, set_alpha};
-use crate::config::Config;
-use crate::types::{DarkMode, ThemeInfo};
+use crate::color::{
+    ensure_contrast_on_background, ensure_visible_contrast, is_light, mix, on_background,
+    parse_hex, rgba_to_hex, set_alpha, visible_contrast,
+};
+use crate::config::{Config, compute_marker_bgs};
+use crate::types::{DarkMode, MarkerType, ThemeInfo};
 
 const COLLAPSE_EXPAND_ICON: &str = r#"url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m8.177.677 2.896 2.896a.25.25 0 0 1-.177.427H8.75v1.25a.75.75 0 0 1-1.5 0V4H5.104a.25.25 0 0 1-.177-.427L7.823.677a.25.25 0 0 1 .354 0ZM7.25 10.75a.75.75 0 0 1 1.5 0V12h2.146a.25.25 0 0 1 .177.427l-2.896 2.896a.25.25 0 0 1-.354 0l-2.896-2.896A.25.25 0 0 1 5.104 12H7.25v-1.25Zm-5-2a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5ZM6 8a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1 0-1.5h.5A.75.75 0 0 1 6 8Zm2.25.75a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5ZM12 8a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1 0-1.5h.5A.75.75 0 0 1 12 8Zm2.25.75a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5Z'/%3E%3C/svg%3E")"#;
 
@@ -11,7 +14,18 @@ const COLLAPSE_COLLAPSE_ICON: &str = r#"url("data:image/svg+xml,%3Csvg xmlns='ht
 const COLLAPSE_BUTTON_ICON: &str = r#"url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9l-7 7-7-7'/%3E%3C/svg%3E")"#;
 
 /// The WCAG AA contrast ratio for normal text.
-const COLLAPSE_BUTTON_CONTRAST: f64 = 4.5;
+const TEXT_CONTRAST: f64 = 4.5;
+
+/// Text colours for a theme that has none of its own.
+const DEFAULT_LIGHT_FG: &str = "#24292f";
+const DEFAULT_DARK_FG: &str = "#e6edf3";
+
+/// Colours of the diff signs before any contrast correction.
+const INS_SIGN_COLOR: &str = "rgba(46,160,67,0.8)";
+const DEL_SIGN_COLOR: &str = "rgba(248,81,73,0.8)";
+
+/// The default opacity of the line numbers on marked lines.
+const LINE_NUMBER_HIGHLIGHT_OPACITY: f64 = 0.9;
 
 /// The `--kz-ansi-*` variables an ANSI block's standard colours resolve through,
 /// in SGR order (30 to 37, then 90 to 97). The defaults are the Tango palette.
@@ -50,6 +64,18 @@ fn nv(name: impl Into<String>, value: impl Into<String>) -> Var {
     Var {
         name: name.into(),
         value: value.into(),
+    }
+}
+
+/// Gives a theme without a text colour one that suits its editor background.
+pub(crate) fn set_default_text(theme: &mut ThemeInfo) {
+    if theme.fg.is_empty() && !theme.bg.is_empty() {
+        theme.fg = if is_light(&theme.bg) {
+            DEFAULT_LIGHT_FG
+        } else {
+            DEFAULT_DARK_FG
+        }
+        .to_owned();
     }
 }
 
@@ -372,16 +398,20 @@ fn build_theme_vars(tc: &ThemeInfo, cfg: &Config) -> Vec<Var> {
 fn block_overridable_vars(tc: &ThemeInfo, cfg: &Config) -> Vec<Var> {
     let mut vars = vec![nv("--kz-editor-bg", &tc.bg), nv("--kz-editor-fg", &tc.fg)];
 
-    if !tc.line_number_fg.is_empty() {
-        vars.push(nv("--kz-ln-fg", &tc.line_number_fg));
-    }
+    let (default_ln_fg, highlight_fg) = if is_light(&tc.bg) {
+        ("#6e7781", DEFAULT_LIGHT_FG)
+    } else {
+        ("#6e7681", DEFAULT_DARK_FG)
+    };
+    let ln_fg = if tc.line_number_fg.is_empty() {
+        default_ln_fg
+    } else {
+        &tc.line_number_fg
+    };
+    vars.extend(readable_vars(&tc.bg, ln_fg, highlight_fg, cfg));
 
     if is_light(&tc.bg) {
-        if tc.line_number_fg.is_empty() {
-            vars.push(nv("--kz-ln-fg", "#6e7781"));
-        }
         vars.extend([
-            nv("--kz-ln-highlight-fg", "#24292f"),
             nv("--kz-gutter-border-color", "rgba(0,0,0,0.1)"),
             nv("--kz-toolbar-bg", "rgba(229, 231, 235, 0.15)"),
             nv("--kz-toolbar-border", "rgba(209, 213, 219, 0.5)"),
@@ -407,11 +437,7 @@ fn block_overridable_vars(tc: &ThemeInfo, cfg: &Config) -> Vec<Var> {
             ]);
         }
     } else {
-        if tc.line_number_fg.is_empty() {
-            vars.push(nv("--kz-ln-fg", "#6e7681"));
-        }
         vars.extend([
-            nv("--kz-ln-highlight-fg", "#e6edf3"),
             nv("--kz-gutter-border-color", "rgba(255,255,255,0.1)"),
             nv("--kz-toolbar-bg", "rgba(39, 39, 42, 0.6)"),
             nv("--kz-toolbar-border", "rgba(63, 63, 70, 0.4)"),
@@ -449,6 +475,46 @@ fn block_overridable_vars(tc: &ThemeInfo, cfg: &Config) -> Vec<Var> {
     vars
 }
 
+/// The colours of line numbers and diff signs. Unless contrast correction is off, they are
+/// readable on the lines they appear on.
+fn readable_vars(editor_bg: &str, ln_fg: &str, highlight_fg: &str, cfg: &Config) -> [Var; 4] {
+    let mut colors = [ln_fg, highlight_fg, INS_SIGN_COLOR, DEL_SIGN_COLOR].map(str::to_owned);
+    if cfg.min_contrast > 0.0 && !editor_bg.is_empty() {
+        let bgs = compute_marker_bgs(editor_bg);
+        let sign = |rgba, mt| readable_sign(rgba, bgs.bg(mt, false).unwrap_or(editor_bg));
+        colors = [
+            ensure_visible_contrast(ln_fg, 1.0, &[editor_bg], TEXT_CONTRAST),
+            ensure_visible_contrast(
+                highlight_fg,
+                LINE_NUMBER_HIGHLIGHT_OPACITY,
+                &bgs.all(),
+                TEXT_CONTRAST,
+            ),
+            sign(INS_SIGN_COLOR, MarkerType::Ins),
+            sign(DEL_SIGN_COLOR, MarkerType::Del),
+        ];
+    }
+    let [ln_fg, highlight_fg, ins, del] = colors;
+    [
+        nv("--kz-ln-fg", ln_fg),
+        nv("--kz-ln-highlight-fg", highlight_fg),
+        nv("--kz-ins-indicator-auto", ins),
+        nv("--kz-del-indicator-auto", del),
+    ]
+}
+
+/// Starts from the solid colour when the translucent one is too faint, which keeps the green
+/// and red vivid.
+fn readable_sign(rgba: &str, line_bg: &str) -> String {
+    match rgba_to_hex(rgba) {
+        Some(hex) if visible_contrast(&hex, 1.0, &[line_bg]) < TEXT_CONTRAST => {
+            let solid = on_background(&set_alpha(&hex, 1.0), line_bg);
+            ensure_contrast_on_background(&solid, line_bg, TEXT_CONTRAST)
+        }
+        _ => rgba.to_owned(),
+    }
+}
+
 /// The expand button colours. They come from the theme, so the button suits any theme and
 /// stays opaque over the faded code. `fill` and `edge` say how much of the text colour goes
 /// into the background and the border.
@@ -465,7 +531,7 @@ fn collapse_button_vars(tc: &ThemeInfo, default_fg: &str, fill: f64, edge: f64) 
     [
         nv(
             "--kz-collapse-btn-fg",
-            ensure_contrast_on_background(fg, &hover_bg, COLLAPSE_BUTTON_CONTRAST),
+            ensure_contrast_on_background(fg, &hover_bg, TEXT_CONTRAST),
         ),
         nv("--kz-collapse-btn-bg", blend(fill)),
         nv("--kz-collapse-btn-hover-bg", hover_bg),
@@ -509,14 +575,11 @@ fn build_static_vars(cfg: &Config) -> Vec<Var> {
         nv("--kz-warning-border", "rgba(245,158,11,0.5)"),
         nv("--kz-mark-accent-margin", "0rem"),
         nv("--kz-diff-indicator-margin", "0.3rem"),
-        nv("--kz-ins-indicator-color", "rgba(46,160,67,0.8)"),
-        nv("--kz-del-indicator-color", "rgba(248,81,73,0.8)"),
         nv("--kz-label-mark-bg", "rgba(255,200,0,0.35)"),
         nv("--kz-label-ins-bg", "rgba(46,160,67,0.35)"),
         nv("--kz-label-del-bg", "rgba(248,81,73,0.35)"),
         nv("--kz-label-error-bg", "rgba(220,38,38,0.35)"),
         nv("--kz-label-warning-bg", "rgba(245,158,11,0.35)"),
-        nv("--kz-label-fg", "#ffffff"),
         nv("--kz-label-padding", "0.1rem 0.3rem"),
         nv("--kz-label-font-size", "0.75rem"),
         nv("--kz-label-radius", "0.2rem"),
@@ -553,7 +616,10 @@ fn build_static_vars(cfg: &Config) -> Vec<Var> {
         nv("--kz-terminal-dot-green", "#28c840"),
         nv("--kz-ln-width", "2ch"),
         nv("--kz-ln-opacity", "1"),
-        nv("--kz-ln-highlight-opacity", "0.8"),
+        nv(
+            "--kz-ln-highlight-opacity",
+            LINE_NUMBER_HIGHLIGHT_OPACITY.to_string(),
+        ),
         // Never gated on the config: a meta `collapse={ranges}` renders sections on
         // any engine and collapsible.css resolves these without fallbacks.
         nv("--kz-collapse-btn-bg", "rgba(0,0,0,0.04)"),
@@ -792,6 +858,7 @@ mod tests {
     fn theme_toggle_css_scopes_and_switch_rules() {
         let cfg = Config {
             theme_toggle: true,
+            min_contrast: 0.0,
             ..Default::default()
         };
         let light = ThemeInfo {
@@ -888,7 +955,7 @@ mod tests {
             for name in ["--kz-collapse-btn-bg", "--kz-collapse-btn-hover-bg"] {
                 let button = value(name);
                 let ratio = crate::color::contrast_ratio(&text, &button);
-                assert!(ratio >= COLLAPSE_BUTTON_CONTRAST, "{bg} {name}: {ratio}");
+                assert!(ratio >= TEXT_CONTRAST, "{bg} {name}: {ratio}");
                 assert_ne!(button, bg, "{name}");
             }
         }
@@ -966,5 +1033,76 @@ mod tests {
             "{dark_block}"
         );
         assert!(!dark_block.contains("--kz-radius"), "{dark_block}");
+    }
+
+    #[test]
+    fn line_numbers_and_signs_follow_min_contrast() {
+        let github = ThemeInfo {
+            bg: "#ffffff".into(),
+            fg: "#24292e".into(),
+            line_number_fg: "#1b1f234d".into(),
+            ..Default::default()
+        };
+        let value = |cfg: &Config, name: &str| {
+            block_overridable_vars(&github, cfg)
+                .into_iter()
+                .find(|v| v.name == name)
+                .unwrap()
+                .value
+        };
+        let on = Config::default();
+        let ins_bg = compute_marker_bgs("#ffffff")
+            .bg(MarkerType::Ins, false)
+            .unwrap()
+            .to_owned();
+        for (name, bg) in [
+            ("--kz-ln-fg", "#ffffff"),
+            ("--kz-ins-indicator-auto", &ins_bg),
+        ] {
+            let ratio = visible_contrast(&value(&on, name), 1.0, &[bg]);
+            assert!(ratio >= TEXT_CONTRAST, "{name}: {ratio}");
+        }
+
+        let off = Config {
+            min_contrast: 0.0,
+            ..Config::default()
+        };
+        for (name, want) in [
+            ("--kz-ln-fg", "#1b1f234d"),
+            ("--kz-ln-highlight-fg", DEFAULT_LIGHT_FG),
+            ("--kz-ins-indicator-auto", INS_SIGN_COLOR),
+            ("--kz-del-indicator-auto", DEL_SIGN_COLOR),
+        ] {
+            assert_eq!(value(&off, name), want, "{name}");
+        }
+
+        // A default for these would hide the computed colors, and a site that sets them
+        // must win on blocks with their own theme too.
+        let css = generate_vars(&on, &github, Some(&github));
+        for name in [
+            "--kz-label-fg:",
+            "--kz-ins-indicator-color:",
+            "--kz-del-indicator-color:",
+        ] {
+            assert!(!css.contains(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn default_text_suits_the_background() {
+        for (bg, fg, want) in [
+            ("#f7f7f7", "", "#24292f"),
+            ("#0d1117", "", "#e6edf3"),
+            ("#0d1117", "#abcdef", "#abcdef"),
+            ("", "", ""),
+        ] {
+            let mut theme = ThemeInfo {
+                bg: bg.into(),
+                fg: fg.into(),
+                ..Default::default()
+            };
+            set_default_text(&mut theme);
+            assert_eq!(theme.fg, want, "{bg}");
+        }
     }
 }

@@ -113,51 +113,64 @@ pub struct Config {
     pub warning_handler: Option<Box<dyn Fn(&str) + Send + Sync>>,
 }
 
-/// The translucent line marker backgrounds, the same values as the static
-/// `--kz-mark-bg`, `--kz-ins-bg` and `--kz-del-bg` variables.
-pub(crate) const MARKER_BG_COLORS: [(MarkerType, &str); 3] = [
-    (MarkerType::Mark, "rgba(255,200,0,0.12)"),
-    (MarkerType::Ins, "rgba(46,160,67,0.12)"),
-    (MarkerType::Del, "rgba(248,81,73,0.12)"),
+/// The translucent backgrounds of marked lines, and of the lines that carry the label of a
+/// range. The same values as the static `--kz-*-bg` and `--kz-label-*-bg` variables.
+const MARKER_BG_COLORS: [(MarkerType, &str, &str); 5] = [
+    (
+        MarkerType::Mark,
+        "rgba(255,200,0,0.12)",
+        "rgba(255,200,0,0.35)",
+    ),
+    (
+        MarkerType::Ins,
+        "rgba(46,160,67,0.12)",
+        "rgba(46,160,67,0.35)",
+    ),
+    (
+        MarkerType::Del,
+        "rgba(248,81,73,0.12)",
+        "rgba(248,81,73,0.35)",
+    ),
+    (
+        MarkerType::Error,
+        "rgba(220,38,38,0.12)",
+        "rgba(220,38,38,0.35)",
+    ),
+    (
+        MarkerType::Warning,
+        "rgba(245,158,11,0.12)",
+        "rgba(245,158,11,0.35)",
+    ),
 ];
 
 /// Opaque marker backgrounds after compositing on an editor background.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub(crate) struct MarkerBgs {
-    pub mark: String,
-    pub ins: String,
-    pub del: String,
-}
+pub(crate) struct MarkerBgs(Vec<(MarkerType, String, String)>);
 
 impl MarkerBgs {
-    /// Warning and error lines have no dedicated background.
-    pub fn bg(&self, mt: MarkerType) -> Option<&str> {
-        match mt {
-            MarkerType::Mark => Some(&self.mark),
-            MarkerType::Ins => Some(&self.ins),
-            MarkerType::Del => Some(&self.del),
-            MarkerType::Warning | MarkerType::Error => None,
-        }
+    /// The background of a marked line. A labeled line carries the label of its range.
+    pub fn bg(&self, mt: MarkerType, labeled: bool) -> Option<&str> {
+        let (_, line, label) = self.0.iter().find(|(m, ..)| *m == mt)?;
+        Some(if labeled { label } else { line })
+    }
+
+    /// The background of every kind of marked line.
+    pub fn all(&self) -> Vec<&str> {
+        self.0
+            .iter()
+            .flat_map(|(_, line, label)| [line.as_str(), label.as_str()])
+            .collect()
     }
 }
 
 pub(crate) fn compute_marker_bgs(editor_bg: &str) -> MarkerBgs {
-    let composite = |mt: MarkerType| {
-        let rgba = MARKER_BG_COLORS
+    let composite = |rgba| crate::color::rgba_on_background(rgba, editor_bg);
+    MarkerBgs(
+        MARKER_BG_COLORS
             .iter()
-            .find(|(m, _)| *m == mt)
-            .map(|(_, v)| *v)
-            .unwrap_or_default();
-        match crate::color::rgba_to_hex(rgba) {
-            Some(hex) => crate::color::on_background(&hex, editor_bg),
-            None => editor_bg.to_owned(),
-        }
-    };
-    MarkerBgs {
-        mark: composite(MarkerType::Mark),
-        ins: composite(MarkerType::Ins),
-        del: composite(MarkerType::Del),
-    }
+            .map(|(mt, line, label)| (*mt, composite(line), composite(label)))
+            .collect(),
+    )
 }
 
 /// How the language badge is shown: text only, an icon placeholder, or both.
@@ -174,12 +187,12 @@ pub enum LangIconMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum CollapseStyle {
-    /// One-way expand; the summary disappears once opened.
+    /// Summary above the content; its text leaves the row while open.
     #[default]
     Github,
-    /// Re-collapsible, summary above the content.
+    /// Summary above the content, with its text always visible.
     CollapsibleStart,
-    /// Re-collapsible, summary below the content.
+    /// Summary below the content, with its text always visible.
     CollapsibleEnd,
     /// `CollapsibleEnd` when the range reaches the last line, else `CollapsibleStart`.
     CollapsibleAuto,
@@ -436,7 +449,7 @@ impl Default for Config {
             inline_links: false,
             code_groups: false,
             mermaid_pass_through: true,
-            min_contrast: 0.0,
+            min_contrast: 5.5,
             minify: true,
             collapsible: None,
             file_icons: None,
@@ -1696,12 +1709,14 @@ styleOverrides:
     #[test]
     fn marker_bgs_composite_on_editor_background() {
         let light = compute_marker_bgs("#ffffff");
-        assert_eq!(light.mark, "#fff8e0");
-        assert_ne!(light.ins, light.del);
-        assert_eq!(light.bg(MarkerType::Ins), Some(light.ins.as_str()));
-        assert_eq!(light.bg(MarkerType::Warning), None);
+        assert_eq!(light.bg(MarkerType::Mark, false), Some("#fff8e0"));
+        assert_eq!(light.bg(MarkerType::Mark, true), Some("#ffeca6"));
+        let mut distinct = light.all();
+        distinct.sort_unstable();
+        distinct.dedup();
+        assert_eq!(distinct.len(), 10, "{distinct:?}");
         let dark = compute_marker_bgs("#24292e");
-        assert_ne!(dark.mark, light.mark);
+        assert_ne!(dark, light);
     }
 
     #[test]

@@ -67,8 +67,10 @@ no framework dependency, no Node, no WASM.
 - Theme-only stylesheet for sites that ship their own layout CSS
 
 **Accessibility**
-- WCAG contrast enforcement: token colours adjusted per token to meet a configurable minimum ratio,
-  including against marker backgrounds
+- WCAG contrast enforcement, on by default (`min_contrast`, 5.5): token colours adjusted per token
+  to meet a minimum ratio, including against marker backgrounds. Line numbers and diff signs reach
+  4.5:1. `0` turns both off
+- Code that is wider than its block can be reached and scrolled with the keyboard
 - ARIA labels, live regions, screen reader announcements
 - `all: revert` style reset isolates blocks from page CSS
 

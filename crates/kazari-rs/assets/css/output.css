@@ -5,6 +5,10 @@
     margin: 0;
     opacity: var(--kz-output-opacity, 0.7);
 }
+/* The faded panel would fade the focus ring too. */
+.kazari-block .kz-output:has(pre:focus-visible) {
+    opacity: 1;
+}
 .kazari-block .kz-output-header {
     background: var(--kz-output-header-bg, var(--kz-toolbar-bg));
     border-top: 1px solid var(--kz-output-border, rgba(128,128,128,0.2));

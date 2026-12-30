@@ -37,7 +37,7 @@
 }
 .kazari-block .kz-line.ins .kz-code::before {
   content: var(--kz-ins-indicator);
-  color: var(--kz-ins-indicator-color);
+  color: var(--kz-ins-indicator-color, var(--kz-ins-indicator-auto));
   position: absolute;
   left: 0;
   margin-left: var(--kz-diff-indicator-margin);
@@ -46,7 +46,7 @@
 }
 .kazari-block .kz-line.del .kz-code::before {
   content: var(--kz-del-indicator);
-  color: var(--kz-del-indicator-color);
+  color: var(--kz-del-indicator-color, var(--kz-del-indicator-auto));
   position: absolute;
   left: 0;
   margin-left: var(--kz-diff-indicator-margin);
@@ -84,7 +84,8 @@
   left: 0;
   margin-left: 0;
   z-index: 1;
-  color: var(--kz-label-fg);
+  color: var(--kz-label-fg, #ffffff);
+  background: var(--cs-label-accent);
   padding: var(--kz-label-padding);
   font-size: var(--kz-label-font-size);
   border-radius: var(--kz-label-radius);
@@ -92,17 +93,26 @@
   pointer-events: none;
 }
 .kazari-block .kz-line.mark.tm-label .kz-code::before {
-  background: var(--kz-mark-border);
+  --cs-label-accent: var(--kz-mark-border);
 }
 .kazari-block .kz-line.ins.tm-label .kz-code::before {
-  background: var(--kz-ins-border);
+  --cs-label-accent: var(--kz-ins-border);
 }
 .kazari-block .kz-line.del.tm-label .kz-code::before {
-  background: var(--kz-del-border);
+  --cs-label-accent: var(--kz-del-border);
 }
 .kazari-block .kz-line.error.tm-label .kz-code::before {
-  background: var(--kz-error-border);
+  --cs-label-accent: var(--kz-error-border);
 }
 .kazari-block .kz-line.warning.tm-label .kz-code::before {
-  background: var(--kz-warning-border);
+  --cs-label-accent: var(--kz-warning-border);
+}
+/* The badge is the solid form of the accent color, with dark or white text by
+   its lightness, so a changed accent color keeps a readable label. Browsers
+   without relative colors show the accent color as it is. */
+@supports (color: rgb(from white r g b / 1)) {
+  .kazari-block .kz-line.tm-label .kz-code::before {
+    color: var(--kz-label-fg, oklch(from var(--cs-label-accent) clamp(0.1776, (0.6 - l) * 1000, 1) 0 0 / 1));
+    background: rgb(from var(--cs-label-accent) r g b / 1);
+  }
 }

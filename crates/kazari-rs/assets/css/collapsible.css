@@ -24,6 +24,11 @@
     transition: opacity var(--kz-collapse-transition);
     z-index: 1;
 }
+/* Leaves the sides of the focus ring visible. */
+.kazari-block pre:focus-visible ~ .kz-collapse-gradient {
+    left: 2px;
+    right: 2px;
+}
 
 .kazari-block .kz-collapse-bar {
     display: flex;
@@ -245,6 +250,26 @@
     margin-left: 1em;
 }
 
+/* An open section keeps its summary row, so it can be closed again. The text
+   leaves the row but still names the control for screen readers. */
+.kazari-block details[open] > summary .collapse {
+    display: inline-block;
+}
+
+.kazari-block details[open] > summary .expand {
+    display: none;
+}
+
+.kazari-block details[open] > summary .text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 /* Common open section styles */
 .kazari-block .kz-section[open],
 .kazari-block .kz-section details[open] + .content-lines {
@@ -256,15 +281,11 @@
 
 /* --- GitHub style (details is outer element) --- */
 
-.kazari-block details.kz-section[open] > summary {
-    display: none;
-}
-
 .kazari-block details.kz-section[open] {
     background-color: var(--kz-collapse-open-bg);
 }
 
-/* --- Collapsible-start / collapsible-end styles (re-collapsible) --- */
+/* --- Collapsible-start / collapsible-end styles --- */
 
 .kazari-block .kz-section:is(.collapsible-start, .collapsible-end) {
     display: flex;
@@ -276,15 +297,6 @@
 }
 
 .kazari-block .kz-section:is(.collapsible-start, .collapsible-end) .content-lines {
-    display: none;
-}
-
-.kazari-block .kz-section:is(.collapsible-start, .collapsible-end) details[open] .collapse {
-    display: inline-block;
-}
-
-.kazari-block .kz-section:is(.collapsible-start, .collapsible-end) details[open] .expand,
-.kazari-block .kz-section:is(.collapsible-start, .collapsible-end) details[open] .text {
     display: none;
 }
 
@@ -327,6 +339,7 @@
     .kazari-block .kz-gap {
         display: none !important;
     }
+    .kazari-block details.kz-section[open] > summary,
     .kazari-block .kz-section:is(.collapsible-start, .collapsible-end) details {
         display: none !important;
     }

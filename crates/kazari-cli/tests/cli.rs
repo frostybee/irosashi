@@ -361,8 +361,17 @@ fn min_contrast_flag() {
     assert_ne!(plain.stdout, corrected.stdout, "token colours are adjusted");
 
     let mut args = base.to_vec();
+    args.extend(["--min-contrast", "5.5"]);
+    assert_eq!(run(&args, Some(code)).stdout, plain.stdout, "the default");
+
+    let mut args = base.to_vec();
     args.extend(["--min-contrast", "0"]);
-    assert_eq!(run(&args, Some(code)).stdout, plain.stdout);
+    let off = run(&args, Some(code)).stdout;
+    assert_ne!(off, plain.stdout);
+    assert!(
+        off.contains("--sl:#6a737d"),
+        "the theme's own comment colour"
+    );
 
     let mut args = base.to_vec();
     args.extend(["--min-contrast", "22"]);
@@ -843,6 +852,8 @@ fn render_with_a_theme_that_includes_a_base() {
             "javascript",
             "--theme-light",
             theme.to_str().unwrap(),
+            "--min-contrast",
+            "0",
         ],
         Some("if (x) { const y = \"s\"; }\n"),
     );

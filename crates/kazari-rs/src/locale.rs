@@ -32,6 +32,8 @@ pub struct UIStrings {
     pub theme_toggle_label: String,
     pub theme_toggle_announcement: String,
     pub output_label: String,
+    /// Name of a code area that scrolls sideways, with `{}` for the title or language.
+    pub scroll_label: String,
 }
 
 impl Default for UIStrings {
@@ -68,6 +70,7 @@ fn en_us() -> UIStrings {
         theme_toggle_label: "Toggle theme".into(),
         theme_toggle_announcement: "Theme toggled".into(),
         output_label: "Output".into(),
+        scroll_label: "{}, scrollable".into(),
     }
 }
 
@@ -99,6 +102,7 @@ fn fr_fr() -> UIStrings {
         theme_toggle_label: "Basculer le thème".into(),
         theme_toggle_announcement: "Thème basculé".into(),
         output_label: "Sortie".into(),
+        scroll_label: "{}, défilable".into(),
     }
 }
 
@@ -130,6 +134,7 @@ fn ja_jp() -> UIStrings {
         theme_toggle_label: "テーマ切替".into(),
         theme_toggle_announcement: "テーマを切り替えました".into(),
         output_label: "出力".into(),
+        scroll_label: "{}（スクロール可能）".into(),
     }
 }
 
@@ -187,6 +192,7 @@ fn apply_override(s: &mut UIStrings, key: &str, val: &str) {
         "theme.toggle" => &mut s.theme_toggle_label,
         "theme.toggle.announcement" => &mut s.theme_toggle_announcement,
         "output.label" => &mut s.output_label,
+        "scroll.label" => &mut s.scroll_label,
         _ => return,
     };
     *slot = val.to_owned();
@@ -272,6 +278,7 @@ mod tests {
             "theme.toggle",
             "theme.toggle.announcement",
             "output.label",
+            "scroll.label",
         ];
         let overrides: HashMap<String, String> = keys
             .iter()
@@ -394,6 +401,17 @@ mod tests {
             let s = resolve(locale, &HashMap::new());
             assert_eq!(s.line_numbers_hide_label, hide);
             assert_eq!(s.line_numbers_show_label, show);
+        }
+    }
+
+    #[test]
+    fn scroll_label_in_every_locale() {
+        for (locale, want) in [
+            ("en-US", "{}, scrollable"),
+            ("fr-FR", "{}, défilable"),
+            ("ja-JP", "{}（スクロール可能）"),
+        ] {
+            assert_eq!(resolve(locale, &HashMap::new()).scroll_label, want);
         }
     }
 }

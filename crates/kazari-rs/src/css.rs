@@ -324,4 +324,41 @@ mod tests {
         assert!(css.contains(".kazari-block .kz-ln-btn"));
         assert!(css.contains(".kazari-block.kz-hide-ln .kz-gutter"));
     }
+
+    #[test]
+    fn open_section_keeps_its_summary() {
+        let (screen, print) = COLLAPSIBLE.split_once("@media print").unwrap();
+        assert!(print.contains("details.kz-section[open] > summary"));
+        let hidden = regex::Regex::new(r"\[open\] > summary \{\s*display: none").unwrap();
+        assert!(!hidden.is_match(screen));
+        // display: none would leave the open summary without a name.
+        let text = regex::Regex::new(r"details\[open\][^{]*\.text \{([^}]*)\}").unwrap();
+        let rule = &text.captures(screen).unwrap()[1];
+        assert!(!rule.contains("display"), "{rule}");
+        assert!(rule.contains("clip-path: inset(50%)"), "{rule}");
+    }
+
+    #[test]
+    fn label_badge_and_signs_are_readable() {
+        for want in [
+            "--cs-label-accent: var(--kz-mark-border);",
+            "--cs-label-accent: var(--kz-ins-border);",
+            "--cs-label-accent: var(--kz-del-border);",
+            "--cs-label-accent: var(--kz-error-border);",
+            "--cs-label-accent: var(--kz-warning-border);",
+            "background: rgb(from var(--cs-label-accent) r g b / 1);",
+            "color: var(--kz-label-fg, oklch(from var(--cs-label-accent)",
+            "color: var(--kz-ins-indicator-color, var(--kz-ins-indicator-auto));",
+            "color: var(--kz-del-indicator-color, var(--kz-del-indicator-auto));",
+        ] {
+            assert!(MARKERS.contains(want), "{want}");
+        }
+    }
+
+    #[test]
+    fn code_area_has_a_focus_ring() {
+        assert!(BASE.contains(
+            ".kazari-block pre:focus-visible {\n  outline: 2px solid var(--kz-focus-ring, currentColor);\n  outline-offset: -2px;"
+        ));
+    }
 }

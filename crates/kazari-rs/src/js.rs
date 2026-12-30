@@ -8,6 +8,7 @@ static THEME_TOGGLE_JS: &str = include_str!("../assets/js/theme-toggle.js");
 static OUTPUT_JS: &str = include_str!("../assets/js/output.js");
 static COLLAPSIBLE_JS: &str = include_str!("../assets/js/collapsible.js");
 static CODEGROUP_JS: &str = include_str!("../assets/js/codegroup.js");
+static SCROLL_FOCUS_JS: &str = include_str!("../assets/js/scroll-focus.js");
 
 pub fn generate(cfg: &Config) -> String {
     let mut sb = String::with_capacity(4096);
@@ -44,6 +45,9 @@ pub fn generate(cfg: &Config) -> String {
         sb.push_str(CODEGROUP_JS);
     }
 
+    // Never gated: long lines need a keyboard on every engine.
+    sb.push_str(SCROLL_FOCUS_JS);
+
     if cfg.minify {
         crate::minify::js(&sb)
     } else {
@@ -71,7 +75,7 @@ mod tests {
             ..Default::default()
         };
         let js = generate(&cfg);
-        assert!(js.is_empty());
+        assert_eq!(js, crate::minify::js(SCROLL_FOCUS_JS));
     }
 
     #[test]
@@ -100,7 +104,7 @@ mod tests {
 
     #[test]
     fn code_group_js_gated() {
-        assert!(!generate(&Config::default()).contains(".kz-group"));
+        assert!(!generate(&Config::default()).contains(".kz-group-tabs"));
         let cfg = Config {
             code_groups: true,
             ..Default::default()

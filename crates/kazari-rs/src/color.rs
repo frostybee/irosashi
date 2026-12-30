@@ -141,20 +141,67 @@ pub fn on_background(color: &str, background: &str) -> String {
     if a >= 1.0 {
         return color.to_owned();
     }
-    let Some((br, bg, bb, _)) = parse_hex(background) else {
-        return color.to_owned();
-    };
-    to_hex(
+    composite((r, g, b, a), background).unwrap_or_else(|| color.to_owned())
+}
+
+/// `on_background` for a CSS `rgba()` colour. It keeps the exact alpha, which a hex colour
+/// would round. An invalid colour shows the background.
+pub fn rgba_on_background(rgba: &str, background: &str) -> String {
+    parse_rgba(rgba)
+        .and_then(|color| composite(color, background))
+        .unwrap_or_else(|| background.to_owned())
+}
+
+fn composite((r, g, b, a): (f64, f64, f64, f64), background: &str) -> Option<String> {
+    let (br, bg, bb, _) = parse_hex(background)?;
+    Some(to_hex(
         r * a + br * (1.0 - a),
         g * a + bg * (1.0 - a),
         b * a + bb * (1.0 - a),
-    )
+    ))
 }
 
 /// Lightens, then darkens, in twenty 0.05 steps until `color` reaches `min_contrast`
 /// against `bg`; falls back to whichever of black and white contrasts more.
 pub fn ensure_contrast_on_background(color: &str, bg: &str, min_contrast: f64) -> String {
-    if contrast_ratio(color, bg) >= min_contrast {
+    ensure_contrast(color, min_contrast, |candidate| {
+        contrast_ratio(candidate, bg)
+    })
+}
+
+/// `ensure_contrast_on_background` for text that a reader sees through `opacity` and
+/// possibly on several backgrounds. The colour's own alpha counts too, so a faint colour is
+/// changed as little as possible. The result meets the ratio on every background, or comes
+/// as close as black or white can.
+pub fn ensure_visible_contrast(
+    color: &str,
+    opacity: f64,
+    bgs: &[&str],
+    min_contrast: f64,
+) -> String {
+    let ratio = |candidate: &str| visible_contrast(candidate, opacity, bgs);
+    match bgs.first() {
+        Some(bg) if ratio(color) < min_contrast => {
+            ensure_contrast(&on_background(color, bg), min_contrast, ratio)
+        }
+        _ => color.to_owned(),
+    }
+}
+
+/// The lowest contrast ratio of a colour over the given backgrounds, after its own alpha
+/// and an extra `opacity` are applied.
+pub fn visible_contrast(color: &str, opacity: f64, bgs: &[&str]) -> f64 {
+    let Some((r, g, b, a)) = parse_hex(color) else {
+        return 1.0;
+    };
+    bgs.iter()
+        .filter_map(|bg| Some(contrast_ratio(&composite((r, g, b, a * opacity), bg)?, bg)))
+        .fold(21.0, f64::min)
+}
+
+/// Moves a colour toward white, then toward black, until `ratio` reports `min_contrast`.
+fn ensure_contrast(color: &str, min_contrast: f64, ratio: impl Fn(&str) -> f64) -> String {
+    if ratio(color) >= min_contrast {
         return color.to_owned();
     }
     let Some((r, g, b, _)) = parse_hex(color) else {
@@ -176,12 +223,12 @@ pub fn ensure_contrast_on_background(color: &str, bg: &str, min_contrast: f64) -
                     clamp01(b * (1.0 - step)),
                 )
             };
-            if contrast_ratio(&candidate, bg) >= min_contrast {
+            if ratio(&candidate) >= min_contrast {
                 return candidate;
             }
         }
     }
-    if contrast_ratio("#000000", bg) > contrast_ratio("#ffffff", bg) {
+    if ratio("#000000") > ratio("#ffffff") {
         "#000000".to_owned()
     } else {
         "#ffffff".to_owned()
@@ -532,4 +579,35 @@ mod tests {
         "solarized-light",
         "vitesse-light",
     ];
+
+    #[test]
+    fn visible_contrast_counts_alpha() {
+        // The github-light line number color is a dark gray at 30% opacity.
+        let faint = "#1b1f234d";
+        assert!(visible_contrast(faint, 1.0, &["#ffffff"]) < 2.0);
+        let fixed = ensure_visible_contrast(faint, 1.0, &["#ffffff"], 4.5);
+        let ratio = contrast_ratio(&fixed, "#ffffff");
+        assert!((4.5..6.0).contains(&ratio), "{fixed}: {ratio}");
+        assert_eq!(
+            ensure_visible_contrast("#1b1f23cc", 1.0, &["#ffffff"], 4.5),
+            "#1b1f23cc"
+        );
+
+        let bgs = ["#24292e", "#705f1e"];
+        let fixed = ensure_visible_contrast("#888888", 0.9, &bgs, 4.5);
+        assert!(visible_contrast(&fixed, 0.9, &bgs) >= 4.5, "{fixed}");
+        assert_eq!(
+            ensure_visible_contrast("#custom", 1.0, &bgs, 4.5),
+            "#custom"
+        );
+    }
+
+    #[test]
+    fn rgba_on_background_keeps_the_exact_alpha() {
+        assert_eq!(
+            rgba_on_background("rgba(255,200,0,0.35)", "#ffffff"),
+            "#ffeca6"
+        );
+        assert_eq!(rgba_on_background("red", "#ffffff"), "#ffffff");
+    }
 }

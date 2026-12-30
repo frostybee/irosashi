@@ -154,7 +154,7 @@ Each row maps a YAML key to its builder method and the default value from `Confi
 | `languageBadge` | `.language_badge(bool)` | `true` |
 | `fileIcons` | `.file_icons(bool)`. An empty `kz-file-icon` slot before the title, for your stylesheet to fill | `false`, or `true` with `.file_icon_resolver(...)` |
 | `langIconMode` | `.lang_icon_mode(LangIconMode::...)` | `None` |
-| `minContrast` | `.min_contrast(f64)` | `0.0` (disabled) |
+| `minContrast` | `.min_contrast(f64)` | `5.5`. `0` turns it off, along with the adjustment of line numbers and diff signs |
 | `minify` | `.minify(bool)` | `true` |
 | `tabWidth` | `.tab_width(usize)` | `2` |
 | `terminalDotStyle` | `.terminal_dot_style(TerminalDotStyle::...)` | `Colored` |

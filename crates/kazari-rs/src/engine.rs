@@ -599,6 +599,7 @@ fn extract_theme_info(
     if let Some(customizer) = customizer {
         info = customizer(name, info);
     }
+    theme_css::set_default_text(&mut info);
     Ok(info)
 }
 
@@ -1013,8 +1014,8 @@ mod tests {
         let hl = irosashi::Highlighter::new().unwrap();
         Kazari::builder(hl)
             .minify(false)
-            .minify(false)
             .themes("github-light", Some("github-dark"))
+            .min_contrast(0.0)
             .build()
             .unwrap()
     }
@@ -1266,7 +1267,7 @@ mod tests {
     }
 
     #[test]
-    fn contrast_off_by_default_and_adjusts_when_on() {
+    fn contrast_zero_turns_it_off_and_a_ratio_adjusts() {
         let plain = test_engine()
             .render_with_meta("// note", "javascript")
             .unwrap();
@@ -1304,11 +1305,19 @@ mod tests {
         let mark_bg = crate::config::compute_marker_bgs("#ffffff");
         assert_eq!(
             first_style_var(lines[0], "--sl:"),
-            color::ensure_contrast_on_background(&original, &mark_bg.mark, 5.5)
+            color::ensure_contrast_on_background(
+                &original,
+                mark_bg.bg(MarkerType::Mark, false).unwrap(),
+                5.5
+            )
         );
         assert_eq!(
             first_style_var(lines[1], "--sl:"),
-            color::ensure_contrast_on_background(&original, &mark_bg.ins, 5.5)
+            color::ensure_contrast_on_background(
+                &original,
+                mark_bg.bg(MarkerType::Ins, false).unwrap(),
+                5.5
+            )
         );
         assert_eq!(
             first_style_var(lines[2], "--sl:"),
@@ -2116,7 +2125,7 @@ mod tests {
         let src = "print(1)\n---output---\n1\n<done>";
         let html = kz.render_with_meta(src, "python withOutput").unwrap();
         assert!(html.contains("data-lines=\"1\""), "{html}");
-        assert!(html.contains("<div class=\"kz-output\"><div class=\"kz-output-header\"><button class=\"kz-output-toggle\" aria-expanded=\"true\">Output</button></div><pre class=\"kz-output-pre\">1\n&lt;done&gt;</pre></div>"), "{html}");
+        assert!(html.contains("<div class=\"kz-output\"><div class=\"kz-output-header\"><button class=\"kz-output-toggle\" aria-expanded=\"true\">Output</button></div><pre class=\"kz-output-pre\" data-kz-scroll-label=\"Output, scrollable\">1\n&lt;done&gt;</pre></div>"), "{html}");
         assert!(
             html.contains("data-code=\"print(1)\""),
             "copy text excludes output: {html}"
@@ -2171,7 +2180,7 @@ mod tests {
             )
             .unwrap();
         assert!(
-            html.contains("<pre class=\"kz-output-pre\">out\n---output---\nstill out</pre>"),
+            html.contains("scrollable\">out\n---output---\nstill out</pre>"),
             "{html}"
         );
         let html = kz
@@ -2667,5 +2676,85 @@ tabWidth: 4
         assert_eq!(kz.config().tab_width, 4);
         let html = kz.render_with_meta("let x = 1;", "javascript").unwrap();
         assert!(html.contains("kazari-block"));
+    }
+
+    #[test]
+    fn labeled_line_uses_its_own_background_for_contrast() {
+        let kz = contrast_engine(None);
+        for mt in [
+            MarkerType::Mark,
+            MarkerType::Ins,
+            MarkerType::Del,
+            MarkerType::Error,
+            MarkerType::Warning,
+        ] {
+            let options = Options {
+                lang: "javascript".into(),
+                line_markers: vec![crate::types::LineMarker {
+                    marker_type: mt,
+                    lines: vec![crate::types::LineRange { start: 1, end: 2 }],
+                    label: "L".into(),
+                }],
+                ..Default::default()
+            };
+            let html = kz.render("// note\n// note", &options).unwrap();
+            let lines: Vec<&str> = html.split("<div class=\"kz-line").skip(1).collect();
+            let bgs = crate::config::compute_marker_bgs("#ffffff");
+            for (line, labeled) in [(lines[0], true), (lines[1], false)] {
+                // The most common color sits on the code element instead of each token.
+                let own = if line.contains("--sl:") {
+                    first_style_var(line, "--sl:")
+                } else {
+                    first_style_var(&html, "--kz-fg-light:")
+                };
+                let bg = bgs.bg(mt, labeled).unwrap();
+                let ratio = color::contrast_ratio(&own, bg);
+                assert!(ratio >= 5.5, "{mt:?} labeled {labeled}: {ratio}");
+            }
+        }
+    }
+
+    #[test]
+    fn scroll_label_names_the_code_and_the_output() {
+        let kz = Kazari::builder(irosashi::Highlighter::new().unwrap())
+            .output_panel(true)
+            .build()
+            .unwrap();
+        let code = "x\n---output---\ndone";
+        for (meta, want) in [
+            ("go withOutput title=\"main.go\"", "main.go, scrollable"),
+            ("go withOutput", "Go, scrollable"),
+            ("text withOutput", "Text, scrollable"),
+        ] {
+            let html = kz.render_with_meta(code, meta).unwrap();
+            assert!(
+                html.contains(&format!("data-kz-scroll-label=\"{want}\">")),
+                "{want}: {html}"
+            );
+            assert!(html.contains(
+                "<pre class=\"kz-output-pre\" data-kz-scroll-label=\"Output, scrollable\">"
+            ));
+            assert!(
+                !html.contains("tabindex"),
+                "only the script adds a tab stop"
+            );
+        }
+    }
+
+    #[test]
+    fn min_contrast_leaves_typst_output_alone() {
+        let typst = |ratio| {
+            Kazari::builder(irosashi::Highlighter::new().unwrap())
+                .themes("github-light", None)
+                .min_contrast(ratio)
+                .build()
+                .unwrap()
+                .render_with_meta_typst(
+                    "// note\nlet x = 1;\nlet y = 2;",
+                    "javascript showLineNumbers {1} ins={\"New\":2} del={3}",
+                )
+                .unwrap()
+        };
+        assert_eq!(typst(0.0), typst(5.5));
     }
 }

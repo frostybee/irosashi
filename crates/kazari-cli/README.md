@@ -77,7 +77,7 @@ kazari process [dir] [flags]
   --engine <NAME>      highlighting backend, irosashi or syntect (default irosashi; overrides config)
   --theme-light <NAME> light syntax theme (default github-light; overrides config)
   --theme-dark <NAME>  dark syntax theme (default github-dark; overrides config)
-  --min-contrast <N>   minimum WCAG contrast ratio of token colours, 0 to 21 (default off; overrides config)
+  --min-contrast <N>   minimum WCAG contrast ratio of token colours, 0 to 21 (default 5.5, 0 turns it off; overrides config)
   --assets-base <URL>  fixed asset URL prefix instead of per-file relative paths
   --hashed-assets      content hashed asset filenames (kazari-<hash>.css) instead of kazari.css
   --skip-unlabeled     leave blocks without a detectable language untouched

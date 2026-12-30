@@ -292,6 +292,74 @@ fn collapsed_preview_follows_start_line_number() {
     assert_eq!(numbers(&html, false), "10 11 12 13 15 16 17");
 }
 
+/// The class, the other attributes and the number of every line.
+fn numbered_lines(html: &str) -> Vec<(String, String, String)> {
+    let line = Regex::new(r#"<div class="(kz-line[^"]*)"([^>]*)><div class="kz-gutter"><div class="kz-ln" aria-hidden="true">(\d+)<"#).unwrap();
+    line.captures_iter(html)
+        .map(|c| (c[1].to_owned(), c[2].to_owned(), c[3].to_owned()))
+        .collect()
+}
+
+/// Lines 4 to 10 are one run. Its word is spoken again after a collapsed range, also when
+/// the range hides the first lines of the run.
+#[test]
+fn collapsed_range_repeats_the_word_of_a_run() {
+    for style in [
+        "github",
+        "collapsible-start",
+        "collapsible-end",
+        "collapsible-auto",
+    ] {
+        for (meta, want) in [
+            ("ins={4-10} collapse={3-6}", "4 7"),
+            ("ins={4-10} collapse={6-7}", "4 6 8"),
+            ("ins={4-10} collapse={8-10}", "4 8"),
+            ("startLineNumber=21 ins={24-30} collapse={23-26}", "24 27"),
+            ("ins={4-10}", "4"),
+        ] {
+            let meta = format!("go showLineNumbers {meta} collapseStyle=\"{style}\"");
+            let words: Vec<String> = numbered_lines(&render(&engine(), &numbered(12), &meta))
+                .into_iter()
+                .filter(|(_, attrs, _)| attrs.contains("data-kz-mark=\"Added\""))
+                .map(|(_, _, number)| number)
+                .collect();
+            assert_eq!(words.join(" "), want, "{meta}");
+        }
+    }
+}
+
+/// In a "Show more" preview, a marked line that follows a hidden line must have the word,
+/// whatever part of the run the preview shows.
+#[test]
+fn collapsed_preview_names_every_visible_run() {
+    let kz = collapsible(10, 5).build().unwrap();
+    // The second value is the number of visible marked lines.
+    for (meta, want) in [
+        ("ins={8-9}", 2),
+        ("ins={7} ins={9-10}", 3),
+        ("ins={4-20}", 8),
+        ("startLineNumber=21 ins={27-40}", 5),
+    ] {
+        let html = render(&kz, &numbered(24), &format!("go showLineNumbers {meta}"));
+        let mut visible = 0;
+        // Whether a visible line has said the word of this run.
+        let mut spoken = false;
+        for (class, attrs, number) in numbered_lines(&html) {
+            if class.contains("kz-hidden") || !class.contains(" ins") {
+                spoken = false;
+                continue;
+            }
+            visible += 1;
+            spoken |= attrs.contains("data-kz-mark");
+            assert!(
+                spoken,
+                "{meta}: line {number} follows a hidden line without the word"
+            );
+        }
+        assert_eq!(visible, want, "{meta}");
+    }
+}
+
 #[test]
 fn collapse_range_follows_start_line_number() {
     let html = render(

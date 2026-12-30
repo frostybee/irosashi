@@ -21,7 +21,7 @@ use crate::theme_css;
 use crate::tokenize::{self, Tokens, expand_tabs};
 use crate::types::{
     AdjustTargets, AssetFile, Assets, BlockInfo, Frame, InlineMarker, LineMarker, LineRange,
-    ThemeAdjustments, ThemeInfo, Themes, TypstUnknownLanguages,
+    ThemeAdjustments, ThemeInfo, Themes, TitleBarMode, ToolbarButtonsMode, TypstUnknownLanguages,
 };
 
 /// Gets the final say on the colours extracted from a theme, after any
@@ -46,6 +46,8 @@ pub struct Options {
     pub title: String,
     pub theme: String,
     pub frame: Option<Frame>,
+    /// `None` uses the engine setting.
+    pub title_bar: Option<TitleBarMode>,
     pub line_numbers: Option<bool>,
     pub start_line_number: Option<usize>,
     pub wrap: Option<bool>,
@@ -332,6 +334,7 @@ impl Kazari {
             title: options.title.clone(),
             theme: options.theme.clone(),
             frame: options.frame,
+            title_bar: options.title_bar,
             line_numbers: options.line_numbers,
             start_line_number: options.start_line_number,
             wrap: options.wrap,
@@ -552,6 +555,7 @@ impl Kazari {
         resolved.collapse_threshold = collapse.threshold;
         resolved.collapse_segments = collapse.preview_segments;
         resolved.collapse_beyond_cap = collapse.beyond_cap_count;
+        resolved.collapse_hidden = collapse.hidden_count;
         resolved.collapse_ranges = collapse.ranges;
     }
 
@@ -682,6 +686,18 @@ impl KazariBuilder {
         self
     }
 
+    /// When framed blocks draw their title bar. A block overrides it with `titleBar=` in
+    /// its meta string.
+    pub fn title_bar(mut self, mode: TitleBarMode) -> Self {
+        self.config.title_bar = mode;
+        self
+    }
+
+    pub fn toolbar_buttons(mut self, mode: ToolbarButtonsMode) -> Self {
+        self.config.toolbar_buttons = mode;
+        self
+    }
+
     /// Tints the extracted theme colours (page themes and per-block overrides).
     pub fn theme_adjustments(mut self, adjustments: ThemeAdjustments) -> Self {
         self.theme_adjustments = Some(adjustments);
@@ -720,6 +736,13 @@ impl KazariBuilder {
 
     pub fn wrap_button(mut self, enabled: bool) -> Self {
         self.config.wrap_button = enabled;
+        self
+    }
+
+    /// A toolbar button that hides and shows the line numbers of a block. Only framed
+    /// blocks with line numbers get it. Off by default.
+    pub fn line_numbers_button(mut self, enabled: bool) -> Self {
+        self.config.line_numbers_button = enabled;
         self
     }
 
@@ -771,13 +794,17 @@ impl KazariBuilder {
         self
     }
 
+    /// An empty icon slot before the title of editor frames, for a stylesheet to fill.
+    /// Off by default. `false` also turns off the icons of
+    /// [`KazariBuilder::file_icon_resolver`].
     pub fn file_icons(mut self, enabled: bool) -> Self {
-        self.config.file_icons = enabled;
+        self.config.file_icons = Some(enabled);
         self
     }
 
     /// Custom markup for the file icon of an extension, replacing the placeholder
-    /// span.
+    /// span. It turns file icons on, unless [`KazariBuilder::file_icons`] or the config
+    /// file turns them off.
     pub fn file_icon_resolver(
         mut self,
         resolver: impl Fn(&str) -> String + Send + Sync + 'static,
@@ -1117,7 +1144,7 @@ mod tests {
         let html = kz
             .render_with_meta("let x = 1;", "javascript theme=\"dracula\"")
             .unwrap();
-        assert!(html.contains("class=\"kazari-block kz-themed not-content\""));
+        assert!(html.contains("class=\"kazari-block kz-themed kz-hover-buttons not-content\""));
         assert!(
             html.contains(" style=\"--kz-ovl-editor-bg:#282A36;"),
             "{html}"
@@ -2004,7 +2031,7 @@ mod tests {
         let wrap = html.find("kz-wrap-btn").unwrap();
         let font = html.find("kz-font-controls").unwrap();
         let fs = html.find("kz-fs-btn").unwrap();
-        assert!(copy < wrap && wrap < font && font < fs, "{html}");
+        assert!(wrap < font && font < fs && fs < copy, "{html}");
         assert!(html.contains("class=\"kz-font-dec\" aria-label=\"Decrease font size\""));
         assert!(html.contains("class=\"kz-font-inc\" aria-label=\"Increase font size\""));
         assert!(html.contains("class=\"kz-fs-btn\" aria-label=\"Fullscreen\" data-tooltip=\"Fullscreen\" aria-expanded=\"false\""));
@@ -2296,17 +2323,19 @@ mod tests {
             .render_with_meta(&numbered(20), "text showLineNumbers")
             .unwrap();
         assert!(
-            html.starts_with("<div class=\"kazari-block kz-collapsed not-content\""),
+            html.starts_with(
+                "<div class=\"kazari-block kz-collapsed kz-hover-buttons not-content\""
+            ),
             "{html}"
         );
-        assert!(html.contains("<button class=\"kz-collapse-toggle\" aria-expanded=\"false\" aria-label=\"Show more\" data-tooltip=\"Show more\" data-expand=\"Show more\" data-collapse=\"Show less\">"), "{html}");
+        assert!(html.contains("<button class=\"kz-collapse-toggle\" aria-expanded=\"false\" aria-label=\"Show 12 more lines\" data-tooltip=\"Show 12 more lines\" data-expand=\"Show 12 more lines\" data-collapse=\"Show less\">"), "{html}");
         assert!(
             html.contains("<div class=\"kz-collapse-content\"><pre"),
             "{html}"
         );
-        assert!(html.contains("</pre><div class=\"kz-collapse-gradient\"></div></div><div class=\"kz-collapse-bar\"><button class=\"kz-collapse-btn\" aria-expanded=\"false\" data-expand=\"Show more\" data-collapse=\"Show less\" data-expanded-msg=\"Code block expanded\" data-collapsed-msg=\"Code block collapsed\">Show more</button></div><div class=\"kz-sr-announce\" aria-live=\"polite\"></div>"), "{html}");
+        assert!(html.contains("</pre><div class=\"kz-collapse-gradient\"></div></div><div class=\"kz-collapse-bar\"><button class=\"kz-collapse-btn\" aria-expanded=\"false\" data-expand=\"Show 12 more lines\" data-collapse=\"Show less\" data-expanded-msg=\"Code block expanded\" data-collapsed-msg=\"Code block collapsed\">Show 12 more lines</button></div><div class=\"kz-sr-announce\" aria-live=\"polite\"></div>"), "{html}");
         assert_eq!(html.matches("kz-line kz-hidden").count(), 12, "{html}");
-        assert!(html.contains("<div class=\"kz-line kz-hidden\"><div class=\"kz-gutter\"><div class=\"kz-ln\" aria-hidden=\"true\">9</div></div><div class=\"kz-code\"><span"), "{html}");
+        assert!(html.contains("<div class=\"kz-line kz-hidden\"><div class=\"kz-gutter\"><div class=\"kz-ln\" aria-hidden=\"true\">9</div></div><div class=\"kz-code\">line 9</div>"), "{html}");
         assert!(!html.contains("kz-gap"), "{html}");
         assert!(kz.js().contains("kz-collapse-btn"));
         assert!(kz.css().contains(".kz-collapse-bar") || kz.css().contains("kz-collapse"));
@@ -2357,7 +2386,7 @@ mod tests {
             "line 20 hidden but marked: {html}"
         );
         assert!(
-            html.contains(">Show more (+1 highlighted)</button>"),
+            html.contains(">Show 19 more lines (1 highlighted)</button>"),
             "{html}"
         );
         assert_eq!(
@@ -2374,7 +2403,7 @@ mod tests {
         });
         let html = expanded.render_with_meta(&numbered(20), "text").unwrap();
         assert!(
-            html.starts_with("<div class=\"kazari-block not-content\""),
+            html.starts_with("<div class=\"kazari-block kz-hover-buttons not-content\""),
             "{html}"
         );
         assert!(html.contains("<button class=\"kz-collapse-toggle\" aria-expanded=\"true\" aria-label=\"Moins\" data-tooltip=\"Moins\" data-expand=\"Plus\" data-collapse=\"Moins\">"), "{html}");
@@ -2492,7 +2521,7 @@ mod tests {
     fn collapsible_theme_vars_and_toggle_gradient() {
         let kz = collapsible_engine(CollapsibleConfig::default());
         let css = kz.css();
-        assert!(css.contains("--kz-collapse-btn-fg: #4b5563;"), "{css}");
+        assert!(css.contains("--kz-collapse-btn-border:"), "{css}");
         assert!(css.contains("--kz-collapse-gradient-end: var(--kz-editor-bg);"));
         let plain = test_engine().css();
         assert!(
@@ -2510,7 +2539,7 @@ mod tests {
             .build()
             .unwrap();
         let css = both.css();
-        assert!(css.contains("--kz-collapse-btn-fg: #d4d4d8; "), "{css}");
+        assert!(css.contains("--kz-collapse-btn-icon: url("), "{css}");
         assert!(
             css.contains("--kz-collapse-gradient-end: var(--kz-editor-bg); }"),
             "{css}"
@@ -2518,8 +2547,13 @@ mod tests {
     }
 
     #[test]
-    fn file_icons_default_on_and_resolver() {
-        let kz = test_engine();
+    fn file_icons_and_resolver() {
+        let hl = irosashi::Highlighter::new().unwrap();
+        let kz = Kazari::builder(hl)
+            .minify(false)
+            .file_icons(true)
+            .build()
+            .unwrap();
         let html = kz.render_with_meta("x", "rust title=\"app.rs\"").unwrap();
         assert!(html.contains("<span class=\"kz-file-icon\" data-ext=\"rs\"></span><span class=\"kz-title\">app.rs</span>"), "{html}");
         assert!(kz.css().contains("--kz-file-icon-size: 1rem;"));
@@ -2544,11 +2578,7 @@ mod tests {
         );
 
         let hl = irosashi::Highlighter::new().unwrap();
-        let off = Kazari::builder(hl)
-            .minify(false)
-            .file_icons(false)
-            .build()
-            .unwrap();
+        let off = Kazari::builder(hl).minify(false).build().unwrap();
         let html = off.render_with_meta("x", "rust title=\"app.rs\"").unwrap();
         assert!(!html.contains("kz-file-icon"), "{html}");
         assert!(!off.css().contains("--kz-file-icon-size"));

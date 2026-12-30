@@ -9,12 +9,14 @@ static INLINE_MARKERS: &str = include_str!("../assets/css/inline-markers.css");
 static FOCUS: &str = include_str!("../assets/css/focus.css");
 static FRAME: &str = include_str!("../assets/css/frame.css");
 static TOOLBAR: &str = include_str!("../assets/css/toolbar.css");
+static NO_BAR: &str = include_str!("../assets/css/no-bar.css");
 static TOOLTIP: &str = include_str!("../assets/css/tooltip.css");
 static TERMINAL: &str = include_str!("../assets/css/terminal.css");
 static TERMINAL_DOTS_COLORED: &str = include_str!("../assets/css/terminal-dots-colored.css");
 static TERMINAL_DOTS_MINIMAL: &str = include_str!("../assets/css/terminal-dots-minimal.css");
 static COPY: &str = include_str!("../assets/css/copy.css");
 static WRAP: &str = include_str!("../assets/css/wrap.css");
+static LINE_NUMBERS_BUTTON: &str = include_str!("../assets/css/line-numbers-button.css");
 static SCROLLBAR: &str = include_str!("../assets/css/scrollbar.css");
 static STYLE_RESET: &str = include_str!("../assets/css/style-reset.css");
 static SELECTION: &str = include_str!("../assets/css/selection.css");
@@ -26,6 +28,7 @@ static COLLAPSIBLE: &str = include_str!("../assets/css/collapsible.css");
 static FILE_ICONS: &str = include_str!("../assets/css/file-icons.css");
 static LANG_ICONS: &str = include_str!("../assets/css/lang-icons.css");
 static CODEGROUP: &str = include_str!("../assets/css/codegroup.css");
+static HOVER_BUTTONS: &str = include_str!("../assets/css/hover-buttons.css");
 
 fn write_theme_css(sb: &mut String, cfg: &Config, light: &ThemeInfo, dark: Option<&ThemeInfo>) {
     sb.push_str(&crate::theme_css::generate_vars(cfg, light, dark));
@@ -56,8 +59,10 @@ pub fn generate(cfg: &Config, light: &ThemeInfo, dark: Option<&ThemeInfo>) -> St
 
     sb.push_str(FRAME);
     sb.push_str(TOOLBAR);
+    // Never gated: a meta `titleBar=` can hide the bar of one block on any engine.
+    sb.push_str(NO_BAR);
     sb.push_str(TOOLTIP);
-    if cfg.file_icons {
+    if cfg.shows_file_icons() {
         sb.push_str(FILE_ICONS);
     }
     if cfg.lang_icon_mode != crate::config::LangIconMode::None {
@@ -72,6 +77,9 @@ pub fn generate(cfg: &Config, light: &ThemeInfo, dark: Option<&ThemeInfo>) -> St
     }
 
     sb.push_str(WRAP);
+    if cfg.line_numbers_button {
+        sb.push_str(LINE_NUMBERS_BUTTON);
+    }
     // Never gated: a meta `collapse={ranges}` renders sections on any engine.
     sb.push_str(COLLAPSIBLE);
 
@@ -90,6 +98,10 @@ pub fn generate(cfg: &Config, light: &ThemeInfo, dark: Option<&ThemeInfo>) -> St
     if cfg.code_groups {
         sb.push_str(CODEGROUP);
     }
+
+    // Never gated: the rules are keyed to a class that only hover engines write, so a
+    // page that mixes engines stays styled.
+    sb.push_str(HOVER_BUTTONS);
 
     finalize(sb, cfg)
 }
@@ -285,5 +297,26 @@ mod tests {
     fn rules_for_open_blocks_skip_the_wrapper_of_code_tabs() {
         assert!(COLLAPSIBLE.contains(":not(.kz-collapsed, .kz-group)"));
         assert!(!COLLAPSIBLE.contains(":not(.kz-collapsed) "));
+    }
+
+    #[test]
+    fn title_bar_and_hover_rules_always_ship() {
+        let css = generate(&plain(), &light(), None);
+        for want in [".kz-no-bar", ".kz-hover-buttons", ".kz-toolbar-more"] {
+            assert!(css.contains(want), "{want}");
+        }
+    }
+
+    #[test]
+    fn line_numbers_button_css_gated() {
+        let css = generate(&plain(), &light(), None);
+        assert!(!css.contains(".kz-ln-btn") && !css.contains(".kz-hide-ln"));
+        let cfg = Config {
+            line_numbers_button: true,
+            ..plain()
+        };
+        let css = generate(&cfg, &light(), None);
+        assert!(css.contains(".kazari-block .kz-ln-btn"));
+        assert!(css.contains(".kazari-block.kz-hide-ln .kz-gutter"));
     }
 }

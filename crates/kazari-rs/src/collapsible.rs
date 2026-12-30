@@ -11,6 +11,7 @@ pub struct CollapseResult {
     pub threshold: bool,
     pub preview_segments: Vec<PreviewSegment>,
     pub beyond_cap_count: usize,
+    pub hidden_count: usize,
     pub ranges: Vec<CollapseRange>,
 }
 
@@ -67,18 +68,21 @@ pub fn resolve_collapse(
     }
 
     // A preview that already shows everything leaves nothing to expand.
-    if result.threshold && !hides_lines(line_count, &result) {
-        result.threshold = false;
-        result.preview_segments = Vec::new();
-        result.beyond_cap_count = 0;
+    if result.threshold {
+        result.hidden_count = count_hidden_lines(line_count, &result);
+        if result.hidden_count == 0 {
+            result.threshold = false;
+            result.preview_segments = Vec::new();
+            result.beyond_cap_count = 0;
+        }
     }
 
     result
 }
 
-/// Whether the preview leaves out a line. Lines in a collapse range do not count,
+/// How many lines the preview leaves out. Lines in a collapse range do not count,
 /// because their summary row stays visible.
-fn hides_lines(line_count: usize, result: &CollapseResult) -> bool {
+fn count_hidden_lines(line_count: usize, result: &CollapseResult) -> usize {
     let mut shown: Vec<(usize, usize)> = result
         .preview_segments
         .iter()
@@ -86,14 +90,13 @@ fn hides_lines(line_count: usize, result: &CollapseResult) -> bool {
         .chain(result.ranges.iter().map(|r| (r.start, r.end)))
         .collect();
     shown.sort_unstable();
+    let mut hidden = 0;
     let mut next = 1;
     for (start, end) in shown {
-        if start > next {
-            return true;
-        }
+        hidden += start.saturating_sub(next);
         next = next.max(end + 1);
     }
-    next <= line_count
+    hidden + (line_count + 1).saturating_sub(next)
 }
 
 fn should_threshold_collapse(

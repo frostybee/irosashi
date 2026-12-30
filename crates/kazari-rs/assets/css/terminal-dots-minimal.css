@@ -1,5 +1,5 @@
 .kazari-block .kz-terminal-header.kz-dots-minimal {
-  min-height: 2rem;
+  min-height: 1.875rem;
   /* The dots are drawn on top, so the title has to start after them. */
   padding-inline-start: calc(var(--kz-code-padding-inline) + 2.1rem);
 }

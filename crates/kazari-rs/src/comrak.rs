@@ -163,7 +163,7 @@ mod tests {
     fn fence_becomes_kazari_block() {
         let html = render(&engine(), "# Title\n\n```go\npackage main\n```\n\nAfter.\n");
         assert!(html.contains("<h1>Title</h1>"));
-        assert!(html.contains("class=\"kazari-block not-content"));
+        assert!(html.contains("class=\"kazari-block kz-hover-buttons not-content"));
         assert!(html.contains("data-lang=\"go\""));
         assert!(html.contains("package"));
         assert!(html.contains("<p>After.</p>"));
@@ -359,7 +359,9 @@ mod tests {
         );
         assert_eq!(outside.matches("role=\"tab\"").count(), 1);
         assert_eq!(
-            outside.matches("class=\"kazari-block not-content").count(),
+            outside
+                .matches("class=\"kazari-block kz-hover-buttons not-content")
+                .count(),
             3
         );
         assert_eq!(outside.matches("kz-group not-content").count(), 1);

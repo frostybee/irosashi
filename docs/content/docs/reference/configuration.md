@@ -56,6 +56,9 @@ darkMode:
 copyButton: true
 fullscreenButton: true
 wrapButton: true
+lineNumbersButton: true
+titleBar: auto
+toolbarButtons: hover
 lineNumbers: true
 frameDetection: true
 fileNameExtraction: true
@@ -109,7 +112,7 @@ collapsible:
 uiStrings:
   copy.label: Copy
   copy.success: Copied!
-  collapse.expand: Show more
+  collapse.expand.plural: Show {} more lines
   collapse.collapse: Show less
 typst:
   font: "JetBrains Mono"
@@ -134,6 +137,9 @@ Each row maps a YAML key to its builder method and the default value from `Confi
 | `darkMode` | `.dark_mode(DarkMode::...)` | `Selector(".dark")` |
 | `copyButton` | `.copy_button(bool)` | `true` |
 | `wrapButton` | `.wrap_button(bool)` | `true` |
+| `lineNumbersButton` | `.line_numbers_button(bool)`. A button that hides and shows the line numbers of editor and terminal blocks that have them | `false` |
+| `titleBar` | `.title_bar(TitleBarMode::...)`. See [Title bar and buttons](#title-bar-and-buttons) | `auto` |
+| `toolbarButtons` | `.toolbar_buttons(ToolbarButtonsMode::...)`. See [Title bar and buttons](#title-bar-and-buttons) | `hover` |
 | `fullscreenButton` | `.fullscreen_button(bool)` | `true` |
 | `themeToggle` | `.theme_toggle(bool)` | `false` |
 | `outputPanel` | `.output_panel(bool)` | `false` |
@@ -146,7 +152,7 @@ Each row maps a YAML key to its builder method and the default value from `Confi
 | `frameDetection` | `.frame_detection(bool)` | `true` |
 | `fileNameExtraction` | `.file_name_extraction(bool)` | `true` |
 | `languageBadge` | `.language_badge(bool)` | `true` |
-| `fileIcons` | `.file_icons(bool)` | `true` |
+| `fileIcons` | `.file_icons(bool)`. An empty `kz-file-icon` slot before the title, for your stylesheet to fill | `false`, or `true` with `.file_icon_resolver(...)` |
 | `langIconMode` | `.lang_icon_mode(LangIconMode::...)` | `None` |
 | `minContrast` | `.min_contrast(f64)` | `0.0` (disabled) |
 | `minify` | `.minify(bool)` | `true` |
@@ -173,6 +179,42 @@ Each row maps a YAML key to its builder method and the default value from `Confi
 | `languageDefaults` | YAML only | empty |
 | `languageAliases` | YAML only | empty |
 | `defaults` | YAML only | `wrap: false`, `frame: auto` |
+
+## Title bar and buttons
+
+| Key | Value | Effect |
+|-----|-------|--------|
+| `titleBar` | `auto` (default) | Only blocks with a title and terminal blocks draw the bar |
+| | `always` | Every editor and terminal block draws the bar |
+| | `never` | No block draws the bar |
+| `toolbarButtons` | `hover` (default) | The copy button is always visible. The others appear when the block is hovered or has keyboard focus |
+| | `always` | Every button is always visible, with the copy button first |
+
+The language badge, title, terminal dots, and buttons stay when the bar is hidden. Touch screens and fullscreen always show every button. A block overrides `titleBar` with [`titleBar=`](/docs/reference/meta-string-syntax/) in its fence.
+
+For the look of version 0.5.0 and earlier:
+
+```yaml title="kazari.config.yaml"
+titleBar: always
+toolbarButtons: always
+styleOverrides:
+  --kz-toolbar-padding: "0.5rem 1rem"
+  --kz-terminal-header-padding: "0.75rem 1rem"
+```
+
+## Expand button text
+
+The button of a collapsed block says how many lines are hidden, such as "Show 24 more lines". `collapsible.expandButtonText` replaces the text and drops the count. With `uiStrings` you can keep the count:
+
+| Key | Default (en-US) |
+|-----|-----------------|
+| `collapse.expand.singular` | `Show 1 more line` |
+| `collapse.expand.plural` | `Show {} more lines` |
+| `collapse.expand.highlighted` | `{} highlighted`, shown in parentheses when highlighted lines are hidden |
+| `collapse.expand` | `Show more`. Setting only this key also drops the count |
+| `lineNumbers.hide`, `lineNumbers.show` | `Hide line numbers`, `Show line numbers` |
+
+`{}` stands for the number. The `en-US`, `fr-FR`, and `ja-JP` locales include all of these texts.
 
 ## Typst options
 

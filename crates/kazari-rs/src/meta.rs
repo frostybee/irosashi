@@ -1,5 +1,5 @@
 use crate::config::{CollapseSpec, CollapseStyle};
-use crate::types::{Frame, InlineMarker, LineMarker, LineRange, MarkerType};
+use crate::types::{Frame, InlineMarker, LineMarker, LineRange, MarkerType, TitleBarMode};
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct BlockOptions {
@@ -7,6 +7,7 @@ pub struct BlockOptions {
     pub title: String,
     pub theme: String,
     pub frame: Option<Frame>,
+    pub title_bar: Option<TitleBarMode>,
     pub line_numbers: Option<bool>,
     pub start_line_number: Option<usize>,
     pub wrap: Option<bool>,
@@ -80,6 +81,14 @@ pub fn parse(meta: &str) -> ParseResult {
                 _ => Frame::Auto,
             };
             result.block_options.frame = Some(frame);
+        } else if let Some(val) = tok.strip_prefix("titleBar=") {
+            // An unrecognized value keeps the engine setting.
+            result.block_options.title_bar = match unquote(val).as_str() {
+                "always" => Some(TitleBarMode::Always),
+                "auto" => Some(TitleBarMode::Auto),
+                "never" => Some(TitleBarMode::Never),
+                _ => continue,
+            };
         } else if let Some(val) = tok.strip_prefix("startLineNumber=") {
             if let Ok(n) = unquote(val).parse::<usize>() {
                 result.block_options.start_line_number = Some(n);
@@ -724,5 +733,18 @@ mod tests {
         let r = parse("/ab+/ wrap");
         assert_eq!(r.block_options.lang, "");
         assert_eq!(r.inline_markers.len(), 1);
+    }
+
+    #[test]
+    fn title_bar_values() {
+        for (meta, want) in [
+            ("go titleBar=always", Some(TitleBarMode::Always)),
+            ("go titleBar=auto", Some(TitleBarMode::Auto)),
+            ("go titleBar=\"never\"", Some(TitleBarMode::Never)),
+            ("go titleBar=sometimes", None),
+            ("go", None),
+        ] {
+            assert_eq!(parse(meta).block_options.title_bar, want, "{meta}");
+        }
     }
 }

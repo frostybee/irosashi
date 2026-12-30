@@ -36,9 +36,11 @@ no framework dependency, no Node, no WASM.
 **Frames and chrome**
 - Editor and terminal frames (macOS-style dots, coloured or minimal)
 - Automatic frame detection: shell languages get terminal frames
-- Title bars with file icons and language badges
+- Title bars with language badges and optional file icons; drawn only where they carry a title or
+  terminal dots, or on every block
+- Toolbar buttons that appear on hover or keyboard focus, or always; the copy button always shows
 - File name extraction from code comments (`// config.rs` becomes the title)
-- Copy-to-clipboard, word wrap toggle, fullscreen with font size controls
+- Copy-to-clipboard, word wrap toggle, line numbers toggle, fullscreen with font size controls
 - Per-block theme toggle (light/dark independent of the page theme)
 
 **Markers and annotations**
@@ -51,7 +53,8 @@ no framework dependency, no Node, no WASM.
 - Inline links: `@[text](url)` renders clickable links inside code
 
 **Collapsible sections**
-- Threshold-based: auto-collapse blocks exceeding N lines with a preview and expand button
+- Threshold-based: auto-collapse blocks exceeding N lines with a preview and an expand
+  button that counts the hidden lines
 - Range-based: collapse specific line ranges with `collapse={3-10}`
 - Four collapse styles: github, collapsible-start, collapsible-end, collapsible-auto
 
@@ -294,6 +297,8 @@ darkMode:
   selector: ".dark"
 copyButton: true
 fullscreenButton: true
+titleBar: auto
+toolbarButtons: hover
 lineNumbers: false
 collapsible:
   lineThreshold: 15
@@ -327,6 +332,7 @@ Per-block overrides go after the language in the opening fence:
 | `showLineNumbers` | | Enable line numbers |
 | `startLineNumber=N` | `startLineNumber=10` | First line number; ranges in the other options then use the displayed numbers |
 | `frame=` | `frame=terminal` | `code`, `terminal`, `none`, `auto` |
+| `titleBar=` | `titleBar=never` | When to draw the title bar: `auto`, `always`, `never` |
 | `theme="..."` | `theme="dracula"` | Per-block theme override; an unknown name keeps the page's theme |
 | `wrap` | | Enable word wrap |
 | `preserveIndent=false` | | Do not indent wrapped lines |

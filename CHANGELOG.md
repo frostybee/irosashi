@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Title bar visibility** (`kazari-rs`): `titleBar` in the config file, or `.title_bar(...)`, sets
+  when editor and terminal blocks draw the bar: `auto` (default) for blocks with a title and
+  terminals, `always`, or `never`. A block overrides it with `titleBar=` in its fence. The
+  language badge, title, dots and buttons stay when the bar is hidden.
+- **Toolbar button visibility** (`kazari-rs`): `toolbarButtons` in the config file, or
+  `.toolbar_buttons(...)`. `hover` (default) always shows the copy button and shows the others
+  when the block is hovered or has keyboard focus. `always` shows every button. Touch screens
+  and fullscreen always show every button.
+- **Line numbers button** (`kazari-rs`): `lineNumbersButton: true`, or
+  `.line_numbers_button(true)`, adds a button that hides and shows the line numbers of a block.
+  Off by default.
+
 ### Fixed
 
 - **`kazari process` keeps mdBook's hidden lines hidden** (`kazari-cli`): mdBook wraps hidden
@@ -58,6 +72,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Quieter code blocks by default** (`kazari-rs`): existing sites look different after an upgrade.
+  Editor blocks without a title have no title bar, the copy button is at the far right, and the
+  other buttons appear on hover. For the earlier look, set `titleBar: always` and
+  `toolbarButtons: always`. Check custom CSS or scripts that expect the bar, the order of the
+  buttons, or buttons that are direct children of `.kz-toolbar-right` or `.kz-terminal-actions`.
+- **Shorter title bars** (`kazari-rs`): editor and terminal bars are both 35px high, instead of 47px
+  and 55px, and 39px on touch screens. `--kz-toolbar-padding` and `--kz-terminal-header-padding`
+  are now `0.125rem 1rem`. For the earlier heights, set them to `0.5rem 1rem` and
+  `0.75rem 1rem`.
+- **Expand button** (`kazari-rs`): it sits over the last faded lines and counts the hidden lines,
+  such as "Show 24 more lines", in all bundled languages. It has an arrow, and its colors come
+  from the code theme. A custom text is kept without a count and also shows on the arrow button
+  in the toolbar. For the earlier text, set `expandButtonText: "Show more"` under `collapsible`.
+  New UI string keys: `collapse.expand.singular`, `collapse.expand.plural` and
+  `collapse.expand.highlighted`. `--kz-collapse-btn-icon` sets the arrow.
+- **File icons are off by default** (`kazari-rs`): the empty icon slot showed as a gap on sites that
+  did not fill it. Set `fileIcons: true` or `.file_icons(true)` to keep your icons. A
+  `.file_icon_resolver(...)` turns them on, unless `fileIcons` is `false`. In Rust,
+  `Config::file_icons` is now an `Option<bool>`.
+- **Smaller HTML** (`kazari-rs`): neighboring pieces of code with the same style share one `<span>`,
+  and text in the most common color of the block has none. Colors and copied text stay the same.
+  Check custom CSS or `post_render` callbacks that expect a `<span>` around every token. Typst
+  output and the HTML of the `irosashi` crate do not change.
 - **`themes` in the config file** (`kazari-rs`): a key that is left out keeps its default, so
   `themes: { light: nord }` still has the `github-dark` dark theme. Use `dark: ""` for a single
   theme. The `kazari` binary already worked this way for the omitted key. In Rust,

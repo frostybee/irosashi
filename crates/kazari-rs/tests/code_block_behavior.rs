@@ -343,7 +343,7 @@ fn only_existing_highlighted_lines_are_counted() {
         "go {24-200} startLineNumber=10",
     ] {
         let html = render(&kz, &numbered(20), meta);
-        assert!(html.contains("(+6 highlighted)"), "{meta}: {html}");
+        assert!(html.contains("(6 highlighted)"), "{meta}: {html}");
     }
 }
 
@@ -457,7 +457,7 @@ fn changed_diff_lines_extend_the_preview() {
     let code = " same\n".repeat(5) + "+added\n" + &" same\n".repeat(13) + "+late";
     let kz = collapsible(10, 4).build().unwrap();
     let html = render(&kz, &code, "diff lang=\"go\" showLineNumbers");
-    assert!(html.contains("(+1 highlighted)"), "{html}");
+    assert!(html.contains("(1 highlighted)"), "{html}");
     assert_eq!(numbers(&html, false), "1 2 3 4 5 6 7");
 }
 

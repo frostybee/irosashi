@@ -138,7 +138,7 @@ mod tests {
     fn fence_becomes_kazari_block() {
         let html = render(&engine(), "# Title\n\n```go\npackage main\n```\n\nAfter.\n");
         assert!(html.contains("<h1>Title</h1>"));
-        assert!(html.contains("class=\"kazari-block not-content"));
+        assert!(html.contains("class=\"kazari-block kz-hover-buttons not-content"));
         assert!(html.contains("data-lang=\"go\""));
         assert!(html.contains("package"));
         assert!(html.contains("<p>After.</p>"));
@@ -306,7 +306,7 @@ mod tests {
             &kz,
             "```rust\nx\n```\n\n:::code-group\n```go\nx\n```\n:::\n",
         );
-        assert!(outside.contains("class=\"kazari-block not-content"));
+        assert!(outside.contains("class=\"kazari-block kz-hover-buttons not-content"));
         assert!(outside.contains("kz-group"));
     }
 

@@ -10,10 +10,12 @@ use crate::config::{
 };
 use crate::escape::{escape_attr, escape_text};
 use crate::highlighter::{FontStyle, Token};
-use crate::locale::UIStrings;
+use crate::locale::{self, UIStrings};
 use crate::marker::{self, InlineAnnotation, ResolvedLine, Segment};
 use crate::tokenize::{Tokens, format_font_style};
-use crate::types::{Frame, LinkAnnotation, MarkerType, TerminalDotStyle};
+use crate::types::{
+    Frame, LinkAnnotation, MarkerType, TerminalDotStyle, TitleBarMode, ToolbarButtonsMode,
+};
 
 const EXTERNAL_LINK_SVG: &str = r#"<svg class="kz-link-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>"#;
 
@@ -31,6 +33,8 @@ const FONT_INCREASE_SVG: &str = r#"<svg class="kz-font-icon" aria-hidden="true" 
 
 const FONT_DECREASE_SVG: &str = r#"<svg class="kz-font-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 12h12"/></svg>"#;
 
+const LINE_NUMBERS_SVG: &str = r#"<svg class="kz-ln-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>"#;
+
 const THEME_TOGGLE_LIGHT_SVG: &str = r#"<svg class="kz-theme-toggle-light-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="5" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>"#;
 
 const THEME_TOGGLE_DARK_SVG: &str = r#"<svg class="kz-theme-toggle-dark-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>"#;
@@ -45,14 +49,34 @@ fn initially_collapsed(cfg: &Config) -> bool {
     cfg.collapsible.as_ref().is_none_or(|c| c.default_collapsed)
 }
 
+/// In auto mode the bar appears only where it carries a title or terminal dots.
+fn shows_title_bar(resolved: &ResolvedBlock) -> bool {
+    match resolved.title_bar {
+        TitleBarMode::Always => true,
+        TitleBarMode::Never => false,
+        TitleBarMode::Auto => !resolved.title.is_empty() || resolved.frame == Frame::Terminal,
+    }
+}
+
+/// A block without line numbers has nothing to hide.
+fn shows_line_numbers_button(resolved: &ResolvedBlock, cfg: &Config) -> bool {
+    cfg.line_numbers_button && resolved.line_numbers
+}
+
 struct CollapseTexts<'a> {
-    expand: &'a str,
+    expand: String,
     collapse: &'a str,
     expanded: &'a str,
     collapsed: &'a str,
 }
 
-fn collapse_texts<'a>(cfg: &'a Config, strings: &'a UIStrings) -> CollapseTexts<'a> {
+/// The texts of the two buttons that open and close a threshold block, so the bar and the
+/// toolbar always say the same.
+fn collapse_texts<'a>(
+    resolved: &ResolvedBlock,
+    cfg: &'a Config,
+    strings: &'a UIStrings,
+) -> CollapseTexts<'a> {
     let pick = |custom: Option<&'a String>, default: &'a String| -> &'a str {
         match custom {
             Some(s) if !s.is_empty() => s,
@@ -61,9 +85,11 @@ fn collapse_texts<'a>(cfg: &'a Config, strings: &'a UIStrings) -> CollapseTexts<
     };
     let c = cfg.collapsible.as_ref();
     CollapseTexts {
-        expand: pick(
-            c.map(|c| &c.expand_button_text),
-            &strings.expand_button_text,
+        expand: locale::expand_text(
+            strings,
+            c.map_or("", |c| c.expand_button_text.as_str()),
+            resolved.collapse_hidden,
+            resolved.collapse_beyond_cap,
         ),
         collapse: pick(
             c.map(|c| &c.collapse_button_text),
@@ -90,6 +116,10 @@ struct LineCtx<'a> {
     collapse_range_map: HashMap<usize, usize>,
     threshold_visible: Option<HashSet<usize>>,
     contrast: Option<ContrastCtx>,
+    /// The style attribute of every token, by line and token index.
+    token_styles: Vec<Vec<String>>,
+    /// The style that plain text inherits from `<code>`; empty when there is none.
+    default_style: String,
 }
 
 /// Backgrounds the token colours are adjusted against when `min_contrast` is on;
@@ -220,6 +250,9 @@ pub fn render_block(
     if resolved.collapse_threshold && initially_collapsed(cfg) {
         wrapper_class.push_str(" kz-collapsed");
     }
+    if cfg.toolbar_buttons == ToolbarButtonsMode::Hover {
+        wrapper_class.push_str(" kz-hover-buttons");
+    }
     wrapper_class.push_str(" not-content");
     write!(sb, "<div class=\"{}\"", wrapper_class).unwrap();
     if cfg.data_line_count {
@@ -255,23 +288,32 @@ fn render_framed_block(
     cfg: &Config,
     strings: &UIStrings,
 ) {
-    let mut classes = String::from("frame");
-    if !resolved.title.is_empty() {
-        classes.push_str(" has-title");
-    }
-    write!(
-        sb,
-        "<figure class=\"{}\" data-lang=\"{}\">",
-        classes,
-        escape_attr(&resolved.lang)
-    )
-    .unwrap();
+    open_figure(sb, "frame", resolved);
 
     render_toolbar(sb, resolved, cfg, strings);
     render_code_area(sb, tokens, resolved, cfg, strings);
     render_output_panel(sb, resolved, strings);
 
     sb.push_str("</figure>\n");
+}
+
+fn open_figure(sb: &mut String, base_class: &str, resolved: &ResolvedBlock) {
+    let title = if resolved.title.is_empty() {
+        ""
+    } else {
+        " has-title"
+    };
+    let bar = if shows_title_bar(resolved) {
+        ""
+    } else {
+        " kz-no-bar"
+    };
+    write!(
+        sb,
+        "<figure class=\"{base_class}{title}{bar}\" data-lang=\"{}\">",
+        escape_attr(&resolved.lang)
+    )
+    .unwrap();
 }
 
 /// The `pre` with its threshold-collapse wrapper, gradient and bar when the block
@@ -299,24 +341,16 @@ fn render_collapse_bar(
     cfg: &Config,
     strings: &UIStrings,
 ) {
-    let texts = collapse_texts(cfg, strings);
-    let expand = if resolved.collapse_beyond_cap > 0 {
-        format!(
-            "{} (+{} highlighted)",
-            texts.expand, resolved.collapse_beyond_cap
-        )
-    } else {
-        texts.expand.to_owned()
-    };
+    let texts = collapse_texts(resolved, cfg, strings);
     let (expanded, text) = if initially_collapsed(cfg) {
-        ("false", expand.as_str())
+        ("false", texts.expand.as_str())
     } else {
         ("true", texts.collapse)
     };
     write!(
         sb,
         "<div class=\"kz-collapse-bar\"><button class=\"kz-collapse-btn\" aria-expanded=\"{expanded}\" data-expand=\"{}\" data-collapse=\"{}\" data-expanded-msg=\"{}\" data-collapsed-msg=\"{}\">{}</button></div><div class=\"kz-sr-announce\" aria-live=\"polite\"></div>",
-        escape_attr(&expand),
+        escape_attr(&texts.expand),
         escape_attr(texts.collapse),
         escape_attr(texts.expanded),
         escape_attr(texts.collapsed),
@@ -332,17 +366,7 @@ fn render_terminal_frame(
     cfg: &Config,
     strings: &UIStrings,
 ) {
-    let mut classes = String::from("frame is-terminal");
-    if !resolved.title.is_empty() {
-        classes.push_str(" has-title");
-    }
-    write!(
-        sb,
-        "<figure class=\"{}\" data-lang=\"{}\">",
-        classes,
-        escape_attr(&resolved.lang)
-    )
-    .unwrap();
+    open_figure(sb, "frame is-terminal", resolved);
 
     if cfg.terminal_dot_style == TerminalDotStyle::Minimal {
         sb.push_str("<div class=\"kz-terminal-header kz-dots-minimal\">");
@@ -365,9 +389,14 @@ fn render_terminal_frame(
         )
         .unwrap();
     }
-    if cfg.copy_button || cfg.wrap_button || cfg.fullscreen_button || theme_toggle_active(cfg) {
+    if cfg.copy_button
+        || cfg.wrap_button
+        || shows_line_numbers_button(resolved, cfg)
+        || cfg.fullscreen_button
+        || theme_toggle_active(cfg)
+    {
         sb.push_str("<div class=\"kz-terminal-actions\">");
-        render_action_buttons(sb, resolved, cfg, strings);
+        render_buttons(sb, resolved, cfg, strings, false);
         sb.push_str("</div>");
     }
     sb.push_str("</div>");
@@ -437,14 +466,19 @@ fn ansi_var(hex: &str) -> Option<String> {
 }
 
 fn render_toolbar(sb: &mut String, resolved: &ResolvedBlock, cfg: &Config, strings: &UIStrings) {
-    sb.push_str("<div class=\"kz-toolbar\">");
+    let show_lang = cfg.language_badge && !resolved.lang.is_empty();
+    if !shows_title_bar(resolved) && !show_lang && resolved.title.is_empty() {
+        sb.push_str("<div class=\"kz-toolbar kz-toolbar-float\">");
+    } else {
+        sb.push_str("<div class=\"kz-toolbar\">");
+    }
 
     sb.push_str("<div class=\"kz-toolbar-left\">");
-    if cfg.language_badge && !resolved.lang.is_empty() {
+    if show_lang {
         render_lang_badge(sb, &resolved.lang, cfg);
     }
     if !resolved.title.is_empty() {
-        if cfg.file_icons
+        if cfg.shows_file_icons()
             && let Some(ext) = file_ext(&resolved.title)
         {
             match &cfg.file_icon_resolver {
@@ -467,43 +501,95 @@ fn render_toolbar(sb: &mut String, resolved: &ResolvedBlock, cfg: &Config, strin
     sb.push_str("</div>");
 
     sb.push_str("<div class=\"kz-toolbar-right\">");
-    render_action_buttons(sb, resolved, cfg, strings);
-    if resolved.collapse_threshold {
-        let texts = collapse_texts(cfg, strings);
-        let (expanded, tooltip) = if initially_collapsed(cfg) {
-            ("false", texts.expand)
-        } else {
-            ("true", texts.collapse)
-        };
-        write!(
-            sb,
-            "<button class=\"kz-collapse-toggle\" aria-expanded=\"{}\" aria-label=\"{}\" data-tooltip=\"{}\" data-expand=\"{}\" data-collapse=\"{}\">",
-            expanded,
-            escape_attr(tooltip),
-            escape_attr(tooltip),
-            escape_attr(texts.expand),
-            escape_attr(texts.collapse),
-        )
-        .unwrap();
-        sb.push_str(CHEVRON_SVG);
-        sb.push_str("</button>");
-    }
+    render_buttons(sb, resolved, cfg, strings, true);
     sb.push_str("</div>");
 
     sb.push_str("</div>");
 }
 
-fn render_action_buttons(
+/// The buttons of an editor toolbar or a terminal header. In hover mode the copy button
+/// comes last, so it holds the corner while the buttons beside it are hidden.
+fn render_buttons(
+    sb: &mut String,
+    resolved: &ResolvedBlock,
+    cfg: &Config,
+    strings: &UIStrings,
+    with_collapse_toggle: bool,
+) {
+    let mut more = String::new();
+    render_secondary_buttons(&mut more, resolved, cfg, strings);
+    if with_collapse_toggle && resolved.collapse_threshold {
+        render_collapse_toggle(&mut more, resolved, cfg, strings);
+    }
+
+    match cfg.toolbar_buttons {
+        ToolbarButtonsMode::Hover => {
+            if !more.is_empty() {
+                write!(sb, "<div class=\"kz-toolbar-more\">{more}</div>").unwrap();
+            }
+            if cfg.copy_button {
+                render_copy_button(sb, &resolved.raw_code, strings);
+            }
+        }
+        ToolbarButtonsMode::Always => {
+            if cfg.copy_button {
+                render_copy_button(sb, &resolved.raw_code, strings);
+            }
+            sb.push_str(&more);
+        }
+    }
+}
+
+fn render_collapse_toggle(
     sb: &mut String,
     resolved: &ResolvedBlock,
     cfg: &Config,
     strings: &UIStrings,
 ) {
-    if cfg.copy_button {
-        render_copy_button(sb, &resolved.raw_code, strings);
-    }
+    let texts = collapse_texts(resolved, cfg, strings);
+    let (expanded, tooltip) = if initially_collapsed(cfg) {
+        ("false", texts.expand.as_str())
+    } else {
+        ("true", texts.collapse)
+    };
+    write!(
+        sb,
+        "<button class=\"kz-collapse-toggle\" aria-expanded=\"{}\" aria-label=\"{}\" data-tooltip=\"{}\" data-expand=\"{}\" data-collapse=\"{}\">",
+        expanded,
+        escape_attr(tooltip),
+        escape_attr(tooltip),
+        escape_attr(&texts.expand),
+        escape_attr(texts.collapse),
+    )
+    .unwrap();
+    sb.push_str(CHEVRON_SVG);
+    sb.push_str("</button>");
+}
+
+/// There is no `aria-pressed`, because the label itself changes with the state.
+fn render_line_numbers_button(sb: &mut String, strings: &UIStrings) {
+    let hide = escape_attr(&strings.line_numbers_hide_label);
+    let show = escape_attr(&strings.line_numbers_show_label);
+    write!(
+        sb,
+        "<button class=\"kz-ln-btn\" aria-label=\"{hide}\" data-tooltip=\"{hide}\" data-hide=\"{hide}\" data-show=\"{show}\">"
+    )
+    .unwrap();
+    sb.push_str(LINE_NUMBERS_SVG);
+    sb.push_str("</button>");
+}
+
+fn render_secondary_buttons(
+    sb: &mut String,
+    resolved: &ResolvedBlock,
+    cfg: &Config,
+    strings: &UIStrings,
+) {
     if cfg.wrap_button {
         render_wrap_button(sb, resolved, strings);
+    }
+    if shows_line_numbers_button(resolved, cfg) {
+        render_line_numbers_button(sb, strings);
     }
     if theme_toggle_active(cfg) {
         render_theme_toggle_button(sb, cfg, strings);
@@ -699,7 +785,7 @@ fn render_pre_code(
     } else {
         None
     };
-    let lctx = LineCtx {
+    let mut lctx = LineCtx {
         resolved,
         cfg,
         is_dual: tokens.is_dual(),
@@ -709,7 +795,11 @@ fn render_pre_code(
         collapse_range_map,
         threshold_visible,
         contrast: ContrastCtx::new(resolved, cfg),
+        token_styles: Vec::new(),
+        default_style: String::new(),
     };
+    lctx.token_styles = build_token_styles(tokens, &lctx);
+    lctx.default_style = find_default_style(tokens, &lctx);
 
     if resolved.wrap {
         sb.push_str("<pre class=\"wrap\"");
@@ -726,22 +816,27 @@ fn render_pre_code(
         0
     };
 
+    sb.push_str("<code");
     if lctx.has_focus {
-        if ln_width > 0 {
-            write!(
-                sb,
-                "<code class=\"has-focus\" style=\"--kz-ln-width:{}ch\">",
-                ln_width
-            )
-            .unwrap();
-        } else {
-            sb.push_str("<code class=\"has-focus\">");
-        }
-    } else if ln_width > 0 {
-        write!(sb, "<code style=\"--kz-ln-width:{}ch\">", ln_width).unwrap();
-    } else {
-        sb.push_str("<code>");
+        sb.push_str(" class=\"has-focus\"");
     }
+    let mut code_styles = Vec::new();
+    if ln_width > 0 {
+        code_styles.push(format!("--kz-ln-width:{ln_width}ch"));
+    }
+    if !lctx.default_style.is_empty() {
+        // The names must differ from the ones on tokens: a token without a colour of its
+        // own would otherwise inherit `--sl` or `--sd`.
+        code_styles.push(
+            lctx.default_style
+                .replace("--sl:", "--kz-fg-light:")
+                .replace("--sd:", "--kz-fg-dark:"),
+        );
+    }
+    if !code_styles.is_empty() {
+        write!(sb, " style=\"{}\"", code_styles.join(";")).unwrap();
+    }
+    sb.push('>');
 
     for i in 0..tokens.line_count() {
         let line_num = resolved.start_line_number + i;
@@ -906,13 +1001,13 @@ fn render_line(
     hidden: bool,
     lctx: &LineCtx<'_>,
 ) {
-    lctx.set_current_line(line_num);
     let (extra, label_attr) = marker_and_focus_classes(line_num, lctx);
     let hidden_class = if hidden { " kz-hidden" } else { "" };
     let classes = format!("kz-line{hidden_class}{extra}");
 
     let line_text = tokens.line_text(line_idx);
     let line_tokens = tokens.tokens(line_idx);
+    let styles = &lctx.token_styles[line_idx];
 
     let mut indent_attr = String::new();
     let mut indent_ws = String::new();
@@ -990,16 +1085,24 @@ fn render_line(
             &lctx.resolved.inline_markers,
             &links,
         ) {
+            let mut run = SpanRun::new(sb, lctx);
             for at in &annotated {
-                let real_idx = renderable_indices[at.token_idx];
-                let token = &line_tokens[real_idx];
-                render_annotated_token(sb, &plain_text, token, &at.segments, lctx);
+                let style = &styles[renderable_indices[at.token_idx]];
+                if at.segments.iter().any(|s| s.marker.is_some()) {
+                    run.close();
+                    render_annotated_token(run.sb, &plain_text, style, &at.segments, lctx);
+                } else {
+                    for seg in &at.segments {
+                        run.add(style, &plain_text[seg.start..seg.end]);
+                    }
+                }
             }
+            run.close();
         } else {
-            render_plain_tokens(sb, line_tokens, line_text, skip_ws_tokens, lctx);
+            render_plain_tokens(sb, line_tokens, line_text, styles, skip_ws_tokens, lctx);
         }
     } else {
-        render_plain_tokens(sb, line_tokens, line_text, skip_ws_tokens, lctx);
+        render_plain_tokens(sb, line_tokens, line_text, styles, skip_ws_tokens, lctx);
     }
 
     sb.push_str("</div></div>");
@@ -1009,9 +1112,11 @@ fn render_plain_tokens(
     sb: &mut String,
     line_tokens: &[Token],
     line_text: &str,
+    styles: &[String],
     skip_ws_tokens: usize,
     lctx: &LineCtx<'_>,
 ) {
+    let mut run = SpanRun::new(sb, lctx);
     for (tok_idx, token) in line_tokens.iter().enumerate() {
         if tok_idx < skip_ws_tokens {
             continue;
@@ -1029,14 +1134,105 @@ fn render_plain_tokens(
         if text.is_empty() {
             continue;
         }
-        open_styled_span(sb, token, lctx);
-        write_text(sb, text, lctx.cfg);
-        sb.push_str("</span>");
+        run.add(&styles[tok_idx], text);
+    }
+    run.close();
+}
+
+/// Joins neighboring tokens of one style, so that they share a span. Text in the block's
+/// default style gets no span at all.
+struct SpanRun<'a> {
+    sb: &'a mut String,
+    lctx: &'a LineCtx<'a>,
+    style: Option<&'a str>,
+}
+
+impl<'a> SpanRun<'a> {
+    fn new(sb: &'a mut String, lctx: &'a LineCtx<'a>) -> Self {
+        Self {
+            sb,
+            lctx,
+            style: None,
+        }
+    }
+
+    fn add(&mut self, style: &'a str, text: &str) {
+        if self.style != Some(style) {
+            self.close();
+            self.style = Some(style);
+            if style != self.lctx.default_style {
+                open_styled_span(self.sb, style);
+            }
+        }
+        write_text(self.sb, text, self.lctx.cfg);
+    }
+
+    fn close(&mut self) {
+        if let Some(style) = self.style.take()
+            && style != self.lctx.default_style
+        {
+            self.sb.push_str("</span>");
+        }
     }
 }
 
-fn open_styled_span(sb: &mut String, token: &Token, lctx: &LineCtx<'_>) {
-    let style = build_token_style(token, lctx);
+fn build_token_styles(tokens: &Tokens, lctx: &LineCtx<'_>) -> Vec<Vec<String>> {
+    (0..tokens.line_count())
+        .map(|i| {
+            lctx.set_current_line(lctx.resolved.start_line_number + i);
+            tokens
+                .tokens(i)
+                .iter()
+                .map(|token| build_token_style(token, lctx))
+                .collect()
+        })
+        .collect()
+}
+
+/// The colour-only style that most runs of the block share. `<code>` carries it once and
+/// plain text inherits it.
+///
+/// Empty when any token lacks a colour, because that token shows the inherited colour and
+/// would change with a default in place.
+fn find_default_style(tokens: &Tokens, lctx: &LineCtx<'_>) -> String {
+    let has = |value: &Option<String>| value.as_deref().is_some_and(|v| !v.is_empty());
+    let mut counts: HashMap<&str, usize> = HashMap::new();
+    let (mut best, mut best_count) = ("", 0);
+    for i in 0..tokens.line_count() {
+        let mut previous = None;
+        for (token, style) in tokens.tokens(i).iter().zip(&lctx.token_styles[i]) {
+            if token.text(tokens.line_text(i)).is_empty() {
+                continue;
+            }
+            let dark = token.dark.as_ref().filter(|_| lctx.is_dual);
+            if !has(&token.light.color) || (lctx.is_dual && !dark.is_some_and(|d| has(&d.color))) {
+                return String::new();
+            }
+            if previous == Some(style) {
+                continue;
+            }
+            previous = Some(style);
+            if [Some(&token.light), dark]
+                .into_iter()
+                .flatten()
+                .any(|s| has(&s.bg) || !s.font_style.is_empty())
+            {
+                continue;
+            }
+            let count = counts.entry(style).or_default();
+            *count += 1;
+            if *count > best_count {
+                (best, best_count) = (style, *count);
+            }
+        }
+    }
+    if best_count < 2 {
+        return String::new();
+    }
+    best.to_owned()
+}
+
+fn open_styled_span(sb: &mut String, style: &str) {
     if style.is_empty() {
         sb.push_str("<span>");
     } else {
@@ -1144,26 +1340,14 @@ fn marker_element(mt: MarkerType) -> &'static str {
     }
 }
 
+/// A token that has at least one inline marker or link.
 fn render_annotated_token(
     sb: &mut String,
     plain_text: &str,
-    token: &Token,
+    style: &str,
     segments: &[Segment],
     lctx: &LineCtx<'_>,
 ) {
-    let has_inline_marker = segments.iter().any(|s| s.marker.is_some());
-
-    if !has_inline_marker {
-        let text: String = segments
-            .iter()
-            .map(|s| &plain_text[s.start..s.end])
-            .collect();
-        open_styled_span(sb, token, lctx);
-        write_text(sb, &text, lctx.cfg);
-        sb.push_str("</span>");
-        return;
-    }
-
     let single_spanning = segments.len() == 1
         && segments[0]
             .marker
@@ -1180,13 +1364,13 @@ fn render_annotated_token(
             Some(kind) => {
                 let elem = marker_element(kind);
                 open_marker(sb, kind, ann);
-                open_styled_span(sb, token, lctx);
+                open_styled_span(sb, style);
                 write_text(sb, &plain_text[seg.start..seg.end], lctx.cfg);
                 sb.push_str("</span>");
                 write!(sb, "</{}>", elem).unwrap();
             }
             None => {
-                open_styled_span(sb, token, lctx);
+                open_styled_span(sb, style);
                 write_text(sb, &plain_text[seg.start..seg.end], lctx.cfg);
                 sb.push_str("</span>");
             }
@@ -1197,7 +1381,7 @@ fn render_annotated_token(
         return;
     }
 
-    open_styled_span(sb, token, lctx);
+    open_styled_span(sb, style);
     for seg in segments {
         let text = &plain_text[seg.start..seg.end];
         match &seg.marker {

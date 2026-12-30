@@ -1,0 +1,53 @@
+/* Title bar hidden by titleBar: auto or never. The label row keeps its place
+   and shares the code background, so the block reads as one surface. */
+.kazari-block .kz-no-bar .kz-toolbar,
+.kazari-block .kz-no-bar .kz-terminal-header {
+  padding-block: 0.375rem 0;
+  padding-inline: 1rem 0.5rem;
+  border-bottom: none;
+}
+.kazari-block .kz-no-bar .kz-toolbar {
+  background: var(--kz-editor-bg);
+}
+.kazari-block .kz-no-bar .kz-terminal-header {
+  background: var(--kz-terminal-bg, var(--kz-editor-bg));
+}
+.kazari-block .kz-no-bar .kz-toolbar button,
+.kazari-block .kz-no-bar .kz-terminal-actions button {
+  border-radius: 50%;
+}
+/* Minimal dots center on the header box, whose padding is uneven here. */
+.kazari-block .kz-no-bar .kz-terminal-header.kz-dots-minimal::before {
+  top: calc(50% + 0.1875rem);
+}
+/* With no language label or title there is nothing to hold a row open, so
+   the buttons float over the first line. A solid strip behind them keeps
+   long lines from showing through the gaps. */
+.kazari-block .kz-no-bar .kz-toolbar.kz-toolbar-float {
+  position: absolute;
+  top: 0.375rem;
+  right: 0;
+  z-index: 3;
+  padding: 0;
+  background: none;
+}
+.kazari-block .kz-no-bar .kz-toolbar-float .kz-toolbar-right {
+  padding-inline: 0.25rem 0.5rem;
+  background: var(--kz-editor-bg);
+}
+/* In hover mode the strip covers only the copy button until the others show. */
+.kazari-block.kz-hover-buttons .kz-no-bar .kz-toolbar-float .kz-toolbar-right {
+  padding-inline-start: 0;
+  background: linear-gradient(var(--kz-editor-bg) 0 0) right / 2.875rem 100% no-repeat;
+}
+.kazari-block.kz-hover-buttons .kz-no-bar .kz-toolbar-float .kz-toolbar-more {
+  margin-inline-end: -0.25rem;
+  padding-inline-end: 0.25rem;
+  background: var(--kz-editor-bg);
+}
+.kazari-block .kz-no-bar .kz-toolbar-float + pre,
+.kazari-block .kz-no-bar .kz-toolbar-float + .kz-collapse-content,
+.kazari-block .kz-no-bar .kz-toolbar-float + .kz-collapse-content pre {
+  border-start-start-radius: var(--kz-radius);
+  border-start-end-radius: var(--kz-radius);
+}

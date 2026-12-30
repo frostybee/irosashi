@@ -4,7 +4,7 @@ use kazari_rs::markdown::render_markdown;
 use kazari_rs::{
     AdjustTargets, BlockInfo, CollapseSpec, CollapseStyle, CollapsibleConfig, Error, Frame, Kazari,
     KazariBuilder, LangIconMode, LineMarker, LineRange, MarkerType, Options, TerminalDotStyle,
-    ThemeAdjustments,
+    ThemeAdjustments, ToolbarButtonsMode,
 };
 use pulldown_cmark::Options as MdOptions;
 
@@ -175,6 +175,7 @@ pub fn build() -> Result<Catalog, Error> {
     let ps_code = "Get-ChildItem -Path ./dist -Recurse | Measure-Object -Property Length -Sum";
     let no_frame_code = "fn main() {\n    let name = \"world\";\n    println!(\"Hello, {name}!\");\n    for i in 0..3 {\n        println!(\"{i}\");\n    }\n}";
 
+    let always_buttons = engine(|b| b.toolbar_buttons(ToolbarButtonsMode::Always))?;
     let dots = engine(|b| b.terminal_dot_style(TerminalDotStyle::Minimal))?;
 
     let frames = category(
@@ -254,6 +255,43 @@ pub fn build() -> Result<Catalog, Error> {
                 "Rust",
                 "let html = kz.render(code, &Options {\n    lang: \"rust\".into(),\n    frame: Some(Frame::None),\n    ..Default::default()\n})?;",
             ),
+            meta_example(
+                &kz,
+                "title-bar-auto",
+                "Title Bar (automatic)",
+                "Automatic title bar",
+                rust_code,
+                "rust",
+                "let html = kz.render_with_meta(code, \"rust\")?;",
+            )?,
+            meta_example(
+                &kz,
+                "title-bar-always",
+                "Title Bar (always)",
+                "Always a title bar",
+                rust_code,
+                "rust titleBar=always",
+                "let html = kz.render(code, &Options {\n    lang: \"rust\".into(),\n    title_bar: Some(TitleBarMode::Always),\n    ..Default::default()\n})?;",
+            )?,
+            meta_example(
+                &kz,
+                "title-bar-never",
+                "Title Bar (never)",
+                "Never a title bar",
+                rust_code,
+                "rust title=\"main.rs\" titleBar=never",
+                "let html = kz.render(code, &Options {\n    lang: \"rust\".into(), title: \"main.rs\".into(),\n    title_bar: Some(TitleBarMode::Never),\n    ..Default::default()\n})?;",
+            )?,
+            Ex::new(
+                "toolbar-buttons-always",
+                "Toolbar Buttons (always visible)",
+                "Always visible buttons",
+                always_buttons.render(rust_code, &titled("rust", "main.rs"))?,
+            )
+            .recipe(
+                "Rust",
+                "let kz = Kazari::builder(hl).toolbar_buttons(ToolbarButtonsMode::Always).build()?;\nlet html = kz.render_with_meta(code, \"rust title=\\\"main.rs\\\"\")?;",
+            ),
         ],
     );
 
@@ -262,6 +300,7 @@ pub fn build() -> Result<Catalog, Error> {
         "    let value = f64::from_str(expr.trim());\n    value.unwrap_or(0.0)\n}";
     let wrap_code = "fn configure(opts: &mut Options) {\n    opts.logger = Logger::new(io::stdout(), \"[kazari] a deliberately long prefix string that forces this line to wrap inside the demo container\", LogFlags::TIMESTAMP | LogFlags::SHORT_FILE | LogFlags::MICROSECONDS);\n    opts.description = \"Word wrap keeps long lines visible without horizontal scrolling, and preserved indentation keeps wrapped continuations aligned with the code structure.\".to_owned();\n}";
 
+    let numbers_button_engine = engine(|b| b.line_numbers_button(true))?;
     let layout = category(
         "layout",
         "Layout",
@@ -304,6 +343,16 @@ pub fn build() -> Result<Catalog, Error> {
             .recipe(
                 "Rust",
                 "let html = kz.render(code, &Options {\n    lang: \"rust\".into(), title: \"calc.rs (lines 22-24)\".into(),\n    line_numbers: Some(true), start_line_number: Some(22),\n    ..Default::default()\n})?;",
+            ),
+            Ex::new(
+                "line-numbers-button",
+                "Line Numbers Button",
+                "Line numbers button",
+                numbers_button_engine.render_with_meta(line_code, "rust title=\"main.rs\" showLineNumbers")?,
+            )
+            .recipe(
+                "Rust",
+                "let kz = Kazari::builder(hl).line_numbers_button(true).build()?;\nlet html = kz.render_with_meta(code, \"rust title=\\\"main.rs\\\" showLineNumbers\")?;",
             ),
             meta_example(
                 &kz,
@@ -905,8 +954,20 @@ pub fn build() -> Result<Catalog, Error> {
     );
 
     let todo_badge_css = ".kz-todo-badge,.kz-fixme-badge{display:inline-block;font-size:0.7em;font-weight:700;font-family:var(--kz-ui-font-family,system-ui,sans-serif);padding:0.1em 0.45em;border-radius:3px;margin-left:0.5em;vertical-align:middle;line-height:1.4}.kz-todo-badge{background:rgba(234,179,8,0.2);color:#b45309}.kz-fixme-badge{background:rgba(239,68,68,0.2);color:#dc2626}";
+    let page_engine = engine(|b| {
+        b.collapsible(CollapsibleConfig {
+            line_threshold: 1,
+            ..Default::default()
+        })
+        .inline_links(true)
+        .theme_toggle(true)
+        .line_numbers_button(true)
+        .output_panel(true)
+        .code_groups(true)
+    })?;
+    let js = page_engine.js();
     let css = [
-        collapse_engine.css(),
+        page_engine.css(),
         dots.theme_css(),
         customizer_engine.theme_css(),
         tinted_engine.theme_css(),
@@ -917,17 +978,6 @@ pub fn build() -> Result<Catalog, Error> {
         todo_badge_css.to_owned(),
     ]
     .join("\n");
-
-    let js_engine = engine(|b| {
-        b.collapsible(CollapsibleConfig {
-            line_threshold: 1,
-            ..Default::default()
-        })
-        .theme_toggle(true)
-        .output_panel(true)
-        .code_groups(true)
-    })?;
-    let js = js_engine.js();
 
     Ok(Catalog {
         categories: vec![
@@ -977,6 +1027,26 @@ const DESCRIPTIONS: &[(&str, &str)] = &[
     (
         "line-numbers",
         "Adds a numbered gutter so readers can reference specific lines precisely.",
+    ),
+    (
+        "title-bar-auto",
+        "Shows the bar only when there is a title to put in it. Without one, the buttons float over the code.",
+    ),
+    (
+        "title-bar-always",
+        "Keeps the bar on a block that has no title.",
+    ),
+    (
+        "title-bar-never",
+        "Hides the bar on a block that has a title. The title and the buttons stay.",
+    ),
+    (
+        "toolbar-buttons-always",
+        "Keeps every toolbar button in view instead of waiting for the pointer or the keyboard.",
+    ),
+    (
+        "line-numbers-button",
+        "Adds a toolbar button that hides or shows the line numbers. Point at the block to see it.",
     ),
     (
         "line-numbers-start",

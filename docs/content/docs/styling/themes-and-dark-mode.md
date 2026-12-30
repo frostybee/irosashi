@@ -264,8 +264,13 @@ Token colours switch through a separate rule:
 .dark .kazari-block .kz-line span[style^="--"] {
   color: var(--sd, inherit);
 }
+
+/* Text without a span: <code> carries the most common colour of the block */
+.dark .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code {
+  color: var(--kz-fg-dark, inherit);
+}
 ```
 
-Each token `<span>` carries its light and dark colours as the inline custom properties `--sl` and `--sd`; the dark selector switches `color` from one to the other. The switch is instantaneous because both colours are present in the HTML from the first render.
+Neighbouring tokens of the same style share one `<span>`, and text in the most common colour of the block has no `<span>` at all. It takes its colour from `--kz-fg-light` and `--kz-fg-dark` on `<code>`. Each token `<span>` carries its light and dark colours as the inline custom properties `--sl` and `--sd`; the dark selector switches `color` from one to the other. The switch is instantaneous because both colours are present in the HTML from the first render.
 
 See [CSS variables](/docs/reference/css-variables/) for the full list of `--kz-*` properties.

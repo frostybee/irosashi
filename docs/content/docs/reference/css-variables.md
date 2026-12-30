@@ -167,7 +167,7 @@ let kz = Kazari::builder(hl)
 |----------|---------|-------------|
 | `--kz-toolbar-bg` | from theme | Toolbar background |
 | `--kz-toolbar-border` | from theme | Toolbar border |
-| `--kz-toolbar-padding` | `0.25rem 1rem` | Toolbar padding |
+| `--kz-toolbar-padding` | `0.125rem 1rem` | Toolbar padding |
 | `--kz-lang-fg` | from theme | Language badge text colour |
 | `--kz-lang-font-size` | `0.8rem` | Language badge font size |
 | `--kz-lang-font-weight` | `500` | Language badge font weight |
@@ -197,11 +197,12 @@ let kz = Kazari::builder(hl)
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `--kz-collapse-btn-bg` | `rgba(0,0,0,0.04)` | Expand/collapse button background |
-| `--kz-collapse-btn-fg` | `#4b5563` | Expand/collapse button text colour |
-| `--kz-collapse-btn-hover-bg` | `rgba(0,0,0,0.08)` | Button hover background |
+| `--kz-collapse-btn-bg` | from theme | Expand/collapse button background |
+| `--kz-collapse-btn-fg` | from theme | Expand/collapse button text colour |
+| `--kz-collapse-btn-hover-bg` | from theme | Button hover background |
 | `--kz-collapse-btn-border` | from theme | Button border |
 | `--kz-collapse-btn-border-hover` | from theme | Button hover border |
+| `--kz-collapse-btn-icon` | SVG data URI | Arrow of the expand button |
 | `--kz-collapse-gradient-start` | `transparent` | Fade gradient start |
 | `--kz-collapse-gradient-end` | `var(--kz-editor-bg)` | Fade gradient end |
 | `--kz-collapse-transition` | `300ms ease` | Collapse animation timing |
@@ -226,7 +227,7 @@ let kz = Kazari::builder(hl)
 |----------|---------|-------------|
 | `--kz-terminal-bg` | not set, uses `var(--kz-editor-bg)` | Terminal frame background |
 | `--kz-terminal-titlebar-bg` | not set, uses `var(--kz-toolbar-bg)` | Terminal title bar background |
-| `--kz-terminal-header-padding` | `0.5rem 1rem` | Terminal header padding |
+| `--kz-terminal-header-padding` | `0.125rem 1rem` | Terminal header padding |
 | `--kz-terminal-dot-red` | `#ff5f57` | Red traffic-light dot |
 | `--kz-terminal-dot-yellow` | `#febc2e` | Yellow traffic-light dot |
 | `--kz-terminal-dot-green` | `#28c840` | Green traffic-light dot |

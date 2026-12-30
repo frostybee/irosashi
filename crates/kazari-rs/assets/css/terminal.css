@@ -10,6 +10,12 @@
 .kazari-block .kz-terminal-header .kz-terminal-dots {
   flex-shrink: 0;
 }
+/* Keeps the bar from collapsing around the dots when it has no title or
+   buttons. */
+.kazari-block .frame:not(.kz-no-bar) .kz-terminal-dots {
+  align-items: center;
+  min-height: 1.25rem;
+}
 /* The title is a flex item, not an absolutely centered overlay, so it can
    shrink and ellipsize instead of rendering behind the dots or the action
    buttons when the header runs out of room. It centers in the space

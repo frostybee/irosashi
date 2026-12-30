@@ -1,0 +1,44 @@
+/* Buttons shown on demand by toolbarButtons: hover. Copy stays visible and
+   the rest wait in .kz-toolbar-more. They keep their space while hidden, so
+   nothing moves when they appear. Opacity rather than visibility or display
+   keeps them reachable with the Tab key. */
+.kazari-block .kz-toolbar-more {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.kazari-block.kz-hover-buttons .kz-toolbar,
+.kazari-block.kz-hover-buttons .kz-terminal-header {
+  padding-inline-end: 0.5rem;
+}
+.kazari-block.kz-hover-buttons .kz-toolbar-right,
+.kazari-block.kz-hover-buttons .kz-terminal-actions {
+  gap: 0.25rem;
+}
+.kazari-block.kz-hover-buttons .kz-toolbar-more {
+  opacity: 0;
+}
+.kazari-block.kz-hover-buttons:hover .kz-toolbar-more {
+  opacity: 1;
+}
+/* Each of these stands alone because a browser drops a whole rule when it
+   does not know one of the selectors in it. */
+.kazari-block.kz-hover-buttons:has(:focus-visible) .kz-toolbar-more {
+  opacity: 1;
+}
+.kazari-block.kz-hover-buttons:fullscreen .kz-toolbar-more {
+  opacity: 1;
+}
+.kazari-block.kz-hover-buttons:-webkit-full-screen .kz-toolbar-more {
+  opacity: 1;
+}
+/* Touch screens have no hover, so they always show every button. */
+@media (hover: none) {
+  .kazari-block.kz-hover-buttons .kz-toolbar-more {
+    opacity: 1;
+  }
+}
+/* Blocks without a frame have only the copy button. */
+.kazari-block.kz-hover-buttons:not(:has(.frame)) .kz-copy-btn {
+  opacity: 1;
+}

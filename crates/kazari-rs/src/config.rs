@@ -6,7 +6,8 @@ use crate::error::Error;
 use crate::meta::BlockOptions;
 use crate::types::{
     DarkMode, Frame, InlineMarker, LineMarker, LineRange, LinkAnnotation, MarkerType,
-    TerminalDotStyle, ThemeInfo, TypstTokens, TypstUnknownLanguages,
+    TerminalDotStyle, ThemeInfo, TitleBarMode, ToolbarButtonsMode, TypstTokens,
+    TypstUnknownLanguages,
 };
 
 #[derive(Debug, Clone)]
@@ -36,6 +37,8 @@ pub struct Config {
     pub dark_mode: DarkMode,
     pub copy_button: bool,
     pub wrap_button: bool,
+    /// Button that hides and shows the line numbers of framed blocks that have them.
+    pub line_numbers_button: bool,
     /// Fullscreen toggle plus font size controls in the toolbar.
     pub fullscreen_button: bool,
     /// Per-block light/dark toggle; rendered only when a dark theme is set.
@@ -63,8 +66,9 @@ pub struct Config {
     /// without it.
     pub collapsible: Option<CollapsibleConfig>,
     /// Emit a `kz-file-icon` placeholder (with `data-ext`) before titles that have an
-    /// extension; the site's CSS supplies the image.
-    pub file_icons: bool,
+    /// extension; the site's CSS supplies the image. `None` turns the icons on only when
+    /// there is a `file_icon_resolver`.
+    pub file_icons: Option<bool>,
     /// Replaces the placeholder with custom markup for the given extension.
     #[allow(clippy::type_complexity)]
     pub file_icon_resolver: Option<Box<dyn Fn(&str) -> String + Send + Sync>>,
@@ -76,6 +80,9 @@ pub struct Config {
     pub themed_scrollbars: bool,
     pub themed_selection: bool,
     pub terminal_dot_style: TerminalDotStyle,
+    /// When framed blocks draw their title bar; a meta `titleBar=` overrides it.
+    pub title_bar: TitleBarMode,
+    pub toolbar_buttons: ToolbarButtonsMode,
     pub terminal_comment_stripping: bool,
     pub data_line_count: bool,
     pub tab_width: usize,
@@ -420,6 +427,7 @@ impl Default for Config {
             dark_mode: DarkMode::default(),
             copy_button: true,
             wrap_button: true,
+            line_numbers_button: false,
             fullscreen_button: true,
             theme_toggle: false,
             output_panel: false,
@@ -431,7 +439,7 @@ impl Default for Config {
             min_contrast: 0.0,
             minify: true,
             collapsible: None,
-            file_icons: true,
+            file_icons: None,
             file_icon_resolver: None,
             lang_icon_mode: LangIconMode::None,
             frame_detection: true,
@@ -441,6 +449,8 @@ impl Default for Config {
             themed_scrollbars: true,
             themed_selection: false,
             terminal_dot_style: TerminalDotStyle::Colored,
+            title_bar: TitleBarMode::default(),
+            toolbar_buttons: ToolbarButtonsMode::default(),
             terminal_comment_stripping: true,
             data_line_count: true,
             tab_width: 2,
@@ -476,6 +486,7 @@ pub struct ResolvedBlock {
     pub contrast_dark: Option<ThemeInfo>,
     pub diff_lang: String,
     pub frame: Frame,
+    pub title_bar: TitleBarMode,
     pub line_numbers: bool,
     pub start_line_number: usize,
     pub wrap: bool,
@@ -497,6 +508,8 @@ pub struct ResolvedBlock {
     pub collapse_segments: Vec<PreviewSegment>,
     /// Marked lines past the preview cap, shown as a badge on the expand button.
     pub collapse_beyond_cap: usize,
+    /// Lines the threshold preview hides, not counting collapse ranges.
+    pub collapse_hidden: usize,
 }
 
 impl Config {
@@ -504,6 +517,7 @@ impl Config {
         let mut resolved = ResolvedBlock {
             lang: lang.to_owned(),
             frame: self.defaults.frame,
+            title_bar: self.title_bar,
             line_numbers: self.defaults.line_numbers,
             start_line_number: 1,
             wrap: self.defaults.wrap,
@@ -534,6 +548,9 @@ impl Config {
             if let Some(frame) = opts.frame {
                 resolved.frame = frame;
             }
+            if let Some(title_bar) = opts.title_bar {
+                resolved.title_bar = title_bar;
+            }
             if let Some(ln) = opts.line_numbers {
                 resolved.line_numbers = ln;
             }
@@ -561,6 +578,10 @@ impl Config {
         }
 
         resolved
+    }
+
+    pub fn shows_file_icons(&self) -> bool {
+        self.file_icons.unwrap_or(self.file_icon_resolver.is_some())
     }
 
     pub fn resolve_language(&self, lang: &str) -> String {
@@ -712,6 +733,7 @@ pub struct FileConfig {
     pub dark_mode: Option<DarkModeFile>,
     pub copy_button: Option<bool>,
     pub wrap_button: Option<bool>,
+    pub line_numbers_button: Option<bool>,
     pub fullscreen_button: Option<bool>,
     pub theme_toggle: Option<bool>,
     pub output_panel: Option<bool>,
@@ -735,6 +757,8 @@ pub struct FileConfig {
     pub style_reset: Option<bool>,
     pub tab_width: Option<usize>,
     pub terminal_dot_style: Option<TerminalDotStyle>,
+    pub title_bar: Option<TitleBarMode>,
+    pub toolbar_buttons: Option<ToolbarButtonsMode>,
     pub notation_comments: Option<bool>,
     pub visible_whitespace: Option<bool>,
     pub whitespace_tab: Option<String>,
@@ -778,6 +802,9 @@ impl FileConfig {
         if let Some(v) = self.wrap_button {
             cfg.wrap_button = v;
         }
+        if let Some(v) = self.line_numbers_button {
+            cfg.line_numbers_button = v;
+        }
         if let Some(v) = self.fullscreen_button {
             cfg.fullscreen_button = v;
         }
@@ -809,7 +836,7 @@ impl FileConfig {
             cfg.minify = v;
         }
         if let Some(v) = self.file_icons {
-            cfg.file_icons = v;
+            cfg.file_icons = Some(v);
         }
         if let Some(v) = self.lang_icon_mode {
             cfg.lang_icon_mode = v;
@@ -877,6 +904,12 @@ impl FileConfig {
         }
         if let Some(v) = self.terminal_dot_style {
             cfg.terminal_dot_style = v;
+        }
+        if let Some(v) = self.title_bar {
+            cfg.title_bar = v;
+        }
+        if let Some(v) = self.toolbar_buttons {
+            cfg.toolbar_buttons = v;
         }
         if let Some(v) = self.notation_comments {
             cfg.notation_comments = v;
@@ -1493,7 +1526,7 @@ styleOverrides:
         assert!(cfg.output_default_collapsed);
         assert_eq!(cfg.output_separator, "===");
         assert!(cfg.inline_links);
-        assert!(!cfg.file_icons);
+        assert_eq!(cfg.file_icons, Some(false));
         assert_eq!(cfg.lang_icon_mode, LangIconMode::IconAndText);
         assert!(FileConfig::from_yaml("langIconMode: pictures\n").is_err());
     }

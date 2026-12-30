@@ -26,6 +26,7 @@ Line ranges count the lines as you wrote them, also when a file name comment bec
 | *language* | First bare word sets the language | `rust`, `typescript`, `bash` |
 | `title="..."` | Title shown in the frame title bar | `title="main.rs"` |
 | `frame=` | Frame type: `code`, `terminal`, `none`, `auto` | `frame=terminal` |
+| `titleBar=` | When to draw the title bar: `auto`, `always`, `never`. Overrides the engine setting | `titleBar=never` |
 | `theme="..."` | Override the theme for this block: a bundled name or a [named custom theme](/docs/styling/themes-and-dark-mode#named-custom-themes), or `light,dark` for a pair. An unknown name keeps the page's theme | `theme="dracula"` |
 | `showLineNumbers` | Enable line numbers | `showLineNumbers` |
 | `showLineNumbers=false` | Disable line numbers (overrides the engine default) | `showLineNumbers=false` |

@@ -2,6 +2,7 @@ use crate::config::Config;
 
 static COPY_JS: &str = include_str!("../assets/js/copy.js");
 static WRAP_JS: &str = include_str!("../assets/js/wrap.js");
+static LINE_NUMBERS_JS: &str = include_str!("../assets/js/line-numbers.js");
 static FULLSCREEN_JS: &str = include_str!("../assets/js/fullscreen.js");
 static THEME_TOGGLE_JS: &str = include_str!("../assets/js/theme-toggle.js");
 static OUTPUT_JS: &str = include_str!("../assets/js/output.js");
@@ -17,6 +18,10 @@ pub fn generate(cfg: &Config) -> String {
 
     if cfg.wrap_button {
         sb.push_str(WRAP_JS);
+    }
+
+    if cfg.line_numbers_button {
+        sb.push_str(LINE_NUMBERS_JS);
     }
 
     if cfg.fullscreen_button {
@@ -101,5 +106,17 @@ mod tests {
             ..Default::default()
         };
         assert!(generate(&cfg).contains(".kz-group"));
+    }
+
+    #[test]
+    fn line_numbers_js_gated() {
+        assert!(!generate(&Config::default()).contains("kz-ln-btn"));
+        let js = generate(&Config {
+            line_numbers_button: true,
+            ..Default::default()
+        });
+        for want in ["kz-ln-btn", "kz-hide-ln", "data-show", "data-hide"] {
+            assert!(js.contains(want), "{want}");
+        }
     }
 }

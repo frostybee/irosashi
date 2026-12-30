@@ -41,6 +41,29 @@ pub enum TerminalDotStyle {
     Minimal,
 }
 
+/// When a framed block draws its title bar. Without the bar, the language badge, title,
+/// terminal dots and buttons stay in place on the code background.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TitleBarMode {
+    /// Only blocks with a title and terminal frames.
+    #[default]
+    Auto,
+    Always,
+    Never,
+}
+
+/// When the toolbar buttons are visible. Touch screens and fullscreen always show every
+/// button.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ToolbarButtonsMode {
+    /// The copy button always; the others when the block is hovered or has keyboard focus.
+    #[default]
+    Hover,
+    Always,
+}
+
 /// How the Typst renderer writes each token's text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum TypstTokens {

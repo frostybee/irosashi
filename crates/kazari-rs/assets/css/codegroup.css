@@ -54,3 +54,9 @@
 .kazari-block .kz-group-panels .frame {
   box-shadow: none;
 }
+/* A code group already rounds its own corners. */
+.kazari-block .kz-group-panels .kz-no-bar .kz-toolbar-float + pre,
+.kazari-block .kz-group-panels .kz-no-bar .kz-toolbar-float + .kz-collapse-content,
+.kazari-block .kz-group-panels .kz-no-bar .kz-toolbar-float + .kz-collapse-content pre {
+  border-radius: 0;
+}

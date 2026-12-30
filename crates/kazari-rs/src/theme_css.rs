@@ -1,12 +1,17 @@
 use std::fmt::Write;
 
-use crate::color::{is_light, set_alpha};
+use crate::color::{ensure_contrast_on_background, is_light, mix, parse_hex, set_alpha};
 use crate::config::Config;
 use crate::types::{DarkMode, ThemeInfo};
 
 const COLLAPSE_EXPAND_ICON: &str = r#"url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m8.177.677 2.896 2.896a.25.25 0 0 1-.177.427H8.75v1.25a.75.75 0 0 1-1.5 0V4H5.104a.25.25 0 0 1-.177-.427L7.823.677a.25.25 0 0 1 .354 0ZM7.25 10.75a.75.75 0 0 1 1.5 0V12h2.146a.25.25 0 0 1 .177.427l-2.896 2.896a.25.25 0 0 1-.354 0l-2.896-2.896A.25.25 0 0 1 5.104 12H7.25v-1.25Zm-5-2a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5ZM6 8a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1 0-1.5h.5A.75.75 0 0 1 6 8Zm2.25.75a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5ZM12 8a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1 0-1.5h.5A.75.75 0 0 1 12 8Zm2.25.75a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5Z'/%3E%3C/svg%3E")"#;
 
 const COLLAPSE_COLLAPSE_ICON: &str = r#"url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M10.896 2H8.75V.75a.75.75 0 0 0-1.5 0V2H5.104a.25.25 0 0 0-.177.427l2.896 2.896a.25.25 0 0 0 .354 0l2.896-2.896A.25.25 0 0 0 10.896 2ZM8.75 15.25a.75.75 0 0 1-1.5 0V14H5.104a.25.25 0 0 1-.177-.427l2.896-2.896a.25.25 0 0 1 .354 0l2.896 2.896a.25.25 0 0 1-.177.427H8.75v1.25Zm-6.5-6.5a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5ZM6 8a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1 0-1.5h.5A.75.75 0 0 1 6 8Zm2.25.75a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5ZM12 8a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1 0-1.5h.5A.75.75 0 0 1 12 8Zm2.25.75a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5Z'/%3E%3C/svg%3E")"#;
+
+const COLLAPSE_BUTTON_ICON: &str = r#"url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9l-7 7-7-7'/%3E%3C/svg%3E")"#;
+
+/// The WCAG AA contrast ratio for normal text.
+const COLLAPSE_BUTTON_CONTRAST: f64 = 4.5;
 
 /// The `--kz-ansi-*` variables an ANSI block's standard colours resolve through,
 /// in SGR order (30 to 37, then 90 to 97). The defaults are the Tango palette.
@@ -112,6 +117,7 @@ pub fn token_switching_css(cfg: &Config) -> String {
     let mut sb = String::with_capacity(512);
 
     sb.push_str(&light_token_rule(".kazari-block"));
+    sb.push_str(&default_color_rule(".kazari-block", "--kz-fg-light"));
     sb.push_str(&themed_rule(
         ".kazari-block.kz-themed",
         OverrideSlot::Light,
@@ -123,8 +129,9 @@ pub fn token_switching_css(cfg: &Config) -> String {
         return sb;
     }
 
-    // The dark themed rule stays on one line: `write_scoped_rules` prefixes lines.
+    // Every rule stays on one line: `write_scoped_rules` prefixes lines.
     let dark_rules = dark_token_rule(".kazari-block")
+        + &default_color_rule(".kazari-block", "--kz-fg-dark")
         + &themed_rule(".kazari-block.kz-themed", OverrideSlot::Dark, false, cfg);
 
     match &cfg.dark_mode {
@@ -259,6 +266,15 @@ fn token_rule(selector: &str, [color, bg]: [&str; 2], font: [&str; 3]) -> String
     )
 }
 
+/// Colours the text that has no span with the block's default token colour, which `<code>`
+/// carries. Collapse summaries and gap rows are not code, so they keep the editor
+/// foreground.
+fn default_color_rule(selector: &str, color_var: &str) -> String {
+    format!(
+        "{selector} .kz-line:not(.kz-gap):not(summary *) .kz-code {{ color: var({color_var}, inherit); }}\n",
+    )
+}
+
 fn write_scoped_rules(sb: &mut String, selector: &str, rules: &str) {
     for line in rules.trim_end_matches('\n').split('\n') {
         writeln!(sb, "{} {}", selector, line).unwrap();
@@ -299,7 +315,15 @@ pub fn theme_toggle_css(cfg: &Config, light: &ThemeInfo, dark: Option<&ThemeInfo
     );
     sb.push_str(".kazari-block[data-kz-theme] { --kz-terminal-bg: var(--kz-editor-bg); --kz-terminal-titlebar-bg: var(--kz-toolbar-bg); }\n");
     sb.push_str(&dark_token_rule(".kazari-block[data-kz-theme=\"dark\"]"));
+    sb.push_str(&default_color_rule(
+        ".kazari-block[data-kz-theme=\"dark\"]",
+        "--kz-fg-dark",
+    ));
     sb.push_str(&light_token_rule(".kazari-block[data-kz-theme=\"light\"]"));
+    sb.push_str(&default_color_rule(
+        ".kazari-block[data-kz-theme=\"light\"]",
+        "--kz-fg-light",
+    ));
     sb.push_str(&themed_rule(
         ".kazari-block.kz-themed[data-kz-theme=\"dark\"]",
         OverrideSlot::Dark,
@@ -367,13 +391,7 @@ fn block_overridable_vars(tc: &ThemeInfo, cfg: &Config) -> Vec<Var> {
             nv("--kz-copy-bg-hover", "rgba(156, 163, 175, 0.2)"),
         ]);
         if cfg.collapsible.is_some() {
-            vars.extend([
-                nv("--kz-collapse-btn-fg", "#4b5563"),
-                nv("--kz-collapse-btn-bg", "rgba(0, 0, 0, 0.04)"),
-                nv("--kz-collapse-btn-hover-bg", "rgba(0, 0, 0, 0.08)"),
-                nv("--kz-collapse-btn-border", "rgba(0, 0, 0, 0.15)"),
-                nv("--kz-collapse-btn-border-hover", "rgba(0, 0, 0, 0.3)"),
-            ]);
+            vars.extend(collapse_button_vars(tc, "#24292f", 0.13, 0.28));
         }
         if cfg.themed_scrollbars {
             vars.extend([
@@ -403,16 +421,7 @@ fn block_overridable_vars(tc: &ThemeInfo, cfg: &Config) -> Vec<Var> {
             nv("--kz-copy-bg-hover", "rgba(63, 63, 70, 0.8)"),
         ]);
         if cfg.collapsible.is_some() {
-            vars.extend([
-                nv("--kz-collapse-btn-fg", "#d4d4d8"),
-                nv("--kz-collapse-btn-bg", "rgba(255, 255, 255, 0.1)"),
-                nv("--kz-collapse-btn-hover-bg", "rgba(255, 255, 255, 0.18)"),
-                nv("--kz-collapse-btn-border", "rgba(255, 255, 255, 0.2)"),
-                nv(
-                    "--kz-collapse-btn-border-hover",
-                    "rgba(255, 255, 255, 0.35)",
-                ),
-            ]);
+            vars.extend(collapse_button_vars(tc, "#e6edf3", 0.18, 0.32));
         }
         if cfg.themed_scrollbars {
             vars.extend([
@@ -438,6 +447,31 @@ fn block_overridable_vars(tc: &ThemeInfo, cfg: &Config) -> Vec<Var> {
     }
 
     vars
+}
+
+/// The expand button colours. They come from the theme, so the button suits any theme and
+/// stays opaque over the faded code. `fill` and `edge` say how much of the text colour goes
+/// into the background and the border.
+fn collapse_button_vars(tc: &ThemeInfo, default_fg: &str, fill: f64, edge: f64) -> [Var; 5] {
+    let fg = if parse_hex(&tc.fg).is_some() {
+        tc.fg.as_str()
+    } else {
+        default_fg
+    };
+    let blend = |amount: f64| mix(&tc.bg, fg, amount);
+    // The closer of the two backgrounds to the text colour, so text that is readable on it
+    // is readable on both.
+    let hover_bg = blend(fill + 0.08);
+    [
+        nv(
+            "--kz-collapse-btn-fg",
+            ensure_contrast_on_background(fg, &hover_bg, COLLAPSE_BUTTON_CONTRAST),
+        ),
+        nv("--kz-collapse-btn-bg", blend(fill)),
+        nv("--kz-collapse-btn-hover-bg", hover_bg),
+        nv("--kz-collapse-btn-border", blend(edge)),
+        nv("--kz-collapse-btn-border-hover", blend(edge + 0.12)),
+    ]
 }
 
 fn build_static_vars(cfg: &Config) -> Vec<Var> {
@@ -497,8 +531,8 @@ fn build_static_vars(cfg: &Config) -> Vec<Var> {
         nv("--kz-inline-del-border", "rgba(248,81,73,0.5)"),
         nv("--kz-focus-dimmed-opacity", "0.35"),
         nv("--kz-focus-ring", "rgb(59,130,246)"),
-        nv("--kz-toolbar-padding", "0.25rem 1rem"),
-        nv("--kz-terminal-header-padding", "0.5rem 1rem"),
+        nv("--kz-toolbar-padding", "0.125rem 1rem"),
+        nv("--kz-terminal-header-padding", "0.125rem 1rem"),
         nv("--kz-lang-font-size", "0.8rem"),
         nv("--kz-lang-font-weight", "500"),
         nv("--kz-separator-color", "rgba(161, 161, 170, 0.3)"),
@@ -525,6 +559,7 @@ fn build_static_vars(cfg: &Config) -> Vec<Var> {
         nv("--kz-collapse-btn-bg", "rgba(0,0,0,0.04)"),
         nv("--kz-collapse-btn-fg", "#4b5563"),
         nv("--kz-collapse-btn-hover-bg", "rgba(0,0,0,0.08)"),
+        nv("--kz-collapse-btn-icon", COLLAPSE_BUTTON_ICON),
         nv("--kz-collapse-gradient-start", "transparent"),
         nv("--kz-collapse-gradient-end", "var(--kz-editor-bg)"),
         nv("--kz-collapse-transition", "300ms ease"),
@@ -544,7 +579,7 @@ fn build_static_vars(cfg: &Config) -> Vec<Var> {
         nv("--kz-collapse-collapse-icon", COLLAPSE_COLLAPSE_ICON),
     ];
 
-    if cfg.file_icons {
+    if cfg.shows_file_icons() {
         vars.extend([
             nv("--kz-file-icon-size", "1rem"),
             nv("--kz-file-icon-margin", "0"),
@@ -772,9 +807,9 @@ mod tests {
         };
         let css = theme_toggle_css(&cfg, &light, Some(&dark));
         let lines: Vec<&str> = css.lines().collect();
-        assert_eq!(lines.len(), 7, "{css}");
-        assert!(lines[5].starts_with(".kazari-block.kz-themed[data-kz-theme=\"dark\"] { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); "));
-        assert!(lines[6].starts_with(".kazari-block.kz-themed[data-kz-theme=\"light\"] { --kz-editor-bg: var(--kz-ovl-editor-bg); "));
+        assert_eq!(lines.len(), 9, "{css}");
+        assert!(lines[7].starts_with(".kazari-block.kz-themed[data-kz-theme=\"dark\"] { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); "));
+        assert!(lines[8].starts_with(".kazari-block.kz-themed[data-kz-theme=\"light\"] { --kz-editor-bg: var(--kz-ovl-editor-bg); "));
         assert!(lines[0].starts_with(".kazari-block[data-kz-theme=\"dark\"] { --kz-editor-bg: #222; --kz-editor-fg: #eee; --kz-ln-fg: #6e7681; "), "{}", lines[0]);
         assert!(lines[0].ends_with("; }"));
         assert!(
@@ -791,11 +826,72 @@ mod tests {
             ".kazari-block[data-kz-theme] { --kz-terminal-bg: var(--kz-editor-bg); --kz-terminal-titlebar-bg: var(--kz-toolbar-bg); }"
         );
         assert!(lines[3].starts_with(".kazari-block[data-kz-theme=\"dark\"] .kz-line span[style^=\"--\"] { color: var(--sd, inherit); background-color: var(--sdbg, transparent);"));
-        assert!(lines[4].starts_with(".kazari-block[data-kz-theme=\"light\"] .kz-line span[style^=\"--\"] { color: var(--sl, inherit);"));
+        assert!(lines[5].starts_with(".kazari-block[data-kz-theme=\"light\"] .kz-line span[style^=\"--\"] { color: var(--sl, inherit);"));
+
+        assert_eq!(
+            lines[4],
+            ".kazari-block[data-kz-theme=\"dark\"] .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-dark, inherit); }"
+        );
+        assert_eq!(
+            lines[6],
+            ".kazari-block[data-kz-theme=\"light\"] .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-light, inherit); }"
+        );
 
         assert!(theme_toggle_css(&cfg, &light, None).is_empty());
         let off = Config::default();
         assert!(theme_toggle_css(&off, &light, Some(&dark)).is_empty());
+    }
+
+    #[test]
+    fn default_color_rules_follow_the_dark_mode() {
+        let rule = |var: &str| {
+            format!(
+                ".kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code {{ color: var({var}, inherit); }}"
+            )
+        };
+        let css = |dark_mode, dark_theme: Option<&str>| {
+            token_switching_css(&Config {
+                dark_mode,
+                dark_theme: dark_theme.map(str::to_owned),
+                ..Default::default()
+            })
+        };
+        let selector = css(DarkMode::Selector(".dark".into()), Some("d"));
+        assert!(selector.contains(&format!("\n{}", rule("--kz-fg-light"))));
+        assert!(selector.contains(&format!("\n.dark {}", rule("--kz-fg-dark"))));
+        let both = css(DarkMode::Both(".dark".into()), Some("d"));
+        assert_eq!(both.matches("--kz-fg-dark").count(), 2, "{both}");
+        let single = css(DarkMode::default(), None);
+        assert!(!single.contains("--kz-fg-dark"), "{single}");
+    }
+
+    #[test]
+    fn collapse_button_is_readable_on_any_theme() {
+        let cfg = Config {
+            collapsible: Some(Default::default()),
+            ..Default::default()
+        };
+        for (bg, fg) in [
+            ("#ffffff", "#24292f"),
+            ("#0d1117", "#e6edf3"),
+            ("#fdf6e3", "#657b83"),
+            ("#ffffff", ""),
+        ] {
+            let theme = ThemeInfo {
+                bg: bg.into(),
+                fg: fg.into(),
+                ..Default::default()
+            };
+            let vars = block_overridable_vars(&theme, &cfg);
+            let value = |name: &str| vars.iter().find(|v| v.name == name).unwrap().value.clone();
+            let text = value("--kz-collapse-btn-fg");
+            for name in ["--kz-collapse-btn-bg", "--kz-collapse-btn-hover-bg"] {
+                let button = value(name);
+                let ratio = crate::color::contrast_ratio(&text, &button);
+                assert!(ratio >= COLLAPSE_BUTTON_CONTRAST, "{bg} {name}: {ratio}");
+                assert_ne!(button, bg, "{name}");
+            }
+        }
     }
 
     #[test]

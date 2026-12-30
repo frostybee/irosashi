@@ -41,6 +41,18 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Smaller buttons keep the title bar short. Touch screens get larger ones.
+   Fullscreen and hidden bars keep the size each button sets for itself. */
+.kazari-block:not(:fullscreen) .frame:not(.kz-no-bar) .kz-toolbar button,
+.kazari-block:not(:fullscreen) .frame:not(.kz-no-bar) .kz-terminal-actions button {
+  padding: 0.25rem;
+}
+@media (pointer: coarse) {
+  .kazari-block:not(:fullscreen) .frame:not(.kz-no-bar) .kz-toolbar button,
+  .kazari-block:not(:fullscreen) .frame:not(.kz-no-bar) .kz-terminal-actions button {
+    padding: 0.375rem;
+  }
+}
 @media (max-width: 480px) {
   .kazari-block .kz-toolbar {
     padding-inline: 0.5rem;

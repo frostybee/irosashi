@@ -13,7 +13,15 @@ pub struct UIStrings {
     pub fullscreen_hint: String,
     pub wrap_enable_label: String,
     pub wrap_disable_label: String,
+    pub line_numbers_hide_label: String,
+    pub line_numbers_show_label: String,
     pub expand_button_text: String,
+    /// Expand button text for one hidden line; empty means `expand_button_text`.
+    pub expand_lines_singular: String,
+    /// Expand button text with a `{}` line count; empty means `expand_button_text`.
+    pub expand_lines_plural: String,
+    /// Note for the highlighted lines that stay hidden, with a `{}` count.
+    pub hidden_highlighted: String,
     pub collapse_button_text: String,
     pub expanded_announcement: String,
     pub collapsed_announcement: String,
@@ -44,7 +52,12 @@ fn en_us() -> UIStrings {
         fullscreen_hint: "Press Esc to exit fullscreen".into(),
         wrap_enable_label: "Enable word wrap".into(),
         wrap_disable_label: "Disable word wrap".into(),
+        line_numbers_hide_label: "Hide line numbers".into(),
+        line_numbers_show_label: "Show line numbers".into(),
         expand_button_text: "Show more".into(),
+        expand_lines_singular: "Show 1 more line".into(),
+        expand_lines_plural: "Show {} more lines".into(),
+        hidden_highlighted: "{} highlighted".into(),
         collapse_button_text: "Show less".into(),
         expanded_announcement: "Code block expanded".into(),
         collapsed_announcement: "Code block collapsed".into(),
@@ -70,7 +83,12 @@ fn fr_fr() -> UIStrings {
         fullscreen_hint: "Appuyez sur Échap pour quitter".into(),
         wrap_enable_label: "Activer le retour à la ligne".into(),
         wrap_disable_label: "Désactiver le retour à la ligne".into(),
+        line_numbers_hide_label: "Masquer les numéros de ligne".into(),
+        line_numbers_show_label: "Afficher les numéros de ligne".into(),
         expand_button_text: "Afficher plus".into(),
+        expand_lines_singular: "Afficher 1 ligne de plus".into(),
+        expand_lines_plural: "Afficher {} lignes de plus".into(),
+        hidden_highlighted: "{} en surbrillance".into(),
         collapse_button_text: "Afficher moins".into(),
         expanded_announcement: "Bloc de code déplié".into(),
         collapsed_announcement: "Bloc de code réduit".into(),
@@ -96,7 +114,12 @@ fn ja_jp() -> UIStrings {
         fullscreen_hint: "Escで全画面を終了".into(),
         wrap_enable_label: "折り返しを有効にする".into(),
         wrap_disable_label: "折り返しを無効にする".into(),
+        line_numbers_hide_label: "行番号を非表示".into(),
+        line_numbers_show_label: "行番号を表示".into(),
         expand_button_text: "もっと見る".into(),
+        expand_lines_singular: "残り 1 行を表示".into(),
+        expand_lines_plural: "残り {} 行を表示".into(),
+        hidden_highlighted: "{} 行ハイライト".into(),
         collapse_button_text: "閉じる".into(),
         expanded_announcement: "コードブロックを展開しました".into(),
         collapsed_announcement: "コードブロックを折りたたみました".into(),
@@ -123,6 +146,16 @@ pub fn resolve(locale: &str, overrides: &HashMap<String, String>) -> UIStrings {
     for key in keys {
         apply_override(&mut s, key, &overrides[key]);
     }
+    // A replaced expand text stays exactly as written, so the counted wording steps aside
+    // unless it was replaced as well.
+    if overrides.contains_key("collapse.expand") {
+        if !overrides.contains_key("collapse.expand.singular") {
+            s.expand_lines_singular.clear();
+        }
+        if !overrides.contains_key("collapse.expand.plural") {
+            s.expand_lines_plural.clear();
+        }
+    }
     s
 }
 
@@ -138,7 +171,12 @@ fn apply_override(s: &mut UIStrings, key: &str, val: &str) {
         "fullscreen.hint" => &mut s.fullscreen_hint,
         "wrap.enable" => &mut s.wrap_enable_label,
         "wrap.disable" => &mut s.wrap_disable_label,
+        "lineNumbers.hide" => &mut s.line_numbers_hide_label,
+        "lineNumbers.show" => &mut s.line_numbers_show_label,
         "collapse.expand" => &mut s.expand_button_text,
+        "collapse.expand.singular" => &mut s.expand_lines_singular,
+        "collapse.expand.plural" => &mut s.expand_lines_plural,
+        "collapse.expand.highlighted" => &mut s.hidden_highlighted,
         "collapse.collapse" => &mut s.collapse_button_text,
         "collapse.expanded" => &mut s.expanded_announcement,
         "collapse.collapsed" => &mut s.collapsed_announcement,
@@ -152,6 +190,32 @@ fn apply_override(s: &mut UIStrings, key: &str, val: &str) {
         _ => return,
     };
     *slot = val.to_owned();
+}
+
+/// The expand button text for a number of hidden lines and for the highlighted lines among
+/// them that the preview leaves out. A non-empty `custom` text replaces the line count but
+/// keeps the highlighted note.
+pub fn expand_text(s: &UIStrings, custom: &str, hidden: usize, highlighted: usize) -> String {
+    let counted = match hidden {
+        0 => "",
+        1 => &s.expand_lines_singular,
+        _ => &s.expand_lines_plural,
+    };
+    let has_count = custom.is_empty() && !counted.is_empty();
+    let mut text = if has_count {
+        counted.replace("{}", &hidden.to_string())
+    } else if custom.is_empty() {
+        s.expand_button_text.clone()
+    } else {
+        custom.to_owned()
+    };
+    if highlighted > 0 {
+        // Without a line count, the plus sign says that these are extra lines.
+        let sign = if has_count { "" } else { "+" };
+        let note = s.hidden_highlighted.replace("{}", &highlighted.to_string());
+        text.push_str(&format!(" ({sign}{note})"));
+    }
+    text
 }
 
 /// The summary text for a collapsed section; the plural form substitutes `{}`.
@@ -192,7 +256,12 @@ mod tests {
             "fullscreen.hint",
             "wrap.enable",
             "wrap.disable",
+            "lineNumbers.hide",
+            "lineNumbers.show",
             "collapse.expand",
+            "collapse.expand.singular",
+            "collapse.expand.plural",
+            "collapse.expand.highlighted",
             "collapse.collapse",
             "collapse.expanded",
             "collapse.collapsed",
@@ -221,7 +290,12 @@ mod tests {
             (&s.fullscreen_hint, &base.fullscreen_hint),
             (&s.wrap_enable_label, &base.wrap_enable_label),
             (&s.wrap_disable_label, &base.wrap_disable_label),
+            (&s.line_numbers_hide_label, &base.line_numbers_hide_label),
+            (&s.line_numbers_show_label, &base.line_numbers_show_label),
             (&s.expand_button_text, &base.expand_button_text),
+            (&s.expand_lines_singular, &base.expand_lines_singular),
+            (&s.expand_lines_plural, &base.expand_lines_plural),
+            (&s.hidden_highlighted, &base.hidden_highlighted),
             (&s.collapse_button_text, &base.collapse_button_text),
             (&s.expanded_announcement, &base.expanded_announcement),
             (&s.collapsed_announcement, &base.collapsed_announcement),
@@ -257,5 +331,69 @@ mod tests {
         assert_eq!(format_collapsed_lines(&s, 0), "0 collapsed lines");
         assert_eq!(format_collapsed_lines(&s, 12), "12 collapsed lines");
         assert_eq!(format_collapsed_lines(&fr_fr(), 3), "3 lignes masquées");
+    }
+
+    #[test]
+    fn expand_text_wording() {
+        let with = |locale: &str, overrides: &[(&str, &str)]| {
+            let overrides = overrides
+                .iter()
+                .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+                .collect();
+            resolve(locale, &overrides)
+        };
+        let en = with("en-US", &[]);
+        let own = with("en-US", &[("collapse.expand", "Reveal")]);
+        let own_count = with(
+            "en-US",
+            &[
+                ("collapse.expand", "Reveal"),
+                ("collapse.expand.plural", "Reveal {}"),
+            ],
+        );
+        for (strings, custom, hidden, highlighted, want) in [
+            (&en, "", 24, 0, "Show 24 more lines"),
+            (&en, "", 1, 0, "Show 1 more line"),
+            (&en, "", 0, 0, "Show more"),
+            (&en, "", 24, 2, "Show 24 more lines (2 highlighted)"),
+            (&en, "Expand", 24, 0, "Expand"),
+            (&en, "Expand", 24, 2, "Expand (+2 highlighted)"),
+            (&own, "", 24, 0, "Reveal"),
+            (&own, "", 1, 0, "Reveal"),
+            (&own_count, "", 24, 0, "Reveal 24"),
+            (
+                &with("fr-FR", &[]),
+                "",
+                24,
+                2,
+                "Afficher 24 lignes de plus (2 en surbrillance)",
+            ),
+            (
+                &with("ja-JP", &[]),
+                "",
+                24,
+                2,
+                "残り 24 行を表示 (2 行ハイライト)",
+            ),
+        ] {
+            assert_eq!(expand_text(strings, custom, hidden, highlighted), want);
+        }
+    }
+
+    #[test]
+    fn line_numbers_labels() {
+        for (locale, hide, show) in [
+            ("en-US", "Hide line numbers", "Show line numbers"),
+            (
+                "fr-FR",
+                "Masquer les numéros de ligne",
+                "Afficher les numéros de ligne",
+            ),
+            ("ja-JP", "行番号を非表示", "行番号を表示"),
+        ] {
+            let s = resolve(locale, &HashMap::new());
+            assert_eq!(s.line_numbers_hide_label, hide);
+            assert_eq!(s.line_numbers_show_label, show);
+        }
     }
 }

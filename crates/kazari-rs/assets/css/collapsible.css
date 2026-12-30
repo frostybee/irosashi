@@ -6,15 +6,18 @@
 
 .kazari-block .kz-collapse-gradient {
     position: absolute;
-    /* Ends above the bottom padding, so the scrollbar of long lines stays
-       visible. */
+    /* Covers the last two lines of code. It ends above the bottom padding, so
+       the scrollbar of long lines stays visible. */
     bottom: var(--kz-code-padding-block);
     left: 0;
     right: 0;
-    height: calc(4em - var(--kz-code-padding-block));
+    font-size: var(--kz-font-size);
+    line-height: var(--kz-line-height);
+    height: 2lh;
     background: linear-gradient(
         to bottom,
         var(--kz-collapse-gradient-start),
+        color-mix(in srgb, var(--kz-collapse-gradient-end) 80%, var(--kz-collapse-gradient-start)) 60%,
         var(--kz-collapse-gradient-end)
     );
     pointer-events: none;
@@ -44,29 +47,68 @@
     border-bottom-right-radius: 0;
 }
 
+/* While closed, the bar takes no space, so the button sits over the faded
+   lines. Clicks beside the button still reach the code. */
+.kazari-block.kz-collapsed .kz-collapse-bar {
+    align-items: flex-end;
+    height: 0;
+    padding: 0;
+    background: none;
+    pointer-events: none;
+}
+.kazari-block.kz-collapsed .kz-collapse-btn {
+    /* Clears the scrollbar of long lines. */
+    margin-bottom: 0.75rem;
+    pointer-events: auto;
+}
+/* The code is then what closes the block, unless an output panel follows. */
+.kazari-block.kz-collapsed .kz-collapse-content:not(:has(~ .kz-output)) > pre {
+    border-bottom-left-radius: var(--kz-radius);
+    border-bottom-right-radius: var(--kz-radius);
+}
+
 .kazari-block .kz-collapse-btn {
     display: inline-flex;
     align-items: center;
+    gap: 0.4rem;
+    max-width: calc(100% - 1rem);
     padding: 0.375rem 1rem;
     border: 1px solid var(--kz-collapse-btn-border);
     border-radius: 1rem;
-    background: var(--kz-collapse-btn-bg);
+    /* The code background goes under the button color, so a translucent color
+       set by a site does not let the code show through. */
+    background: linear-gradient(var(--kz-collapse-btn-bg) 0 0), var(--kz-collapse-gradient-end);
     color: var(--kz-collapse-btn-fg);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 600;
     font-family: var(--kz-ui-font-family);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
     cursor: pointer;
     transition: background 200ms ease, border-color 200ms ease;
 }
 
 .kazari-block .kz-collapse-btn:hover {
-    background: var(--kz-collapse-btn-hover-bg);
+    background: linear-gradient(var(--kz-collapse-btn-hover-bg) 0 0), var(--kz-collapse-gradient-end);
     border-color: var(--kz-collapse-btn-border-hover);
 }
 
-/* --- Toolbar collapse toggle --- */
-
-/* Rules for open blocks leave out the wrapper of code tabs, which would match
+/* The arrow points down while the block is closed and up while it is open.
+   Rules for open blocks leave out the wrapper of code tabs, which would match
    for the closed blocks inside it. */
+.kazari-block .kz-collapse-btn::after {
+    content: '';
+    flex: none;
+    width: 0.95em;
+    height: 0.95em;
+    background: currentColor;
+    -webkit-mask: var(--kz-collapse-btn-icon) center / contain no-repeat;
+    mask: var(--kz-collapse-btn-icon) center / contain no-repeat;
+}
+.kazari-block:not(.kz-collapsed, .kz-group) .kz-collapse-btn::after {
+    transform: rotate(180deg);
+}
+
+/* --- Toolbar collapse toggle --- */
 
 .kazari-block .kz-collapse-toggle {
     display: flex;

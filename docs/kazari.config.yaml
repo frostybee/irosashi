@@ -5,8 +5,10 @@ darkMode:
   kind: selector
   selector: '[data-theme="dark"]'
 copyButton: true
-fullscreenButton: true
-wrapButton: true
+fullscreenButton: false
+wrapButton: false
+languageBadge: true
+languageIconMode: iconAndText
 lineNumbers: true
 frameDetection: true
 fileNameExtraction: true

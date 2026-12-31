@@ -28,6 +28,9 @@ description: "Shiki's output without Shiki's runtime. TextMate grammars, VS Code
 :::link-card[Themes and Dark Mode](href="/docs/styling/themes-and-dark-mode" icon="palette" description="Dual-theme rendering, dark mode strategies, and theme switching with pure CSS.")
 :::
 
+:::link-card[Theme Gallery](href="/docs/styling/theme-gallery" icon="swatch-book" description="The same Rust snippet in each of the 65 bundled themes.")
+:::
+
 :::link-card[Showcase](href="/demo/showcase.html" icon="eye" description="Live examples of every Kazari feature: frames, markers, diff, collapse, code groups, and the output panel.")
 :::
 

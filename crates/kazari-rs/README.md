@@ -91,8 +91,8 @@ no framework dependency, no Node, no WASM.
 
 ```toml
 [dependencies]
-irosashi = "0.5"
-kazari-rs = { version = "0.5", features = ["markdown"] }  # `markdown` is optional
+irosashi = "0.6"
+kazari-rs = { version = "0.6", features = ["markdown"] }  # `markdown` is optional
 ```
 
 Everything is Rust; no C compiler is needed on any platform.
@@ -116,7 +116,7 @@ To use syntect instead, turn the default off and enable `syntect`:
 
 ```toml
 [dependencies]
-kazari-rs = { version = "0.5", default-features = false, features = ["syntect", "markdown"] }
+kazari-rs = { version = "0.6", default-features = false, features = ["syntect", "markdown"] }
 ```
 
 ```rust

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+HTML output and the default look change (see Changed). Token output for code languages does not.
+
 ### Added
 
 - **Title bar visibility** (`kazari-rs`): `titleBar` in the config file, or `.title_bar(...)`, sets
@@ -56,6 +60,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--kz-copy-success-border` are `#15803d`, so the white check mark is easier to see.
 - **`js()` is never empty** (`kazari-rs`): it always contains the script that lets the keyboard
   scroll long lines. A page that left the script out because all buttons were off needs it for that.
+- **`frame=none` hides only the frame** (`kazari-rs`): these blocks now keep the language badge,
+  the title and every toolbar button, and follow `toolbarButtons` like other blocks. The title
+  bar, dots, border and shadow stay hidden. Existing `frame=none` blocks become one row taller, and
+  their HTML now has a `<figure class="frame kz-no-bar kz-no-frame">`. A file name comment that
+  became the title was not shown anywhere on these blocks before. To keep only the copy button,
+  use `frame=none copyOnly`.
+- **Quieter code blocks by default** (`kazari-rs`): existing sites look different after an upgrade.
+  Editor blocks without a title have no title bar, the copy button is at the far right, and the
+  other buttons appear on hover. For the earlier look, set `titleBar: always` and
+  `toolbarButtons: always`. Check custom CSS or scripts that expect the bar, the order of the
+  buttons, or buttons that are direct children of `.kz-toolbar-right` or `.kz-terminal-actions`.
+- **Shorter title bars** (`kazari-rs`): editor and terminal bars are both 35px high, instead of 47px
+  and 55px, and 39px on touch screens. `--kz-toolbar-padding` and `--kz-terminal-header-padding`
+  are now `0.125rem 1rem`. For the earlier heights, set them to `0.5rem 1rem` and
+  `0.75rem 1rem`.
+- **Expand button** (`kazari-rs`): it sits over the last faded lines and counts the hidden lines,
+  such as "Show 24 more lines", in all bundled languages. It has an arrow, and its colors come
+  from the code theme. A custom text is kept without a count and also shows on the arrow button
+  in the toolbar. For the earlier text, set `expandButtonText: "Show more"` under `collapsible`.
+  New UI string keys: `collapse.expand.singular`, `collapse.expand.plural` and
+  `collapse.expand.highlighted`. `--kz-collapse-btn-icon` sets the arrow.
+- **File icons are off by default** (`kazari-rs`): the empty icon slot showed as a gap on sites that
+  did not fill it. Set `fileIcons: true` or `.file_icons(true)` to keep your icons. A
+  `.file_icon_resolver(...)` turns them on, unless `fileIcons` is `false`. In Rust,
+  `Config::file_icons` is now an `Option<bool>`.
+- **Smaller HTML** (`kazari-rs`): neighboring pieces of code with the same style share one `<span>`,
+  and text in the most common color of the block has none. Colors and copied text stay the same.
+  Check custom CSS or `post_render` callbacks that expect a `<span>` around every token. Typst
+  output and the HTML of the `irosashi` crate do not change.
+- **`themes` in the config file** (`kazari-rs`): a key that is left out keeps its default, so
+  `themes: { light: nord }` still has the `github-dark` dark theme. Use `dark: ""` for a single
+  theme. The `kazari` binary already worked this way for the omitted key. In Rust,
+  `FileConfig::themes` holds `light` as an `Option<String>`.
+- **`--kz-terminal-bg`, `--kz-terminal-titlebar-bg` and `--kz-group-tab-fg`** (`kazari-rs`) are no
+  longer set on the page. They still work when a site sets them, and otherwise follow the block.
 
 ### Fixed
 
@@ -73,6 +112,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   icons are visible.
 - **Marked lines in screen readers** (`kazari-rs`): each run of marked lines starts with
   "Highlighted", "Added", "Removed", "Error" or "Warning". The word is not visible or copied.
+  It is in a new `data-kz-mark` attribute on the first line of the run.
   Change it with the `marker.mark`, `marker.ins`, `marker.del`, `marker.error` and
   `marker.warning` UI strings.
 - **Position after "Show less"** (`kazari-rs`): closing a long block no longer leaves the reader
@@ -134,44 +174,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   such as a full disk, is reported as an error with exit status 2.
 - **Docs:** the engine table listed mdBook as a site that renders with syntect. mdBook
   highlights with highlight.js in the browser.
-
-### Changed
-
-- **`frame=none` hides only the frame** (`kazari-rs`): these blocks now keep the language badge,
-  the title and every toolbar button, and follow `toolbarButtons` like other blocks. The title
-  bar, dots, border and shadow stay hidden. Existing `frame=none` blocks become one row taller, and
-  their HTML now has a `<figure class="frame kz-no-bar kz-no-frame">`. A file name comment that
-  became the title was not shown anywhere on these blocks before. To keep only the copy button,
-  use `frame=none copyOnly`.
-- **Quieter code blocks by default** (`kazari-rs`): existing sites look different after an upgrade.
-  Editor blocks without a title have no title bar, the copy button is at the far right, and the
-  other buttons appear on hover. For the earlier look, set `titleBar: always` and
-  `toolbarButtons: always`. Check custom CSS or scripts that expect the bar, the order of the
-  buttons, or buttons that are direct children of `.kz-toolbar-right` or `.kz-terminal-actions`.
-- **Shorter title bars** (`kazari-rs`): editor and terminal bars are both 35px high, instead of 47px
-  and 55px, and 39px on touch screens. `--kz-toolbar-padding` and `--kz-terminal-header-padding`
-  are now `0.125rem 1rem`. For the earlier heights, set them to `0.5rem 1rem` and
-  `0.75rem 1rem`.
-- **Expand button** (`kazari-rs`): it sits over the last faded lines and counts the hidden lines,
-  such as "Show 24 more lines", in all bundled languages. It has an arrow, and its colors come
-  from the code theme. A custom text is kept without a count and also shows on the arrow button
-  in the toolbar. For the earlier text, set `expandButtonText: "Show more"` under `collapsible`.
-  New UI string keys: `collapse.expand.singular`, `collapse.expand.plural` and
-  `collapse.expand.highlighted`. `--kz-collapse-btn-icon` sets the arrow.
-- **File icons are off by default** (`kazari-rs`): the empty icon slot showed as a gap on sites that
-  did not fill it. Set `fileIcons: true` or `.file_icons(true)` to keep your icons. A
-  `.file_icon_resolver(...)` turns them on, unless `fileIcons` is `false`. In Rust,
-  `Config::file_icons` is now an `Option<bool>`.
-- **Smaller HTML** (`kazari-rs`): neighboring pieces of code with the same style share one `<span>`,
-  and text in the most common color of the block has none. Colors and copied text stay the same.
-  Check custom CSS or `post_render` callbacks that expect a `<span>` around every token. Typst
-  output and the HTML of the `irosashi` crate do not change.
-- **`themes` in the config file** (`kazari-rs`): a key that is left out keeps its default, so
-  `themes: { light: nord }` still has the `github-dark` dark theme. Use `dark: ""` for a single
-  theme. The `kazari` binary already worked this way for the omitted key. In Rust,
-  `FileConfig::themes` holds `light` as an `Option<String>`.
-- **`--kz-terminal-bg`, `--kz-terminal-titlebar-bg` and `--kz-group-tab-fg`** (`kazari-rs`) are no
-  longer set on the page. They still work when a site sets them, and otherwise follow the block.
 
 ## [0.5.0] - 2026-12-23
 
@@ -739,7 +741,8 @@ The changelog is maintained by hand. Add entries under `[Unreleased]` as work la
 `main`. The release steps, including how this file is updated for a new version, are in
 [RELEASING.md](https://github.com/frostybee/irosashi/blob/main/RELEASING.md).
 
-[Unreleased]: https://github.com/frostybee/irosashi/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/frostybee/irosashi/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/frostybee/irosashi/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/frostybee/irosashi/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/frostybee/irosashi/compare/v0.3.3...v0.4.0
 [0.3.3]: https://github.com/frostybee/irosashi/compare/v0.3.2...v0.3.3

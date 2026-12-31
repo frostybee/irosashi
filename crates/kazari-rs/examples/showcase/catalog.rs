@@ -181,7 +181,7 @@ pub fn build() -> Result<Catalog, Error> {
     let frames = category(
         "frames",
         "Frames",
-        "Editor, terminal, and unframed presentation styles.",
+        "A frame is the whole box around the code, with its border, shadow, and terminal dots, and the title bar is only the strip along its top. The examples show editor, terminal, and unframed styles.",
         vec![
             Ex::new(
                 "editor-explicit-title",
@@ -1031,7 +1031,7 @@ const DESCRIPTIONS: &[(&str, &str)] = &[
     ),
     (
         "no-frame",
-        "Removes the surrounding window chrome and keeps the language badge and the buttons.",
+        "Removes the whole frame: the border, the shadow, any terminal dots, and the title bar. The language badge, any title, and the buttons stay. To remove only the title bar, use titleBar=never.",
     ),
     (
         "copy-only",
@@ -1043,15 +1043,15 @@ const DESCRIPTIONS: &[(&str, &str)] = &[
     ),
     (
         "title-bar-auto",
-        "Shows the bar only when there is a title to put in it. Without one, the buttons float over the code.",
+        "Draws the title bar only on blocks with a title and on terminals. This block has no title, so the language badge and the buttons sit above the code without a title bar.",
     ),
     (
         "title-bar-always",
-        "Keeps the bar on a block that has no title.",
+        "Keeps the title bar on a block that has no title.",
     ),
     (
         "title-bar-never",
-        "Hides the bar on a block that has a title. The title and the buttons stay.",
+        "Removes only the title bar from a block that has a title. The title and the buttons stay, and so do the border and the shadow, which frame=none removes too.",
     ),
     (
         "toolbar-buttons-always",

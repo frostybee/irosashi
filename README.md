@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://frostybee.github.io/irosashi/">Documentation</a> ·
+  <a href="https://frostybee.github.io/irosashi/demo/showcase.html">Showcase</a> ·
   <a href="https://docs.rs/irosashi">API reference</a> ·
   <a href="https://github.com/frostybee/irosashi/blob/main/FIDELITY.md">Fidelity report</a> ·
   <a href="https://github.com/frostybee/irosashi/blob/main/docs/perf/2026-09-14-bench.md">Benchmarks</a> ·
@@ -57,7 +58,11 @@ Shiki 4.4.3 on generated goldens. See [FIDELITY.md](https://github.com/frostybee
   <img src="https://raw.githubusercontent.com/frostybee/irosashi/main/example-output.svg" alt="Irosashi output example: Rust code highlighted with the github-dark theme" width="560">
 </p>
 
-<p align="center"><em>Rust code highlighted with <code>github-dark</code>, rendered as SVG by Irosashi (<code>cargo run -p irosashi --example svg</code>).</em></p>
+<p align="center">
+  <em>Rust code highlighted with <code>github-dark</code>, rendered as SVG by Irosashi (<code>cargo run -p irosashi --example svg</code>).</em>
+  <br>
+  <a href="https://frostybee.github.io/irosashi/demo/showcase.html">See more examples in the live showcase</a>
+</p>
 
 The workspace has four crates:
 

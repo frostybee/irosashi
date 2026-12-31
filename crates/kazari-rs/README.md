@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://frostybee.github.io/irosashi/demo/showcase.html">Showcase</a> ·
   <a href="https://docs.rs/kazari-rs">API reference</a> ·
   <a href="https://crates.io/crates/irosashi">Irosashi engine</a> ·
   <a href="https://github.com/frostybee/kazari">Go Kazari</a> ·

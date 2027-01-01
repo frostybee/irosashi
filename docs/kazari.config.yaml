@@ -5,8 +5,9 @@ darkMode:
   kind: selector
   selector: '[data-theme="dark"]'
 copyButton: true
-fullscreenButton: false
-wrapButton: false
+fullscreenButton: true
+wrapButton: true
+toolbarButtons: hover
 languageBadge: true
 languageIconMode: iconAndText
 lineNumbers: true

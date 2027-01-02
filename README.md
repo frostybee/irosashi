@@ -458,6 +458,14 @@ toggle, collapsible sections, output panels, toolbar buttons, pulldown-cmark and
 adapters with code groups and Mermaid pass-through, and a Typst renderer. It is configured in code or from
 `kazari.config.yaml`.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/frostybee/irosashi/main/kazari-block.png" alt="Dark mode PHP code block titled UserController.php, with line numbers, a copy button, and three labeled ranges: highlighted, removed, and added lines" width="700">
+  <br>
+  <em>A code block rendered by kazari-rs with labeled line ranges, diff markers, line numbers, and a copy button.</em>
+  <br>
+  <a href="https://frostybee.github.io/irosashi/demo/showcase.html">See more examples in the live showcase</a>
+</p>
+
 ```rust
 use kazari_rs::Kazari;
 

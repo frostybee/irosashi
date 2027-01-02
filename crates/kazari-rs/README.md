@@ -32,6 +32,14 @@ code and a meta string to `render_with_meta()`, get back self-contained HTML. `c
 return the page-wide stylesheet and scripts to inject once. Everything renders server-side with
 no framework dependency, no Node, no WASM.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/frostybee/irosashi/main/kazari-block.png" alt="Dark mode PHP code block titled UserController.php, with line numbers, a copy button, and three labeled ranges: highlighted, removed, and added lines" width="700">
+  <br>
+  <em>A code block rendered by kazari-rs with labeled line ranges, diff markers, line numbers, and a copy button.</em>
+  <br>
+  <a href="https://frostybee.github.io/irosashi/demo/showcase.html">See more examples in the live showcase</a>
+</p>
+
 ## Features
 
 **Frames and chrome**

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2027-01-01
+
 ### Fixed
 
 - **Line number alignment** (`kazari-rs`, `kazari-cli`): line numbers are now right-aligned, and the
@@ -747,7 +749,8 @@ The changelog is maintained by hand. Add entries under `[Unreleased]` as work la
 `main`. The release steps, including how this file is updated for a new version, are in
 [RELEASING.md](https://github.com/frostybee/irosashi/blob/main/RELEASING.md).
 
-[Unreleased]: https://github.com/frostybee/irosashi/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/frostybee/irosashi/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/frostybee/irosashi/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/frostybee/irosashi/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/frostybee/irosashi/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/frostybee/irosashi/compare/v0.3.3...v0.4.0

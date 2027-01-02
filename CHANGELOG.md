@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Line number alignment** (`kazari-rs`, `kazari-cli`): line numbers are now right-aligned, and the
+  gutter line no longer moves at line 10 or on long lines, on pages with a
+  `* { box-sizing: border-box }` reset.
+
 ## [0.6.0] - 2026-12-30
 
 HTML output and the default look change (see Changed). Token output for code languages does not.

@@ -329,6 +329,23 @@ mod tests {
     }
 
     #[test]
+    fn line_number_width_survives_a_border_box_reset() {
+        // The CSS sits in a cascade layer, so a page's own
+        // `* { box-sizing: border-box }` wins over a normal declaration.
+        for selector in [
+            ".kazari-block .kz-gutter {",
+            ".kazari-block .kz-gutter .kz-ln {",
+        ] {
+            let (_, rest) = LINE_NUMBERS.split_once(selector).unwrap();
+            let (rule, _) = rest.split_once('}').unwrap();
+            assert!(
+                rule.contains("box-sizing: content-box !important;"),
+                "{selector} {rule}"
+            );
+        }
+    }
+
+    #[test]
     fn open_section_keeps_its_summary() {
         let (screen, print) = COLLAPSIBLE.split_once("@media print").unwrap();
         assert!(print.contains("details.kz-section[open] > summary"));

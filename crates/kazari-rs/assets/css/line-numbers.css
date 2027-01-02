@@ -1,5 +1,9 @@
 .kazari-block .kz-gutter {
   grid-area: gutter;
+  /* The minimum widths here and on the number leave out the border and padding,
+     so a border-box reset would shrink both. Without !important, an unlayered
+     reset beats this layer. */
+  box-sizing: content-box !important;
   min-width: calc(var(--kz-ln-width) + 2 * var(--kz-ln-padding-inline));
   border-right: var(--kz-gutter-border-width) solid var(--kz-gutter-border-color);
   -webkit-user-select: none;
@@ -10,7 +14,7 @@
   display: inline-flex;
   justify-content: flex-end;
   align-items: flex-start;
-  box-sizing: content-box;
+  box-sizing: content-box !important;
   min-width: var(--kz-ln-width);
   padding-inline: var(--kz-ln-padding-inline);
   font-variant-numeric: tabular-nums;
